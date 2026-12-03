@@ -1,0 +1,50 @@
+{
+ "alert_id": "FRESH-01",
+ "title": "Detection rule flagged a system binary with process-memory imports",
+ "source": "EDR",
+ "host": "WS-OPS-51",
+ "description": "Static scan of C:\\Windows\\System32\\WerFault.exe.",
+ "file": {
+  "file_name": "WerFault.exe",
+  "sha256": "7b2f570cff14a9d58c546c56148479d32f429b8013ffd5c1a213288334270c79",
+  "size_bytes": 571392,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": true,
+  "imports": {
+   "KERNELBASE.dll": [
+    "OpenProcess",
+    "ReadProcessMemory",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread"
+   ],
+   "dbghelp.dll": [
+    "MiniDumpWriteDump"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 344064,
+    "raw_size": 344064,
+    "entropy": 6.3
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 151552,
+    "raw_size": 151552,
+    "entropy": 5.4
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 61440,
+    "raw_size": 61440,
+    "entropy": 3.9
+   }
+  ],
+  "strings": [
+   "Windows Error Reporting",
+   "Microsoft Corporation"
+  ]
+ }
+}

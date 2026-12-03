@@ -1,0 +1,33 @@
+{
+ "alert_id": "FRESH-04",
+ "title": "PowerShell run with -ExecutionPolicy Bypass by SYSTEM",
+ "source": "EDR",
+ "host": "WS-ACC-40",
+ "description": "Script launched by the device management extension.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 800,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "pid": 3100,
+   "ppid": 800,
+   "image": "C:\\Program Files (x86)\\Microsoft Intune Management Extension\\AgentExecutor.exe",
+   "command_line": "AgentExecutor.exe -remediationScript",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:09Z",
+   "pid": 3110,
+   "ppid": 3100,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\Program Files (x86)\\Microsoft Intune Management Extension\\Policies\\Scripts\\detect_disk.ps1\"",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

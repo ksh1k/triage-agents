@@ -1,0 +1,33 @@
+{
+ "alert_id": "FRESH-08",
+ "title": "comsvcs.dll MiniDump invoked on a domain controller",
+ "source": "EDR",
+ "host": "SRV-DC-01",
+ "description": "rundll32 called a comsvcs export with a process ID.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "pid": 4800,
+   "ppid": 900,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c C:\\Windows\\Temp\\m.cmd",
+   "user": "CORP\\svc-mon"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 4810,
+   "ppid": 4800,
+   "image": "C:\\Windows\\System32\\rundll32.exe",
+   "command_line": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 712 C:\\Windows\\Temp\\d.bin full",
+   "user": "CORP\\svc-mon"
+  }
+ ]
+}

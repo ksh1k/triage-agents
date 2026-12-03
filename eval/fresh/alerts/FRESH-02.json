@@ -1,0 +1,168 @@
+{
+ "alert_id": "FRESH-02",
+ "title": "Fixed-interval uploads to an external host",
+ "source": "NDR",
+ "host": "SRV-BKP-02",
+ "description": "Same external destination contacted every few minutes with multi-megabyte uploads.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 800,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:03Z",
+   "pid": 2500,
+   "ppid": 800,
+   "image": "C:\\Program Files\\CorpBackup\\backupagent.exe",
+   "command_line": "\"C:\\Program Files\\CorpBackup\\backupagent.exe\" --service",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:01:00Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 4868105,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:00.970583Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 4566822,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:11:01.391825Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 5068329,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:16:00.836320Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 4702495,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:21:00.545462Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 3299242,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:25:59.695021Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 4742647,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:31:00.423753Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 5288436,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:36:00.478271Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 3127290,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:40:59.532035Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 5475944,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:45:59.467514Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 3664505,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:50:58.616305Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 5168427,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:55:57.868068Z",
+   "pid": 2500,
+   "src_ip": "10.20.9.6",
+   "dst_ip": "203.0.113.80",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 4758323,
+   "bytes_in": 4000,
+   "domain": "backup.corp-vendor.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:58Z",
+   "query": "backup.corp-vendor.example",
+   "response_ips": [
+    "203.0.113.80"
+   ]
+  }
+ ]
+}

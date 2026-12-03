@@ -1,0 +1,67 @@
+{
+ "alert_id": "FRESH-06",
+ "title": "Repeated lookups for unregistered domains",
+ "source": "DNS sensor",
+ "host": "WS-ENG-61",
+ "description": "Many failed DNS lookups from one process.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\ahmed"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:03Z",
+   "pid": 5100,
+   "ppid": 2000,
+   "image": "C:\\Users\\ahmed\\AppData\\Local\\Temp\\tmp4F2.exe",
+   "command_line": "C:\\Users\\ahmed\\AppData\\Local\\Temp\\tmp4F2.exe",
+   "user": "CORP\\ahmed"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "query": "5fd8jwaptr50zh0l.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "query": "rriwp7muf1er70oozag.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:11Z",
+   "query": "tshdhtknse444s.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "query": "z2c20okr0ycikv9d7.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:17Z",
+   "query": "5rq3j3cc2cy10htvo.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "query": "ma4pq2kdb4kvwl.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:23Z",
+   "query": "azgj7axvcqf7wzdw.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:26Z",
+   "query": "ku1mlbpn67pyhmn.example",
+   "response_ips": []
+  }
+ ]
+}

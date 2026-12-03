@@ -1,0 +1,33 @@
+{
+ "alert_id": "FRESH-07",
+ "title": "Scheduled task created for an executable in a public folder",
+ "source": "EDR",
+ "host": "WS-HR-33",
+ "description": "New logon-triggered scheduled task.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\gmartin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "pid": 6800,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe",
+   "user": "CORP\\gmartin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 6810,
+   "ppid": 6800,
+   "image": "C:\\Windows\\System32\\schtasks.exe",
+   "command_line": "schtasks /create /tn \"AdobeUpdater\" /tr C:\\Users\\Public\\au.exe /sc onlogon /f",
+   "user": "CORP\\gmartin"
+  }
+ ]
+}
