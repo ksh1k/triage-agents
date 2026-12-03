@@ -312,6 +312,11 @@ def render_summary(rows: list[dict], summary: dict, labels: dict, model: str) ->
     return "\n".join(lines) + "\n"
 
 
+def quota_exhausted(record: dict) -> bool:
+    """True if the run failed because the daily (or per-minute, after retries) quota ran out."""
+    return bool(record.get("error")) and "RESOURCE_EXHAUSTED" in record["error"]
+
+
 def run_cli(args) -> int:
     alerts, labels = _load(args.alerts)
     out = Path(args.out)
@@ -319,15 +324,28 @@ def run_cli(args) -> int:
     runs_dir.mkdir(parents=True, exist_ok=True)
     selected = [a for a in alerts if not args.only or a.alert_id in args.only]
 
+    budget = getattr(args, "max_api_calls", None)
+
     async def run_missing():
+        spent = 0
         for alert in selected:
             path = runs_dir / f"{alert.alert_id}.json"
             if path.exists() and not args.force:
                 continue
+            if budget is not None and spent >= budget:
+                print(f"=== stopping: API-call budget of {budget} reached ({spent} used); rerun later to resume",
+                      flush=True)
+                break
             print(f"=== {alert.alert_id}: {alert.title}", flush=True)
             record = await _run_one(alert, cache=not args.no_cache, out=out)
-            path.write_text(json.dumps(record, indent=1), encoding="utf-8")
             t = record["totals"]
+            spent += t["api_calls"]
+            if quota_exhausted(record):
+                # Don't save it (so a later run retries it), and don't burn the rest of the list.
+                print(f"=== stopping: daily Gemini quota exhausted at {alert.alert_id}; rerun after the reset "
+                      "(midnight Pacific) to resume", flush=True)
+                break
+            path.write_text(json.dumps(record, indent=1), encoding="utf-8")
             print(f"=== {alert.alert_id} done: severity {(record['report'] or {}).get('severity')} "
                   f"(label {labels[alert.alert_id]['severity']}), {t['model_calls']} calls "
                   f"({t['api_calls']} API), {t['wall_time_s']:.0f}s, error={record['error']}", flush=True)

@@ -191,6 +191,8 @@ fixed, then covered by a test.
 - **Open disagreement:** FRESH-03 (an authorized red-team action) was escalated by both
   versions. The model found the past authorization but recommended confirming the
   exercise is still active, which is defensible.
+  **Resolved 2026-12-03:** the policy was changed to match that behavior, so authorized
+  activity is now **low** with a step to verify the authorization, not informational.
 - **Full table:** [results/v2/README.md](../results/v2/README.md).
 
 ## 16. Security posture for a tool that ingests attacker-controlled data

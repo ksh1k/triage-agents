@@ -13,8 +13,8 @@ This page explains it.
 | **critical** | Credential theft (e.g. LSASS dumping), shadow-copy or backup deletion, event-log clearing, data exfiltration, or C2 beaconing combined with discovery commands (hands-on activity) |
 | **high** | C2 beaconing, process injection, a LOLBin running code from a user-writable folder or a remote script, a document launching a shell, a payload downloaded then executed or decoded, persistence for an untrusted binary, masquerading as a system binary, DNS tunneling, disabling security tools |
 | **medium** | Suspicious but no strong behavior: DGA-like lookups, obfuscated/encoded commands, text aimed at AI analysts, packing, discovery commands on their own |
-| **low** | Weak signals only: unsigned file, dynamic API resolution, indicator-like strings |
-| **informational** | Benign or authorized: a past false positive or authorized activity for the same behavior, or a signed system file, with no strong new evidence |
+| **low** | Weak signals only: unsigned file, dynamic API resolution, indicator-like strings. Also activity that matches a past *authorized* exercise or admin task for the same behavior: still confirm the authorization is current |
+| **informational** | Benign: a past false positive for the same behavior, or a signed system file, with no strong new evidence |
 
 ## How it's enforced
 
@@ -36,6 +36,13 @@ the writer's and Critic's requests ("a maximum, not a target"). On benign alerts
 anchored to it: EVAL-12 went from informational to medium, HOLD-09 from low to medium, and
 FRESH-01 from informational to high. v3 enforces exactly the same ceiling but keeps it out
 of the requests unless a draft exceeds it.
+
+**Authorized activity is low, not informational** (amended 2026-12-03). FRESH-03, an
+authorized red-team action, was escalated by both v2 and v3: the model found the past
+authorization but would not close the alert without confirming the exercise was still
+running. That is what a careful analyst does, so the policy now says the same thing: a
+match with past authorized activity is **low** with a "verify the authorization" step.
+Results in `results/v2/` before the `heldout2` set used the earlier wording.
 
 `TRIAGE_SEVERITY_POLICY` selects the version:
 - `v3` is the default.

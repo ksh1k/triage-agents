@@ -97,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--no-cache", action="store_true", help="don't record/replay model responses")
     ev.add_argument("--rescore", action="store_true", help="re-score saved runs without calling any model")
     ev.add_argument("--force", action="store_true", help="re-run alerts that already have a saved run")
+    ev.add_argument("--max-api-calls", type=int, default=None,
+                    help="stop starting new alerts once this many real API calls were used (resumable)")
     ev.add_argument("--out", type=Path, default=Path("results"))
     ev.set_defaults(func=_cmd_eval)
 

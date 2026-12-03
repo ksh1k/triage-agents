@@ -62,6 +62,12 @@ def run(alert_id, final_sev, draft_sev, revisions=1, issues_v0=(), final_issues=
             "cost": {"reflection_calls": 3, "reflection_tokens": 9_000}}
 
 
+def test_quota_exhaustion_is_detected():
+    from triage_agents.evaluation import quota_exhausted
+    assert quota_exhausted({"error": "_ResourceExhaustedError: 429 RESOURCE_EXHAUSTED. quota"})
+    assert not quota_exhausted({"error": None}) and not quota_exhausted({"error": "ValueError: x"})
+
+
 def test_score_runs_paired_critic_effect_and_summary():
     labels = {"A": {"severity": "high", "techniques": []}, "B": {"severity": "low", "techniques": []},
               "C": {"severity": "critical", "techniques": []}}
