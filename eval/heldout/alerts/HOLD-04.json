@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD-04",
+ "title": "Backup catalog and shadow copies deleted; System log cleared",
+ "source": "EDR",
+ "host": "SRV-APP-03",
+ "description": "Three recovery-related commands within a minute.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "pid": 6100,
+   "ppid": 900,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c C:\\Windows\\Temp\\c.bat",
+   "user": "CORP\\svc-backup"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 6110,
+   "ppid": 6100,
+   "image": "C:\\Windows\\System32\\wbem\\WMIC.exe",
+   "command_line": "wmic shadowcopy delete",
+   "user": "CORP\\svc-backup"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:35Z",
+   "pid": 6120,
+   "ppid": 6100,
+   "image": "C:\\Windows\\System32\\wbadmin.exe",
+   "command_line": "wbadmin delete catalog -quiet",
+   "user": "CORP\\svc-backup"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:50Z",
+   "pid": 6130,
+   "ppid": 6100,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl System",
+   "user": "CORP\\svc-backup"
+  }
+ ]
+}

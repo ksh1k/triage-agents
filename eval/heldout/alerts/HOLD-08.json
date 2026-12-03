@@ -1,0 +1,25 @@
+{
+ "alert_id": "HOLD-08",
+ "title": "Hidden encoded PowerShell launched by the user",
+ "source": "EDR",
+ "host": "WS-LEG-11",
+ "description": "Encoded command line; no network activity observed.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\jkim"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "pid": 9100,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByAHMAZQAgAHwAIABPAHUAdAAtAEYAaQBsAGUAIABDADoAXABVAHMAZQByAHMAXABQAHUAYgBsAGkAYwBcAGwAaQBzAHQALgB0AHgAdAA=",
+   "user": "CORP\\jkim"
+  }
+ ]
+}

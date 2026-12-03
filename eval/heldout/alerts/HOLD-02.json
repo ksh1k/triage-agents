@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD-02",
+ "title": "procdump targeted lsass.exe",
+ "source": "EDR",
+ "host": "WS-FIN-30",
+ "description": "A process memory dump of lsass.exe was written to a public folder.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\bjones"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "pid": 5500,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\bjones"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:40Z",
+   "pid": 5510,
+   "ppid": 5500,
+   "image": "C:\\Users\\Public\\procdump64.exe",
+   "command_line": "procdump64.exe -accepteula -ma lsass.exe C:\\Users\\Public\\o.dmp",
+   "user": "CORP\\bjones"
+  }
+ ]
+}

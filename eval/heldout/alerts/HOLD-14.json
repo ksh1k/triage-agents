@@ -1,0 +1,60 @@
+{
+ "alert_id": "HOLD-14",
+ "title": "lsass.exe running from a user profile",
+ "source": "EDR",
+ "host": "WS-FIN-12",
+ "description": "Process named lsass.exe outside System32 opened outbound connections.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\kdavis"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:06Z",
+   "pid": 5800,
+   "ppid": 2000,
+   "image": "C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe",
+   "command_line": "lsass.exe",
+   "user": "CORP\\kdavis"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 5800,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "203.0.113.177",
+   "dst_port": 4444,
+   "protocol": "tcp",
+   "bytes_out": 900,
+   "bytes_in": 300,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:01:35Z",
+   "pid": 5800,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "203.0.113.177",
+   "dst_port": 4444,
+   "protocol": "tcp",
+   "bytes_out": 1400,
+   "bytes_in": 9000,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:05:10Z",
+   "pid": 5800,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "203.0.113.177",
+   "dst_port": 4444,
+   "protocol": "tcp",
+   "bytes_out": 600,
+   "bytes_in": 200,
+   "domain": null
+  }
+ ]
+}

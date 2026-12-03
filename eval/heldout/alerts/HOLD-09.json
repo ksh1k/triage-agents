@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD-09",
+ "title": "PowerShell with execution-policy bypass from a management agent",
+ "source": "EDR",
+ "host": "WS-ACC-31",
+ "description": "Script run from an IT file share by the endpoint management agent.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 800,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:04Z",
+   "pid": 2600,
+   "ppid": 800,
+   "image": "C:\\Windows\\CCM\\CcmExec.exe",
+   "command_line": "C:\\Windows\\CCM\\CcmExec.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:00Z",
+   "pid": 2610,
+   "ppid": 2600,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -ExecutionPolicy Bypass -File \\\\fs01\\it$\\inventory\\inventory.ps1",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "alert_id": "HOLD-11",
+ "title": "Updater executable with a high-entropy resource section",
+ "source": "EDR",
+ "host": "WS-ENG-07",
+ "description": "Executable launched by a service; one section looks compressed.",
+ "file": {
+  "file_name": "vendor_updater.exe",
+  "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+  "size_bytes": 1310720,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": true,
+  "imports": {
+   "WINHTTP.dll": [
+    "WinHttpOpen",
+    "WinHttpConnect",
+    "WinHttpSendRequest"
+   ],
+   "KERNEL32.dll": [
+    "CreateProcessW",
+    "GetProcAddress"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 393216,
+    "raw_size": 393216,
+    "entropy": 6.3
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 851968,
+    "raw_size": 851968,
+    "entropy": 7.6
+   }
+  ],
+  "strings": [
+   "https://updates.vendorapp.example/manifest.json"
+  ]
+ },
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 800,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:03Z",
+   "pid": 3300,
+   "ppid": 800,
+   "image": "C:\\Program Files\\VendorApp\\vendor_updater.exe",
+   "command_line": "\"C:\\Program Files\\VendorApp\\vendor_updater.exe\" /check",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

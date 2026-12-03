@@ -1,0 +1,50 @@
+{
+ "alert_id": "HOLD-07",
+ "title": "Unsigned DLL with packed section and process-hollowing imports",
+ "source": "EDR",
+ "host": "WS-HR-19",
+ "description": "Static metadata collected when the DLL was written to disk.",
+ "file": {
+  "file_name": "msvcp_upd.dll",
+  "sha256": "423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd",
+  "size_bytes": 212992,
+  "file_type": "PE32+ executable (DLL)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "CreateProcessW",
+    "WriteProcessMemory",
+    "SetThreadContext",
+    "GetThreadContext",
+    "ResumeThread",
+    "VirtualAllocEx"
+   ],
+   "ntdll.dll": [
+    "NtUnmapViewOfSection"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 53248,
+    "raw_size": 53248,
+    "entropy": 6.1
+   },
+   {
+    "name": ".packed",
+    "virtual_size": 147456,
+    "raw_size": 147456,
+    "entropy": 7.95
+   },
+   {
+    "name": ".reloc",
+    "virtual_size": 4096,
+    "raw_size": 4096,
+    "entropy": 2.2
+   }
+  ],
+  "strings": [
+   "svchost.exe"
+  ]
+ }
+}

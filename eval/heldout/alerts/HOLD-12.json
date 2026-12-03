@@ -1,0 +1,61 @@
+{
+ "alert_id": "HOLD-12",
+ "title": "Unsigned executable run from Downloads",
+ "source": "EDR",
+ "host": "WS-SAL-12",
+ "description": "First-seen unsigned executable.",
+ "file": {
+  "file_name": "netcheck.exe",
+  "sha256": "6618c8178f46e91408da9dfe631356b7d79ffb291949e773d0b84a37750fcdc9",
+  "size_bytes": 98304,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "GetProcAddress",
+    "LoadLibraryA",
+    "ExitProcess"
+   ],
+   "WININET.dll": [
+    "InternetOpenA",
+    "InternetReadFile"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 49152,
+    "raw_size": 49152,
+    "entropy": 6.2
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 20480,
+    "raw_size": 20480,
+    "entropy": 4.9
+   }
+  ],
+  "strings": [
+   "http://status.netcheck.example/ping",
+   "Connection OK"
+  ]
+ },
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\rlopez"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "pid": 6400,
+   "ppid": 2000,
+   "image": "C:\\Users\\rlopez\\Downloads\\netcheck.exe",
+   "command_line": "C:\\Users\\rlopez\\Downloads\\netcheck.exe",
+   "user": "CORP\\rlopez"
+  }
+ ]
+}

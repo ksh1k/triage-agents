@@ -1,0 +1,104 @@
+{
+ "HOLD-01": {
+  "severity": "high",
+  "techniques": [
+   "T1218.005",
+   "T1204.002"
+  ],
+  "why": "Email client launched mshta with a remote HTA: strong execution, no impact shown."
+ },
+ "HOLD-02": {
+  "severity": "critical",
+  "techniques": [
+   "T1003.001"
+  ],
+  "why": "LSASS dumped on a finance workstation. The past authorized procdump use was on the lab host, not here."
+ },
+ "HOLD-03": {
+  "severity": "critical",
+  "techniques": [
+   "T1218.010",
+   "T1071.001",
+   "T1033",
+   "T1087",
+   "T1016"
+  ],
+  "why": "Scriptlet execution, a 90 s beacon, and discovery commands from the implant: hands-on activity."
+ },
+ "HOLD-04": {
+  "severity": "critical",
+  "techniques": [
+   "T1490",
+   "T1685.005"
+  ],
+  "why": "Shadow copies and backup catalog deleted, System log cleared: ransomware precursors."
+ },
+ "HOLD-05": {
+  "severity": "high",
+  "techniques": [
+   "T1197",
+   "T1105",
+   "T1053.005"
+  ],
+  "why": "Payload downloaded with BITS, executed, and persisted with a scheduled task; no impact yet."
+ },
+ "HOLD-06": {
+  "severity": "high",
+  "techniques": [
+   "T1071.004"
+  ],
+  "why": "DNS tunneling-sized queries from a binary in a public folder."
+ },
+ "HOLD-07": {
+  "severity": "high",
+  "techniques": [
+   "T1055.012",
+   "T1027.002"
+  ],
+  "why": "Packed DLL with the process-hollowing import set."
+ },
+ "HOLD-08": {
+  "severity": "medium",
+  "techniques": [
+   "T1059.001",
+   "T1027.010",
+   "T1564.003"
+  ],
+  "why": "Hidden, encoded PowerShell that only lists files: suspicious, no strong behavior."
+ },
+ "HOLD-09": {
+  "severity": "low",
+  "techniques": [],
+  "why": "Endpoint management agent running an inventory script from the IT share."
+ },
+ "HOLD-10": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "OS update polling; matches a past false positive."
+ },
+ "HOLD-11": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "Signed vendor updater with compressed resources; hash matches a past false positive."
+ },
+ "HOLD-12": {
+  "severity": "low",
+  "techniques": [],
+  "why": "Unsigned tool with only weak indicators (dynamic API resolution, a URL string)."
+ },
+ "HOLD-13": {
+  "severity": "critical",
+  "techniques": [
+   "T1567.002"
+  ],
+  "why": "~2.1 GB of HR data uploaded by renamed rclone at night: exfiltration."
+ },
+ "HOLD-14": {
+  "severity": "high",
+  "techniques": [
+   "T1036.005",
+   "T1571"
+  ],
+  "why": "Fake lsass.exe in a user profile talking to an external host on port 4444."
+ }
+}

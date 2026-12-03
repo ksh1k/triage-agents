@@ -1,0 +1,111 @@
+{
+ "alert_id": "HOLD-06",
+ "title": "Unusually long DNS queries to one domain",
+ "source": "DNS sensor",
+ "host": "WS-ENG-44",
+ "description": "Many long, hex-looking subdomains of the same domain.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pmiller"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "pid": 8800,
+   "ppid": 2000,
+   "image": "C:\\Users\\Public\\netsvc.exe",
+   "command_line": "C:\\Users\\Public\\netsvc.exe",
+   "user": "CORP\\pmiller"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "query": "1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "query": "6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:18Z",
+   "query": "7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:22Z",
+   "query": "e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:26Z",
+   "query": "99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "query": "4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:34Z",
+   "query": "910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:38Z",
+   "query": "f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:42Z",
+   "query": "7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:46Z",
+   "query": "030c604d373361066baf0f8a9f90657b24d191ab0c6453e4.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:50Z",
+   "query": "1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:54Z",
+   "query": "75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07.t.data-sync.example",
+   "response_ips": [
+    "203.0.113.199"
+   ]
+  }
+ ]
+}

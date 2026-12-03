@@ -1,0 +1,138 @@
+{
+ "alert_id": "HOLD-10",
+ "title": "Regular HTTPS polling to an external host",
+ "source": "NDR",
+ "host": "WS-OPS-40",
+ "description": "Same destination contacted at a fixed interval.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 1200,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\svchost.exe",
+   "command_line": "svchost.exe -k netsvcs -p",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 712,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:30.993142Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 722,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:20:29.941736Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 716,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:30:31.805347Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 710,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:40:31.025458Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 727,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:50:30.223259Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 737,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T15:00:32.132653Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 700,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T15:10:31.655555Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 701,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T15:20:30.221776Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 725,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  },
+  {
+   "timestamp": "2026-11-10T15:30:30.634175Z",
+   "pid": 1200,
+   "src_ip": "10.20.1.25",
+   "dst_ip": "192.0.2.10",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 716,
+   "bytes_in": 2000,
+   "domain": "update.os-vendor.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:29Z",
+   "query": "update.os-vendor.example",
+   "response_ips": [
+    "192.0.2.10"
+   ]
+  }
+ ]
+}
