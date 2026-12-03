@@ -1,0 +1,316 @@
+{
+ "alert_id": "HOLD2-02",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-02",
+  "severity": "critical",
+  "summary": "Active defense impairment was detected on host SRV-APP-04 under user CORP\\svc-deploy involving the clearing of Security, System, and PowerShell Operational event logs using PowerShell and wevtutil.",
+  "claims": [
+   {
+    "text": "The alerting tool reported event log maintenance commands on host SRV-APP-04 at 03:10 local time.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "PowerShell was used to clear the Security and System event logs under user CORP\\svc-deploy.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "wevtutil.exe was used to clear the Microsoft-Windows-PowerShell/Operational event log under user CORP\\svc-deploy.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Past alerts for technique T1685.005 include a true-positive match.",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-APP-04 from the network to prevent further compromise or attacker activity.",
+   "Investigate the account activity and credential security for CORP\\svc-deploy.",
+   "Collect forensic artifacts and memory dumps from SRV-APP-04 to identify how the attacker gained initial access.",
+   "Hunt across the environment for similar log-clearing commands or executions of wevtutil and Clear-EventLog.",
+   "Tune detection rules to alert immediately on unauthorized execution of event log clearing utilities."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by SIEM on host SRV-APP-04: 'Event log maintenance commands on an application server'. Description: 'Log commands run interactively at 03:10 local time.'",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6100 powershell.exe: Windows event logs cleared; command line 'powershell.exe -Command \"Clear-EventLog -LogName Security, System\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\svc-deploy; command line 'powershell.exe -Command \"Clear-EventLog -LogName Security, System\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6130 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Microsoft-Windows-PowerShell/Operational'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6130 C:\\Windows\\System32\\wevtutil.exe started by C:\\Windows\\System32\\cmd.exe (pid 6120) as user CORP\\svc-deploy; command line 'wevtutil cl Microsoft-Windows-PowerShell/Operational'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_technique_history",
+    "summary": "Past alerts with T1685.005: 1 true_positive",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-02",
+  "severity": "critical",
+  "summary": "Active defense impairment was detected on host SRV-APP-04 under user CORP\\svc-deploy involving the clearing of Security, System, and PowerShell Operational event logs using PowerShell and wevtutil.",
+  "claims": [
+   {
+    "text": "The alerting tool reported event log maintenance commands on host SRV-APP-04 at 03:10 local time.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "PowerShell was used to clear the Security and System event logs under user CORP\\svc-deploy.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "wevtutil.exe was used to clear the Microsoft-Windows-PowerShell/Operational event log under user CORP\\svc-deploy.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Historical alert correlation indicates a past true-positive match for technique T1685.005.",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-APP-04 from the network to prevent further compromise or attacker activity.",
+   "Investigate the account activity and credential security for CORP\\svc-deploy.",
+   "Collect forensic artifacts and memory dumps from SRV-APP-04 to identify how the attacker gained initial access.",
+   "Hunt across the environment for similar log-clearing commands or executions of wevtutil and Clear-EventLog.",
+   "Tune detection rules to alert immediately on unauthorized execution of event log clearing utilities."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by SIEM on host SRV-APP-04: 'Event log maintenance commands on an application server'. Description: 'Log commands run interactively at 03:10 local time.'",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6100 powershell.exe: Windows event logs cleared; command line 'powershell.exe -Command \"Clear-EventLog -LogName Security, System\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\svc-deploy; command line 'powershell.exe -Command \"Clear-EventLog -LogName Security, System\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6130 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Microsoft-Windows-PowerShell/Operational'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6130 C:\\Windows\\System32\\wevtutil.exe started by C:\\Windows\\System32\\cmd.exe (pid 6120) as user CORP\\svc-deploy; command line 'wevtutil cl Microsoft-Windows-PowerShell/Operational'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_technique_history",
+    "summary": "Past alerts with T1685.005: 1 true_positive",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 3,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 3,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine the process tree, command lines, and event log maintenance commands run interactively on SRV-APP-04 at 03:10 local time. Look for commands like wevtutil or similar log-clearing activity."
+  },
+  {
+   "agent": "static_analystetry",
+   "called": false,
+   "brief": "Skipped because there is no file associated with the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the event log clearing findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 16,
+  "api_calls": 6,
+  "cached_calls": 10,
+  "tool_calls": 22,
+  "input_tokens": 38903,
+  "output_tokens": 4134,
+  "thinking_tokens": 0,
+  "total_tokens": 43037,
+  "estimated_cost_usd": 0.022005900000000002,
+  "wall_time_s": 24.033,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 11223,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 4,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

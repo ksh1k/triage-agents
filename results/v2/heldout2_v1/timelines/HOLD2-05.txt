@@ -1,0 +1,93 @@
+   0.078s  [NODE] intake done
+   0.114s  > supervisor started
+   0.143s      [LLM 1] from cache, in 1,945 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, and network connections for alert HOLD2-05.\\n2. Skip static_analyst as no fi...)
+                  action:  log_network_analyst({"request": "Examine the process tree, command lines, and network connections associated with alert HOLD2-05 where a .js file from Downloads launched regsvr32. ...)
+   0.144s      [TOOL] record_plan: success (0.0s)
+   0.182s      > log_network_analyst started
+   0.217s          [LLM 2] from cache, in 1,563 / out 120 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific suspicious PIDs identified from the process tree and network activity. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.219s          [TOOL] record_plan: success (0.0s)
+   0.220s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.221s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.222s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   0.223s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   0.224s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.249s          [LLM 3] from cache, in 2,390 / out 17 tokens
+                      action:  lookup_process({"pid": 4510})
+   0.250s          [TOOL] lookup_process: success -> evidence LN-5 (0.001s)
+   0.288s          [LLM 4] from cache, in 2,611 / out 460 tokens
+                      action:  set_model_response("{\"findings\": [{\"description\": \"A JScript file (shipping_label.js) located in the user's Downloads folder was executed via wscript.exe.\", \"evidence_ids\"...)
+   0.290s          [TOOL] set_model_response: returned findings (0.001s)
+   0.292s      < log_network_analyst finished
+   0.292s      [TOOL] log_network_analyst: returned findings (0.148s)
+   0.330s      [LLM 5] from cache, in 3,067 / out 72 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (wscript launching regsvr32 with a remote .sct URL / Squiblydoo technique, and external connection to dow...)
+   0.365s      > threat_intel_analyst started
+   0.388s          [LLM 6] from cache, in 2,214 / out 78 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided and check indicator/host history. 3. Submit the structured assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.390s          [TOOL] record_plan: success (0.0s)
+   0.391s          [TOOL] get_specialist_findings: success (0.0s)
+   0.392s          [TOOL] get_alert_indicators: success (0.0s)
+   0.426s          [LLM 7] from cache, in 3,339 / out 142 tokens
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1218.010"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.77"})
+                      action:  check_host_history({"host": "WS-MKT-19"})
+   0.429s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.430s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.430s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.432s          [TOOL] check_indicator_history: success (0.001s)
+   0.433s          [TOOL] check_host_history: success (0.001s)
+   0.469s          [LLM 8] from cache, in 4,114 / out 389 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"gaps\": [\"Post-execution artifacts, memory contents, or additional dropped payloads were not captured in this alert da...)
+   0.472s          [TOOL] set_model_response: returned findings (0.001s)
+   0.474s      < threat_intel_analyst finished
+   0.475s      [TOOL] threat_intel_analyst: returned findings (0.144s)
+   0.505s      [LLM 9] from cache, in 4,137 / out 775 tokens
+                  action:  set_model_response("{\"delegations\": [{\"brief\": \"Skipped as no file is present in the alert.\", \"agent\": \"static_analyst\", \"called\": false}, {\"called\": true, \"agent\"...)
+   0.507s      [TOOL] set_model_response: None (0.0s)
+   0.509s  < supervisor finished
+   0.554s  [ROUTE] check_findings -> OK
+   0.591s  > report_writer started
+   1.133s      [WAIT] 0.53s to stay under the requests-per-minute limit
+   4.170s      [LLM 10] 3.037s, in 2,099 / out 843 tokens
+                  text:    { "alert_id": "HOLD2-05", "severity": "high", "summary": "Alert HOLD2-05 on host WS-MKT-19 involves a Living-off-the-Land attack chain where a JScript file from the user's Downloads folder launched wscript.exe, which sub...
+   4.173s  < report_writer finished
+   4.215s  [CHECK] check_report: 0 issue(s)
+   4.255s  > critic started
+   6.338s      [LLM 11] 2.082s, in 1,852 / out 184 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 states that a JScript file was located in the user's Downloads folder and executed via wscript.exe (pid 4500) under user CORP\\rsingh, ...
+   6.340s  < critic finished
+   6.386s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   6.424s  > report_writer started
+   8.462s      [LLM 12] 2.037s, in 3,096 / out 823 tokens
+                  text:    { "alert_id": "HOLD2-05", "severity": "high", "summary": "Alert HOLD2-05 on host WS-MKT-19 involves a Living-off-the-Land attack chain where a JScript file from the user's Downloads folder launched wscript.exe, which sub...
+   8.465s  < report_writer finished
+   8.508s  [CHECK] check_report: 1 issue(s) (wrong_tactic)
+   8.545s  > critic started
+  13.966s      [WAIT] 5.42s to stay under the requests-per-minute limit
+  14.851s      [LLM 13] 0.884s, in 1,883 / out 82 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1218.010 'Regsvr32' belongs to stealth (Stealth) in ATT&CK v20.1, not 'Defense Evasion'." } ] }
+  14.852s  < critic finished
+  14.887s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  14.922s  > report_writer started
+  15.150s      [WAIT] 0.23s to stay under the requests-per-minute limit
+  17.173s      [LLM 14] 2.023s, in 3,038 / out 823 tokens
+                  text:    { "alert_id": "HOLD2-05", "severity": "high", "summary": "Alert HOLD2-05 on host WS-MKT-19 involves a Living-off-the-Land attack chain where a JScript file from the user's Downloads folder launched wscript.exe, which sub...
+  17.175s  < report_writer finished
+  17.210s  [CHECK] check_report: 0 issue(s)
+  17.246s  > critic started
+  18.331s      [LLM 15] 1.083s, in 1,841 / out 248 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 cites LN-2 for the JScript file being located in the user's Downloads folder, but evidence LN-2 only mentions regsvr32 loading a remote...
+  18.332s  < critic finished
+  18.368s  [ROUTE] route_after_critic -> FINAL
+  18.406s  [NODE] finalize done

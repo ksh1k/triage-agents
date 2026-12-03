@@ -1,0 +1,241 @@
+{
+ "alert_id": "HOLD2-07",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-07",
+  "severity": "high",
+  "summary": "Alert HOLD2-07 on host WS-FIN-44 indicates that PowerShell was spawned by Windows Explorer and executed commands to disable Microsoft Defender real-time monitoring and add an exclusion path, representing active security product tampering.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that endpoint protection settings were changed from PowerShell on host WS-FIN-44.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process events show powershell.exe (pid 5600) was started by explorer.exe (pid 2000) under user CORP\\jlopez with no network connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "PowerShell executed the command to disable Microsoft Defender real-time monitoring and add an exclusion path for C:\\ProgramData\\svc.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685",
+    "name": "Disable or Modify Tools",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-44 from the network to prevent further compromise or staging.",
+   "Collect forensic artifacts from host WS-FIN-44 focusing on C:\\ProgramData\\svc and user jlopez session activity.",
+   "Investigate the initial vector regarding how explorer.exe spawned the unauthorized PowerShell defense impairment command.",
+   "Check for persistence mechanisms associated with the C:\\ProgramData\\svc exclusion path.",
+   "Tune detection rules to alert immediately on Set-MpPreference and Add-MpPreference command-line parameters."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-44: 'Endpoint protection settings changed from PowerShell'. Description: 'Security product configuration changed outside the management console.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5600 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\jlopez; command line 'powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\\\ProgramData\\\\svc\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5600 powershell.exe: attempt to disable or weaken Microsoft Defender; command line 'powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\\\ProgramData\\\\svc\"'",
+    "tags": [
+     "defense_tamper"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685 'Disable or Modify Tools' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-07",
+  "severity": "high",
+  "summary": "Alert HOLD2-07 on host WS-FIN-44 indicates that PowerShell was spawned by Windows Explorer and executed commands to disable Microsoft Defender real-time monitoring and add an exclusion path, representing active security product tampering.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that endpoint protection settings were changed from PowerShell on host WS-FIN-44.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process events show powershell.exe (pid 5600) was started by explorer.exe (pid 2000) under user CORP\\jlopez with no network connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "PowerShell executed the command to disable Microsoft Defender real-time monitoring and add an exclusion path for C:\\ProgramData\\svc.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685",
+    "name": "Disable or Modify Tools",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-44 from the network to prevent further compromise or staging.",
+   "Collect forensic artifacts from host WS-FIN-44 focusing on C:\\ProgramData\\svc and user jlopez session activity.",
+   "Investigate the initial vector regarding how explorer.exe spawned the unauthorized PowerShell defense impairment command.",
+   "Check for persistence mechanisms associated with the C:\\ProgramData\\svc exclusion path.",
+   "Tune detection rules to alert immediately on Set-MpPreference and Add-MpPreference command-line parameters."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-44: 'Endpoint protection settings changed from PowerShell'. Description: 'Security product configuration changed outside the management console.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5600 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\jlopez; command line 'powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\\\ProgramData\\\\svc\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5600 powershell.exe: attempt to disable or weaken Microsoft Defender; command line 'powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\\\ProgramData\\\\svc\"'",
+    "tags": [
+     "defense_tamper"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685 'Disable or Modify Tools' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis skipped because there is no file associated with this alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine the process events for PowerShell modifying endpoint protection settings on WS-FIN-44. Look closely at the exact command lines, parent processes, and any security product tampering."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 14,
+  "api_calls": 2,
+  "cached_calls": 12,
+  "tool_calls": 22,
+  "input_tokens": 36598,
+  "output_tokens": 2133,
+  "thinking_tokens": 0,
+  "total_tokens": 38731,
+  "estimated_cost_usd": 0.0163119,
+  "wall_time_s": 5.515,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1322,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 6,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

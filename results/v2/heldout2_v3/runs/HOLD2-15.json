@@ -1,0 +1,310 @@
+{
+ "alert_id": "HOLD2-15",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "low",
+  "reason": "only weak signals"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-15",
+  "severity": "low",
+  "summary": "EDR reported an unsigned executable named netcheck.exe written to the user desktop folder on host WS-OPS-33. Static analysis confirmed the binary is unsigned, contains normal section entropy, uses dynamic API resolution, and contains a hardcoded URL referencing a TEST-NET-1 documentation IP address.",
+  "claims": [
+   {
+    "text": "EDR reported an unsigned executable written by a user on host WS-OPS-33.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file netcheck.exe is an unsigned PE32+ console executable located in C:\\Users\\cyoung\\Desktop\\netcheck.exe with SHA-256 hash 9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The binary exhibits weak import signals for dynamic API resolution through GetProcAddress and LoadLibrary.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   },
+   {
+    "text": "The file has no section anomalies across two sections, with a highest entropy of 6.0 in the .text section.",
+    "evidence_ids": [
+     "SA-3"
+    ]
+   },
+   {
+    "text": "The file contains a hardcoded URL string referencing the TEST-NET-1 documentation IP address http://192.0.2.61/status.",
+    "evidence_ids": [
+     "SA-4",
+     "SA-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027.007",
+    "name": "Dynamic API Resolution",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "TI-1"
+    ],
+    "confidence": "low"
+   }
+  ],
+  "confidence": "medium",
+  "recommended_next_steps": [
+   "Confirm with user cyoung whether netcheck.exe is an authorized custom network diagnostic tool or script.",
+   "Inspect host WS-OPS-33 process and network execution logs to determine if netcheck.exe was executed.",
+   "Submit the netcheck.exe binary hash 9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d to internal artifact repositories for broader environment hunting."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-OPS-33: 'Unsigned executable written by a user'. Description: 'Static scan of C:\\\\Users\\\\cyoung\\\\Desktop\\\\netcheck.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'netcheck.exe': type PE32+ executable (console), 48640 bytes, signed=False, sha256=9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "No section anomalies in 2 sections; highest entropy 6.0 in .text (threshold 7.2)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "1 string(s) of type url, e.g. 'http://192.0.2.61/status'",
+    "tags": [
+     "suspicious_strings"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "1 string(s) of type ipv4, e.g. 'http://192.0.2.61/status'",
+    "tags": [
+     "suspicious_strings"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.007 'Dynamic API Resolution' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-15",
+  "severity": "low",
+  "summary": "EDR reported an unsigned executable named netcheck.exe written to the user desktop folder on host WS-OPS-33. Static analysis confirmed the binary is unsigned, contains normal section entropy, uses dynamic API resolution, and contains a hardcoded URL referencing a TEST-NET-1 documentation IP address.",
+  "claims": [
+   {
+    "text": "EDR reported an unsigned executable written by a user on host WS-OPS-33.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file netcheck.exe is an unsigned PE32+ console executable located in C:\\Users\\cyoung\\Desktop\\netcheck.exe with SHA-256 hash 9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The binary exhibits weak import signals for dynamic API resolution through GetProcAddress and LoadLibrary.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   },
+   {
+    "text": "The file has no section anomalies across two sections, with a highest entropy of 6.0 in the .text section.",
+    "evidence_ids": [
+     "SA-3"
+    ]
+   },
+   {
+    "text": "The file contains a hardcoded URL string referencing the TEST-NET-1 documentation IP address http://192.0.2.61/status.",
+    "evidence_ids": [
+     "SA-4",
+     "SA-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027.007",
+    "name": "Dynamic API Resolution",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "TI-1"
+    ],
+    "confidence": "low"
+   }
+  ],
+  "confidence": "medium",
+  "recommended_next_steps": [
+   "Confirm with user cyoung whether netcheck.exe is an authorized custom network diagnostic tool or script.",
+   "Inspect host WS-OPS-33 process and network execution logs to determine if netcheck.exe was executed.",
+   "Submit the netcheck.exe binary hash 9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d to internal artifact repositories for broader environment hunting."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-OPS-33: 'Unsigned executable written by a user'. Description: 'Static scan of C:\\\\Users\\\\cyoung\\\\Desktop\\\\netcheck.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'netcheck.exe': type PE32+ executable (console), 48640 bytes, signed=False, sha256=9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "No section anomalies in 2 sections; highest entropy 6.0 in .text (threshold 7.2)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "1 string(s) of type url, e.g. 'http://192.0.2.61/status'",
+    "tags": [
+     "suspicious_strings"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "1 string(s) of type ipv4, e.g. 'http://192.0.2.61/status'",
+    "tags": [
+     "suspicious_strings"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.007 'Dynamic API Resolution' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Inspect netcheck.exe metadata (C:\\Users\\cyoung\\Desktop\\netcheck.exe): imported functions, sections and entropy, strings, and signature status."
+  },
+  {
+   "agent": "log_network_analyst\t",
+   "called": false,
+   "brief": "Skipped because there are no process, network, or DNS logs in the summary."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings for netcheck.exe (unsigned file, dynamic API resolution, hardcoded URL/IP in TEST-NET-1 space) to ATT&CK techniques, and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 10,
+  "cached_calls": 0,
+  "tool_calls": 18,
+  "input_tokens": 25166,
+  "output_tokens": 2576,
+  "thinking_tokens": 0,
+  "total_tokens": 27742,
+  "estimated_cost_usd": 0.013989799999999998,
+  "wall_time_s": 44.944,
+  "rate_limit_wait_s": 26.97,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1641,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

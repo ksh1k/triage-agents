@@ -1,0 +1,84 @@
+   0.064s  [NODE] intake done
+   0.098s  > supervisor started
+   0.128s      [LLM 1] from cache, in 1,943 / out 186 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, beaconing, and DNS anomalies associated with alert HOLD2-14....)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, network connections, and potential beaconing for alert HOLD2-14 on host WS-DES-08. Look closely at the 2 ...)
+   0.129s      [TOOL] record_plan: success (0.0s)
+   0.164s      > log_network_analyst started
+   0.203s          [LLM 2] from cache, in 1,573 / out 139 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to check the 2 process events.\\n2. Summarize network connections and check beaconing to examine...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.206s          [TOOL] record_plan: success (0.001s)
+   0.211s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.004s)
+   0.213s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.214s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.217s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.218s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.242s          [LLM 3] from cache, in 2,438 / out 17 tokens
+                      action:  lookup_process({"pid": 6900})
+   0.244s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.270s          [LLM 4] from cache, in 2,645 / out 393 tokens
+                      action:  set_model_response("{\"summary\": \"Host WS-DES-08 shows notesync.exe running from the user AppData directory establishing recurring outbound network connections to external IP 19...)
+   0.272s          [TOOL] set_model_response: returned findings (0.001s)
+   0.274s      < log_network_analyst finished
+   0.274s      [TOOL] log_network_analyst: returned findings (0.144s)
+   0.332s      [LLM 5] from cache, in 3,035 / out 74 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (user-writable folder execution of notesync.exe, recurring outbound connections on non-web port 8088, and...)
+   0.371s      > threat_intel_analyst started
+   0.404s          [LLM 6] from cache, in 2,216 / out 79 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided by specialists and check indicator and host history. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.405s          [TOOL] record_plan: success (0.0s)
+   0.406s          [TOOL] get_specialist_findings: success (0.001s)
+   0.407s          [TOOL] get_alert_indicators: success (0.001s)
+   0.432s          [LLM 7] from cache, in 3,289 / out 139 tokens
+                      action:  get_technique({"technique_id": "T1071"})
+                      action:  get_technique({"technique_id": "T1571"})
+                      action:  check_indicator_history({"value": "198.51.100.140", "indicator_type": "ip"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "notesync.exe"})
+                      action:  check_host_history({"host": "WS-DES-08"})
+   0.434s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.435s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.436s          [TOOL] check_indicator_history: success (0.001s)
+   0.438s          [TOOL] check_indicator_history: success (0.001s)
+   0.439s          [TOOL] check_host_history: success (0.001s)
+   0.463s          [LLM 8] from cache, in 3,896 / out 27 tokens
+                      action:  search_attack({"tactic": "execution", "query": "user-writable folder execution"})
+   0.465s          [TOOL] search_attack: success (0.001s)
+   0.489s          [LLM 9] from cache, in 4,446 / out 25 tokens
+                      action:  search_attack({"query": "Indirect Command Execution", "tactic": "execution"})
+   0.491s          [TOOL] search_attack: success (0.001s)
+   0.517s          [LLM 10] from cache, in 4,995 / out 17 tokens
+                      action:  search_attack({"query": "User Execution"})
+   0.521s          [TOOL] search_attack: success (0.003s)
+   0.580s          [LLM 11] from cache, in 5,583 / out 28 tokens
+                      action:  get_technique({"technique_id": "T1204.002"})
+   0.582s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.621s          [LLM 12] from cache, in 5,805 / out 535 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"techniques\": [{\"name\": \"Non-Standard Port\", \"tactic\": \"command-and-control\", \"technique_id\": \"T1571\", \"co...)
+   0.622s          [TOOL] set_model_response: returned findings (0.001s)
+   0.624s      < threat_intel_analyst finished
+   0.624s      [TOOL] threat_intel_analyst: returned findings (0.291s)
+   0.664s      [LLM 13] from cache, in 4,272 / out 833 tokens
+                  action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"TI-4\"], \"signal\": \"benign\", \"description\": \"No past alerts found for IP 198.51.100.140 in indicator history.\"}, {...)
+   0.666s      [TOOL] set_model_response: None (0.0s)
+   0.667s  < supervisor finished
+   0.717s  [ROUTE] check_findings -> OK
+   0.750s  > report_writer started
+   3.766s      [WAIT] 3.0s to stay under the requests-per-minute limit
+   6.699s      [LLM 14] 2.932s, in 2,186 / out 792 tokens
+                  text:    { "alert_id": "HOLD2-14", "severity": "high", "summary": "Host WS-DES-08 shows notesync.exe running from the user AppData folder and exhibiting recurring outbound beaconing connections to external IP 198.51.100.140 on no...
+   6.700s  < report_writer finished
+   6.733s  [CHECK] check_report: 0 issue(s)
+   6.765s  > critic started
+   7.510s      [WAIT] 0.73s to stay under the requests-per-minute limit
+   9.174s      [LLM 15] 1.663s, in 1,814 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   9.175s  < critic finished
+   9.208s  [ROUTE] route_after_critic -> FINAL
+   9.241s  [NODE] finalize done

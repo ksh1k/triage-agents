@@ -1,0 +1,118 @@
+   0.072s  [NODE] intake done
+   0.107s  > supervisor started
+   2.043s      [LLM 1] 1.928s, in 1,943 / out 186 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, beaconing, and DNS anomalies associated with alert HOLD2-14....)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, network connections, and potential beaconing for alert HOLD2-14 on host WS-DES-08. Look closely at the 2 ...)
+   2.044s      [TOOL] record_plan: success (0.0s)
+   2.081s      > log_network_analyst started
+   5.654s          [WAIT] 3.55s to stay under the requests-per-minute limit
+   7.558s          [LLM 2] 1.904s, in 1,573 / out 139 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to check the 2 process events.\\n2. Summarize network connections and check beaconing to examine...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   7.560s          [TOOL] record_plan: success (0.0s)
+   7.562s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   7.564s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   7.565s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   7.567s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   7.568s          [TOOL] analyze_dns: no_dns (0.001s)
+   9.393s          [WAIT] 1.8s to stay under the requests-per-minute limit
+  10.029s          [LLM 3] 0.635s, in 2,438 / out 17 tokens
+                      action:  lookup_process({"pid": 6900})
+  10.031s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+  12.760s          [WAIT] 2.72s to stay under the requests-per-minute limit
+  14.074s          [LLM 4] 1.314s, in 2,645 / out 393 tokens
+                      action:  set_model_response("{\"summary\": \"Host WS-DES-08 shows notesync.exe running from the user AppData directory establishing recurring outbound network connections to external IP 19...)
+  14.086s          [TOOL] set_model_response: returned findings (0.001s)
+  14.090s      < log_network_analyst finished
+  14.090s      [TOOL] log_network_analyst: returned findings (12.045s)
+  16.852s      [WAIT] 2.74s to stay under the requests-per-minute limit
+  17.426s      [LLM 5] 0.574s, in 3,035 / out 74 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (user-writable folder execution of notesync.exe, recurring outbound connections on non-web port 8088, and...)
+  17.461s      > threat_intel_analyst started
+  18.885s          [WAIT] 1.41s to stay under the requests-per-minute limit
+  20.565s          [LLM 6] 1.68s, in 2,216 / out 79 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided by specialists and check indicator and host history. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  20.566s          [TOOL] record_plan: success (0.0s)
+  20.567s          [TOOL] get_specialist_findings: success (0.0s)
+  20.568s          [TOOL] get_alert_indicators: success (0.001s)
+  21.440s          [LLM 7] 0.865s, in 3,289 / out 139 tokens
+                      action:  get_technique({"technique_id": "T1071"})
+                      action:  get_technique({"technique_id": "T1571"})
+                      action:  check_indicator_history({"value": "198.51.100.140", "indicator_type": "ip"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "notesync.exe"})
+                      action:  check_host_history({"host": "WS-DES-08"})
+  21.442s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  21.442s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  21.443s          [TOOL] check_indicator_history: success (0.001s)
+  21.444s          [TOOL] check_indicator_history: success (0.001s)
+  21.445s          [TOOL] check_host_history: success (0.001s)
+  22.237s          [WAIT] 0.77s to stay under the requests-per-minute limit
+  22.845s          [LLM 8] 0.608s, in 3,896 / out 27 tokens
+                      action:  search_attack({"tactic": "execution", "query": "user-writable folder execution"})
+  22.848s          [TOOL] search_attack: success (0.001s)
+  23.909s          [WAIT] 1.04s to stay under the requests-per-minute limit
+  24.546s          [LLM 9] 0.637s, in 4,446 / out 25 tokens
+                      action:  search_attack({"query": "Indirect Command Execution", "tactic": "execution"})
+  24.549s          [TOOL] search_attack: success (0.001s)
+  46.485s          [WAIT] 21.92s to stay under the requests-per-minute limit
+  47.461s          [LLM 10] 0.976s, in 4,995 / out 17 tokens
+                      action:  search_attack({"query": "User Execution"})
+  47.466s          [TOOL] search_attack: success (0.004s)
+  49.081s          [WAIT] 1.58s to stay under the requests-per-minute limit
+  49.746s          [LLM 11] 0.664s, in 5,583 / out 28 tokens
+                      action:  get_technique({"technique_id": "T1204.002"})
+  49.747s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  52.270s          [WAIT] 2.51s to stay under the requests-per-minute limit
+  54.081s          [LLM 12] 1.81s, in 5,805 / out 535 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"techniques\": [{\"name\": \"Non-Standard Port\", \"tactic\": \"command-and-control\", \"technique_id\": \"T1571\", \"co...)
+  54.082s          [TOOL] set_model_response: returned findings (0.0s)
+  54.084s      < threat_intel_analyst finished
+  54.085s      [TOOL] threat_intel_analyst: returned findings (36.658s)
+  54.679s      [WAIT] 0.57s to stay under the requests-per-minute limit
+  56.578s      [LLM 13] 1.898s, in 4,272 / out 833 tokens
+                  action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"TI-4\"], \"signal\": \"benign\", \"description\": \"No past alerts found for IP 198.51.100.140 in indicator history.\"}, {...)
+  56.579s      [TOOL] set_model_response: None (0.0s)
+  56.581s  < supervisor finished
+  56.615s  [ROUTE] check_findings -> OK
+  56.650s  > report_writer started
+  58.123s      [WAIT] 1.46s to stay under the requests-per-minute limit
+  61.164s      [LLM 14] 3.041s, in 2,358 / out 862 tokens
+                  text:    { "alert_id": "HOLD2-14", "severity": "high", "summary": "Alert HOLD2-14 on host WS-DES-08 shows notesync.exe running from the user AppData folder and exhibiting recurring outbound beaconing connections to an external IP...
+  61.166s  < report_writer finished
+  61.199s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  61.231s  > critic started
+  62.930s      [LLM 15] 1.698s, in 2,100 / out 89 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious but no strong behavior: possible_c2, uncommon_...
+  62.932s  < critic finished
+  62.969s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  63.004s  > report_writer started
+  65.706s      [WAIT] 2.7s to stay under the requests-per-minute limit
+  67.602s      [LLM 16] 1.895s, in 3,351 / out 860 tokens
+                  text:    { "alert_id": "HOLD2-14", "severity": "medium", "summary": "Alert HOLD2-14 on host WS-DES-08 shows notesync.exe running from the user AppData folder and exhibiting recurring outbound connections to an external IP address...
+  67.603s  < report_writer finished
+  67.636s  [CHECK] check_report: 0 issue(s)
+  67.671s  > critic started
+  69.450s      [WAIT] 1.77s to stay under the requests-per-minute limit
+  70.402s      [LLM 17] 0.953s, in 2,049 / out 74 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to medium, but the evidence shows command-and-control beaconing (LN-5), which requires a high severity per policy." } ] }
+  70.404s  < critic finished
+  70.443s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  70.474s  > report_writer started
+  72.820s      [WAIT] 2.33s to stay under the requests-per-minute limit
+  74.905s      [LLM 18] 2.085s, in 3,285 / out 860 tokens
+                  text:    { "alert_id": "HOLD2-14", "severity": "high", "summary": "Alert HOLD2-14 on host WS-DES-08 shows notesync.exe running from the user AppData folder and exhibiting recurring outbound connections to an external IP address o...
+  74.908s  < report_writer finished
+  74.941s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  74.973s  > critic started
+  76.912s      [WAIT] 1.93s to stay under the requests-per-minute limit
+  77.628s      [LLM 19] 0.716s, in 2,098 / out 72 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious without strong behavior: possible_c2, uncommon...
+  77.630s  < critic finished
+  77.668s  [ROUTE] route_after_critic -> FINAL
+  77.702s  [NODE] finalize done

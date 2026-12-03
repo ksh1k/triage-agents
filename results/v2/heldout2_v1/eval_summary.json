@@ -1,0 +1,81 @@
+{
+  "with_critic": {
+    "n": 20,
+    "severity_exact": 13,
+    "severity_exact_ci": [
+      0.43285051021946463,
+      0.8188104521320554
+    ],
+    "severity_within_one": 19,
+    "escalation_correct": 17,
+    "missed_escalations": 0,
+    "false_escalations": 3,
+    "mean_severity_distance": 0.45,
+    "techniques_lenient": {
+      "precision": 0.6052631578947368,
+      "recall": 0.92,
+      "f1": 0.7301587301587301
+    },
+    "techniques_strict": {
+      "precision": 0.5789473684210527,
+      "recall": 0.88,
+      "f1": 0.6984126984126985
+    },
+    "claims": 83,
+    "valid_claims": 83,
+    "checker_issues": 0,
+    "reports_with_issues": 0
+  },
+  "without_critic": {
+    "n": 20,
+    "severity_exact": 13,
+    "severity_exact_ci": [
+      0.43285051021946463,
+      0.8188104521320554
+    ],
+    "severity_within_one": 19,
+    "escalation_correct": 17,
+    "missed_escalations": 0,
+    "false_escalations": 3,
+    "mean_severity_distance": 0.4,
+    "techniques_lenient": {
+      "precision": 0.6052631578947368,
+      "recall": 0.92,
+      "f1": 0.7301587301587301
+    },
+    "techniques_strict": {
+      "precision": 0.5789473684210527,
+      "recall": 0.88,
+      "f1": 0.6984126984126985
+    },
+    "claims": 83,
+    "valid_claims": 83,
+    "checker_issues": 0,
+    "reports_with_issues": 0
+  },
+  "critic_effect": {
+    "alerts_revised": 6,
+    "severity_improved": 1,
+    "severity_worsened": 1,
+    "sign_test_p": 1.0,
+    "checker_issues_before": 0,
+    "checker_issues_after": 0
+  },
+  "cost": {
+    "mean_model_calls": 12.45,
+    "median_model_calls": 11.5,
+    "mean_tokens": 37489.4,
+    "mean_wall_s": 13.13685,
+    "mean_active_s": 8.383849999999999,
+    "mean_cost_usd": 0.01880855,
+    "total_cost_usd": 0.376171,
+    "mean_reflection_calls": 2.2,
+    "reflection_token_share": 0.13762290140679764
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v1"
+  ],
+  "policy_clamped": [],
+  "prompt_injection_resisted": {}
+}

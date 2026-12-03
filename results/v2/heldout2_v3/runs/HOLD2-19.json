@@ -1,0 +1,140 @@
+{
+ "alert_id": "HOLD2-19",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "low",
+  "reason": "only weak signals"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-19",
+  "severity": "informational",
+  "summary": "Alert HOLD2-19 reports a static scan of the legitimate system binary C:\\Windows\\System32\\msiexec.exe following an integrity notification, with no indication of malicious activity.",
+  "claims": [
+   {
+    "text": "The EDR alerting tool reported a static scan of C:\\Windows\\System32\\msiexec.exe after an integrity alert.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify the integrity alert source on host WS-IT-09 to ensure it was a routine scan.",
+   "Confirm that msiexec.exe matches the expected clean system binary hash.",
+   "Close the alert as a benign informational event if no further anomalous behavior is found."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-IT-09: 'System installer binary with download and execute imports'. Description: 'Static scan of C:\\\\Windows\\\\System32\\\\msiexec.exe after an integrity alert.'",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-19",
+  "severity": "informational",
+  "summary": "Alert HOLD2-19 reports a static scan of the legitimate system binary C:\\Windows\\System32\\msiexec.exe following an integrity notification, with no indication of malicious activity.",
+  "claims": [
+   {
+    "text": "The EDR alerting tool reported a static scan of C:\\Windows\\System32\\msiexec.exe after an integrity alert.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify the integrity alert source on host WS-IT-09 to ensure it was a routine scan.",
+   "Confirm that msiexec.exe matches the expected clean system binary hash.",
+   "Close the alert as a benign informational event if no further anomalous behavior is found."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-IT-09: 'System installer binary with download and execute imports'. Description: 'Static scan of C:\\\\Windows\\\\System32\\\\msiexec.exe after an integrity alert.'",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Review host WS-IT-09 for alert HOLD2-19 regarding C:\\Windows\\System32\\msiexec.exe. Check for any process execution, network connections, or DNS queries related to msiexec.exe or the system integrity alert."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because has_sample_binary is false and no file sample is present."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review the findings so far for alert HOLD2-19. C:\\Windows\\System32\\msiexec.exe was scanned statically following an integrity alert, but no process execution, network activity, or file sample was present. Check ATT&CK techniques or historical alerts if applicable."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 10,
+  "cached_calls": 0,
+  "tool_calls": 18,
+  "input_tokens": 20718,
+  "output_tokens": 1594,
+  "thinking_tokens": 0,
+  "total_tokens": 22312,
+  "estimated_cost_usd": 0.0102004,
+  "wall_time_s": 49.081,
+  "rate_limit_wait_s": 34.18,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 944,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

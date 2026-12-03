@@ -1,0 +1,62 @@
+   0.065s  [NODE] intake done
+   0.100s  > supervisor started
+   0.138s      [LLM 1] from cache, in 2,002 / out 173 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect Taskmgr.exe metadata/strings/imports since the alert is a static scan of C:\\\\Windows\\\\System32\\\\Taskmgr.ex...)
+                  action:  static_analyst({"request": "Analyze C:\\Windows\\System32\\Taskmgr.exe metadata, imports, sections, and strings to determine if anything suspicious or anomalous is present in ...)
+   0.139s      [TOOL] record_plan: success (0.0s)
+   0.177s      > static_analyst started
+   0.205s          [LLM 2] from cache, in 1,753 / out 140 tokens
+                      action:  record_plan("{\"plan\": \"1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings for C:\\\\Windows\\\\System32\\\\Taskmgr.exe.\\n...)
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.208s          [TOOL] record_plan: success (0.0s)
+   0.209s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   0.209s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   0.210s          [TOOL] analyze_imports: success -> evidence SA-2, SA-3 (0.001s)
+   0.212s          [TOOL] analyze_sections: success -> evidence SA-4 (0.001s)
+   0.213s          [TOOL] analyze_strings: success -> evidence SA-5 (0.001s)
+   0.251s          [LLM 3] from cache, in 2,542 / out 229 tokens
+                      action:  set_model_response("{\"summary\": \"Static analysis of C:\\\\Windows\\\\System32\\\\Taskmgr.exe confirms it is a legitimate, Microsoft-signed Windows system utility with normal ch...)
+   0.253s          [TOOL] set_model_response: returned findings (0.001s)
+   0.255s      < static_analyst finished
+   0.256s      [TOOL] static_analyst: returned findings (0.116s)
+   0.297s      [LLM 4] from cache, in 2,732 / out 52 tokens
+                  action:  threat_intel_analyst({"request": "Check past alerts and evaluate ATT&CK techniques for HOLD2-20, considering static analysis findings confirming Taskmgr.exe is a legitimate Microsof...)
+   0.337s      > threat_intel_analyst started
+   0.368s          [LLM 5] from cache, in 2,194 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity, indicator history, and host history. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.370s          [TOOL] record_plan: success (0.0s)
+   0.371s          [TOOL] get_specialist_findings: success (0.0s)
+   0.371s          [TOOL] get_alert_indicators: success (0.0s)
+   0.406s          [LLM 6] from cache, in 2,940 / out 107 tokens
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "68e6139c9c41ce4e764c5a1cda06fdaf310102417ff75eba6b167be9635879a3"})
+                      action:  check_host_history({"host": "WS-HR-18"})
+   0.408s          [TOOL] check_indicator_history: success (0.001s)
+   0.409s          [TOOL] check_host_history: success (0.001s)
+   0.438s          [LLM 7] from cache, in 3,176 / out 230 tokens
+                      action:  set_model_response("{\"rejected_hints\": [], \"history\": [{\"evidence_ids\": [], \"description\": \"Indicator check for Taskmgr.exe SHA-256 hash returned no previous alert histor...)
+   0.439s          [TOOL] set_model_response: returned findings (0.0s)
+   0.441s      < threat_intel_analyst finished
+   0.442s      [TOOL] threat_intel_analyst: returned findings (0.144s)
+   0.469s      [LLM 8] from cache, in 3,321 / out 431 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD2-20\", \"delegations\": [{\"brief\": \"Analyze C:\\\\Windows\\\\System32\\\\Taskmgr.exe metadata, imports, sections, and strings to deter...)
+   0.471s      [TOOL] set_model_response: None (0.0s)
+   0.472s  < supervisor finished
+   0.513s  [ROUTE] check_findings -> OK
+   0.546s  > report_writer started
+   3.300s      [LLM 9] 2.752s, in 1,316 / out 452 tokens
+                  text:    { "alert_id": "HOLD2-20", "severity": "informational", "summary": "Alert HOLD2-20 is an informational alert triggered by an EDR static scan of C:\\Windows\\System32\\Taskmgr.exe. Static analysis confirms the file is a le...
+   3.301s  < report_writer finished
+   3.340s  [CHECK] check_report: 0 issue(s)
+   3.375s  > critic started
+   4.286s      [WAIT] 0.9s to stay under the requests-per-minute limit
+   5.691s      [LLM 10] 1.405s, in 1,194 / out 7 tokens
+                  text:    {"verdict": "approve"}
+   5.693s  < critic finished
+   5.732s  [ROUTE] route_after_critic -> FINAL
+   5.765s  [NODE] finalize done

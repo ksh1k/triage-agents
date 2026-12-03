@@ -1,0 +1,374 @@
+{
+ "alert_id": "HOLD2-17",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-17",
+  "severity": "high",
+  "summary": "Alert HOLD2-17 involves an executable named agent.exe running from a user temp folder on host WS-RT-01 that establishes periodic HTTPS beaconing connections to an external destination. Because the activity exhibits strong command-and-control beaconing from a temp folder, the severity is rated high under the policy, despite past alert PA-2026-1030 on the same host and domain being recorded as a benign true positive for an authorized red-team exercise.",
+  "claims": [
+   {
+    "text": "The alerting tool EDR reported periodic HTTPS from a binary in a temp folder on host WS-RT-01.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "An executable named agent.exe (PID 4700) ran from a user temp folder at C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe, spawned by explorer.exe under user CORP\\redteam-op1.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The process established periodic HTTPS beaconing connections consisting of 10 connections at approximately 60-second intervals to 198.51.100.240:443 (redteam-c2.example).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Domain redteam-c2.example and host WS-RT-01 were associated with a past alert (PA-2026-1030) classified as a benign true positive for an authorized red-team exercise.",
+    "evidence_ids": [
+     "TI-3",
+     "TI-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1204.002",
+    "name": "Malicious File",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify with the red team or security operations management whether engagement ENG-2026-RT3 or another authorized exercise is currently active on host WS-RT-01.",
+   "Isolate host WS-RT-01 immediately if no authorized red-team exercise covers this activity.",
+   "Collect the agent.exe binary from C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe for static and dynamic analysis.",
+   "Hunt for other hosts communicating with redteam-c2.example (198.51.100.240).",
+   "Review EDR detections and network logs for additional process executions originating from user temp folders."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-RT-01: 'Periodic HTTPS from a binary in a temp folder'. Description: 'Regular outbound connections from a process started in Temp.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4700 C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\redteam-op1; command line 'C:\\\\Users\\\\redteam-op1\\\\AppData\\\\Local\\\\Temp\\\\agent.exe'; 10 connections to 198.51.100.240:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "10 connections to 1 external destination(s): 198.51.100.240:443 (redteam-c2.example) x10 from pid [4700]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 10 connections to 198.51.100.240:443 (redteam-c2.example) every 60.16 s on average, interval CV 0.033, bytes-sent CV 0.246",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'redteam-c2.example' seen in 1 past alert(s): PA-2026-1030 (benign_true_positive, low): mshta ran a remote HTA",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host WS-RT-01 had 1 past alert(s): PA-2026-1030 (benign_true_positive, low): mshta ran a remote HTA",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1204.002 'Malicious File' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-17",
+  "severity": "high",
+  "summary": "Alert HOLD2-17 involves an executable named agent.exe running from a user temp folder on host WS-RT-01 that establishes strong, periodic HTTPS beaconing connections to an external destination. While past alert PA-2026-1030 on the same host was recorded as a benign true positive for an authorized red-team exercise, current activity exhibits strong command-and-control behavior requiring immediate verification or containment.",
+  "claims": [
+   {
+    "text": "The alerting tool EDR reported periodic HTTPS from a binary in a temp folder on host WS-RT-01.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "An executable named agent.exe (PID 4700) ran from a user temp folder at C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe, spawned by explorer.exe under user CORP\\redteam-op1.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The process established strong, periodic HTTPS beaconing connections consisting of 10 connections at approximately 60-second intervals to 198.51.100.240:443 (redteam-c2.example).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Domain redteam-c2.example and host WS-RT-01 were associated with a past alert (PA-2026-1030) classified as a benign true positive for an authorized red-team exercise.",
+    "evidence_ids": [
+     "TI-3",
+     "TI-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1204.002",
+    "name": "Malicious File",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify with the red team or security operations management whether engagement ENG-2026-RT3 or another authorized exercise is currently active on host WS-RT-01.",
+   "Isolate host WS-RT-01 immediately if no authorized red-team exercise covers this activity.",
+   "Collect the agent.exe binary from C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe for static and dynamic analysis.",
+   "Hunt for other hosts communicating with redteam-c2.example (198.51.100.240).",
+   "Review EDR detections and network logs for additional process executions originating from user temp folders."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-RT-01: 'Periodic HTTPS from a binary in a temp folder'. Description: 'Regular outbound connections from a process started in Temp.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4700 C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\redteam-op1; command line 'C:\\\\Users\\\\redteam-op1\\\\AppData\\\\Local\\\\Temp\\\\agent.exe'; 10 connections to 198.51.100.240:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "10 connections to 1 external destination(s): 198.51.100.240:443 (redteam-c2.example) x10 from pid [4700]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 10 connections to 198.51.100.240:443 (redteam-c2.example) every 60.16 s on average, interval CV 0.033, bytes-sent CV 0.246",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'redteam-c2.example' seen in 1 past alert(s): PA-2026-1030 (benign_true_positive, low): mshta ran a remote HTA",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host WS-RT-01 had 1 past alert(s): PA-2026-1030 (benign_true_positive, low): mshta ran a remote HTA",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1204.002 'Malicious File' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of binary (skipped, no file associated with alert)"
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine process trees, command lines, network connections, beaconing, and DNS activity for alert HOLD2-17 involving periodic HTTPS connections from a binary running in a temp folder on host WS-RT-01."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings from log_network_analyst to MITRE ATT&CK techniques and check past alerts for alert HOLD2-17 or similar indicators."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 3,
+  "cached_calls": 12,
+  "tool_calls": 22,
+  "input_tokens": 40467,
+  "output_tokens": 5053,
+  "thinking_tokens": 0,
+  "total_tokens": 45520,
+  "estimated_cost_usd": 0.0247726,
+  "wall_time_s": 7.812,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 14438,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

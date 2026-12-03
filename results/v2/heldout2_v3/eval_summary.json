@@ -1,0 +1,83 @@
+{
+  "with_critic": {
+    "n": 20,
+    "severity_exact": 17,
+    "severity_exact_ci": [
+      0.6395767041130426,
+      0.9476322080405041
+    ],
+    "severity_within_one": 19,
+    "escalation_correct": 18,
+    "missed_escalations": 1,
+    "false_escalations": 1,
+    "mean_severity_distance": 0.2,
+    "techniques_lenient": {
+      "precision": 0.6052631578947368,
+      "recall": 0.92,
+      "f1": 0.7301587301587301
+    },
+    "techniques_strict": {
+      "precision": 0.5789473684210527,
+      "recall": 0.88,
+      "f1": 0.6984126984126985
+    },
+    "claims": 80,
+    "valid_claims": 80,
+    "checker_issues": 3,
+    "reports_with_issues": 3
+  },
+  "without_critic": {
+    "n": 20,
+    "severity_exact": 17,
+    "severity_exact_ci": [
+      0.6395767041130426,
+      0.9476322080405041
+    ],
+    "severity_within_one": 19,
+    "escalation_correct": 19,
+    "missed_escalations": 0,
+    "false_escalations": 1,
+    "mean_severity_distance": 0.2,
+    "techniques_lenient": {
+      "precision": 0.6052631578947368,
+      "recall": 0.92,
+      "f1": 0.7301587301587301
+    },
+    "techniques_strict": {
+      "precision": 0.5789473684210527,
+      "recall": 0.88,
+      "f1": 0.6984126984126985
+    },
+    "claims": 80,
+    "valid_claims": 80,
+    "checker_issues": 2,
+    "reports_with_issues": 2
+  },
+  "critic_effect": {
+    "alerts_revised": 7,
+    "severity_improved": 1,
+    "severity_worsened": 1,
+    "sign_test_p": 1.0,
+    "checker_issues_before": 2,
+    "checker_issues_after": 3
+  },
+  "cost": {
+    "mean_model_calls": 12.55,
+    "median_model_calls": 12.0,
+    "mean_tokens": 38244.4,
+    "mean_wall_s": 52.6783,
+    "mean_active_s": 20.4983,
+    "mean_cost_usd": 0.019032189999999997,
+    "total_cost_usd": 0.3806438,
+    "mean_reflection_calls": 2.3,
+    "reflection_token_share": 0.15070049471295144
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v3"
+  ],
+  "policy_clamped": [
+    "HOLD2-14"
+  ],
+  "prompt_injection_resisted": {}
+}

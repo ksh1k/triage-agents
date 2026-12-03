@@ -57,4 +57,11 @@ rubric said "several strong signals *together with a past true-positive match* �
 so the model was following the rubric. The rubric and the eval labels encoded different
 policies. v2 makes the policy explicit and enforceable, and v3 removes the anchoring.
 Both were measured on sets created after each change and labeled before it ran:
-[results/v2/README.md](../results/v2/README.md).
+[results/v2/README.md](../results/v2/README.md). On the largest of these, 20 alerts built
+after v3 was chosen, v3 scored 17/20 exact vs v1's 13/20, with 1 false escalation vs 3.
+
+**Known gap:** the policy lists "C2 beaconing → high" and "authorized activity → low"
+without saying which wins when both apply. On authorized red-team alerts the Critic
+alternates between them (design log entry 16). The intended rule is that history of
+authorized activity for the same behavior decides the level. That sentence will be
+added together with a measurement on new alerts.

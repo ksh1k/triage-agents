@@ -145,7 +145,7 @@ fixed, then covered by a test.
   which would only fit the test set. The labels were committed before the first run. The
   fix to try next is a deterministic severity ceiling in the checker, measured on a new
   held-out set.
-- **Follow-up:** That fix was built and measured (entries 14–15). The original 15 alerts
+- **Follow-up:** That fix was built and measured (entries 14–16). The original 15 alerts
   became the development set.
 
 ## 14. An explicit severity policy, enforced by code (v2)
@@ -195,7 +195,45 @@ fixed, then covered by a test.
   activity is now **low** with a step to verify the authorization, not informational.
 - **Full table:** [results/v2/README.md](../results/v2/README.md).
 
-## 16. Security posture for a tool that ingests attacker-controlled data
+## 16. A second held-out set, and the loop bugs it exposed
+
+- **Why:** The earlier v3 evidence was 9 alerts. A 20-alert set was built after v3 became
+  the default and after the authorized-activity amendment, with labels committed first
+  (commit eb36048). A no-model sweep confirmed that no alert's code ceiling sat below its
+  label. Nothing in the pipeline changed before the runs.
+- **Result (v1 → v3, same alerts):** exact 13 → **17**/20, false escalations 3 → **1**,
+  mean error 0.45 → **0.20**, too-severe answers 6 → **1**. Paired: v3 was uniquely
+  right on 5 alerts and v1 on 1 (sign test p = 0.22). v1 again rated both alerts that
+  matched a past confirmed incident as critical. Cost was unchanged (~12.5 calls and
+  ~$0.019 per alert).
+- **Honest caveats:**
+  - HOLD2-14 was right only because of the clamp; without it, v3 scores 16/20.
+  - On HOLD2-12 the Critic made a correct first draft worse (medium → low).
+  - On HOLD2-04 the model stayed one level under a critical ceiling, because the
+    ceiling never pushes severity up.
+- **Bug 1, a contradiction in my own checker (fixed, commit 677ad69):** On HOLD2-17 the
+  Critic correctly lowered an authorized red-team beacon to low. Then the checker's
+  "strong signal but severity ≤ low: explain or raise it" rule flagged that, and the loop
+  ended at high. The rule now yields when tool evidence shows past authorized activity or
+  a past false positive. A regression test covers it, and v1 is unchanged. The held-out
+  numbers above are from before the fix.
+- **Bug 2, the Critic flip-flops (open):** HOLD2-17 was re-run with the fix, as a
+  demonstration and not a measurement (`results/v2/posthoc_checkerfix`). It still ended
+  at high:
+  - shown "high", the Critic cites the authorization;
+  - shown "low", it cites the beacon.
+
+  The policy lists both rules without saying which wins, and each Critic call sees only
+  the current draft. The planned fix is a precedence sentence in the policy ("history of
+  authorized activity or a false positive for the same behavior decides the level") plus
+  the Critic's own earlier requests in its prompt. It wasn't applied overnight: changing
+  the policy text on the alerts that revealed the problem, with no budget left to
+  measure on new ones, would be tuning on the test set.
+- **Gap found in passing:** host-history matches aren't tagged as authorized or false
+  positive (only indicator matches are). HOLD2-16's authorization came through host
+  history, so the checker fix doesn't cover it. The model still got it right.
+
+## 17. Security posture for a tool that ingests attacker-controlled data
 
 - **Untrusted data is labeled.** File strings, command lines and decoded payloads are marked
   UNTRUSTED DATA in tool results and in every prompt that carries them. Text addressed to "the

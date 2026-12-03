@@ -1,0 +1,522 @@
+{
+ "alert_id": "HOLD2-04",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-04",
+  "severity": "high",
+  "summary": "Host WS-ENG-22 executed an unauthorized binary from a user-writable directory (C:\\ProgramData\\IntelGfx\\igfxsvc.exe) spawned by explorer.exe, which initiated steady C2 beaconing to external IP 198.51.100.91 on port 8443 and executed multiple reconnaissance discovery commands.",
+  "claims": [
+   {
+    "text": "Alert HOLD2-04 was reported by the EDR on host WS-ENG-22 regarding an unknown service process with steady outbound traffic.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The binary C:\\ProgramData\\IntelGfx\\igfxsvc.exe was started by explorer.exe under user CORP\\tnguyen.",
+    "evidence_ids": [
+     "LN-7"
+    ]
+   },
+   {
+    "text": "igfxsvc.exe established steady outbound beaconing traffic to external IP 198.51.100.91 on uncommon port 8443 (telemetry.gfx-update.example) with an average interval of ~120 seconds.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "igfxsvc.exe spawned cmd.exe to execute multiple host and network discovery commands, including whoami, net group, nltest, and systeminfo.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-7",
+     "LN-8"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1033",
+    "name": "System Owner/User Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-4",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1082",
+    "name": "System Information Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-3"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1087",
+    "name": "Account Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-4"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1482",
+    "name": "Domain Trust Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-5"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1571",
+    "name": "Non-Standard Port",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "TI-7"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-22 from the network to prevent further command-and-control communication and lateral movement.",
+   "Collect a forensic disk and memory image from host WS-ENG-22 for deeper artifact analysis.",
+   "Perform a threat hunt across other endpoints for executions of igfxsvc.exe outside of standard installation paths or connections to 198.51.100.91.",
+   "Block IP address 198.51.100.91 and domain telemetry.gfx-update.example at the perimeter firewall and proxy.",
+   "Tune EDR detection rules to alert on executables running from user-writable directories like C:\\ProgramData."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ENG-22: 'Unknown service process with steady outbound traffic'. Description: 'Process outside Program Files talking to one external host; shell activity followed.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-04 on host WS-ENG-22: 6 process events, 12 network connections, 1 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:22:09.643616+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3300 C:\\ProgramData\\IntelGfx\\igfxsvc.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\tnguyen; command line 'C:\\\\ProgramData\\\\IntelGfx\\\\igfxsvc.exe'; 12 connections to 198.51.100.91:8443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "external connection on uncommon port 8443: 198.51.100.91:8443 (telemetry.gfx-update.example)",
+    "tags": [
+     "uncommon_port"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 198.51.100.91:8443 (telemetry.gfx-update.example) x12 from pid [3300]",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 198.51.100.91:8443 (telemetry.gfx-update.example) every 119.97 s on average, interval CV 0.034, bytes-sent CV 0.171",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 3310 cmd.exe: 4 different discovery commands within 0:05:00: net_user_group, nltest_trusts, systeminfo, whoami; command line 'cmd.exe /c whoami /all'",
+    "tags": [
+     "discovery"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3310 C:\\Windows\\System32\\cmd.exe started by C:\\ProgramData\\IntelGfx\\igfxsvc.exe (pid 3300) as user CORP\\tnguyen; command line 'cmd.exe /c whoami /all'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1033 'System Owner/User Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1082 'System Information Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1087 'Account Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-5",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1482 'Domain Trust Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-7",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1571 'Non-Standard Port' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-04",
+  "severity": "high",
+  "summary": "Host WS-ENG-22 executed an unauthorized binary from a user-writable directory (C:\\ProgramData\\IntelGfx\\igfxsvc.exe) spawned by explorer.exe, which initiated steady C2 beaconing to external IP 198.51.100.91 on port 8443 and executed multiple reconnaissance discovery commands.",
+  "claims": [
+   {
+    "text": "Alert HOLD2-04 was reported by the EDR on host WS-ENG-22 regarding an unknown service process with steady outbound traffic.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The binary C:\\ProgramData\\IntelGfx\\igfxsvc.exe was started by explorer.exe under user CORP\\tnguyen.",
+    "evidence_ids": [
+     "LN-7"
+    ]
+   },
+   {
+    "text": "igfxsvc.exe established steady outbound beaconing traffic to external IP 198.51.100.91 on uncommon port 8443 (telemetry.gfx-update.example) with an average interval of ~120 seconds.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "igfxsvc.exe spawned cmd.exe to execute multiple host and network discovery commands, including whoami, net group, nltest, and systeminfo.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-7",
+     "LN-8"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1033",
+    "name": "System Owner/User Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-4",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1082",
+    "name": "System Information Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-3"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1087",
+    "name": "Account Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-4"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1482",
+    "name": "Domain Trust Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-2",
+     "TI-5"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1571",
+    "name": "Non-Standard Port",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "TI-7"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-22 from the network to prevent further command-and-control communication and lateral movement.",
+   "Collect a forensic disk and memory image from host WS-ENG-22 for deeper artifact analysis.",
+   "Perform a threat hunt across other endpoints for executions of igfxsvc.exe outside of standard installation paths or connections to 198.51.100.91.",
+   "Block IP address 198.51.100.91 and domain telemetry.gfx-update.example at the perimeter firewall and proxy.",
+   "Tune EDR detection rules to alert on executables running from user-writable directories like C:\\ProgramData."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ENG-22: 'Unknown service process with steady outbound traffic'. Description: 'Process outside Program Files talking to one external host; shell activity followed.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-04 on host WS-ENG-22: 6 process events, 12 network connections, 1 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:22:09.643616+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3300 C:\\ProgramData\\IntelGfx\\igfxsvc.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\tnguyen; command line 'C:\\\\ProgramData\\\\IntelGfx\\\\igfxsvc.exe'; 12 connections to 198.51.100.91:8443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "external connection on uncommon port 8443: 198.51.100.91:8443 (telemetry.gfx-update.example)",
+    "tags": [
+     "uncommon_port"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 198.51.100.91:8443 (telemetry.gfx-update.example) x12 from pid [3300]",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 198.51.100.91:8443 (telemetry.gfx-update.example) every 119.97 s on average, interval CV 0.034, bytes-sent CV 0.171",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 3310 cmd.exe: 4 different discovery commands within 0:05:00: net_user_group, nltest_trusts, systeminfo, whoami; command line 'cmd.exe /c whoami /all'",
+    "tags": [
+     "discovery"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3310 C:\\Windows\\System32\\cmd.exe started by C:\\ProgramData\\IntelGfx\\igfxsvc.exe (pid 3300) as user CORP\\tnguyen; command line 'cmd.exe /c whoami /all'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1033 'System Owner/User Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1082 'System Information Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1087 'Account Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-5",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1482 'Domain Trust Discovery' (tactics: discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-7",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1571 'Non-Standard Port' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process tree, command lines, network connections, and DNS activity for host WS-ENG-22 related to alert HOLD2-04."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because the alert indicates no file is present."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4",
+  "TI-5",
+  "TI-6",
+  "TI-7"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 28,
+  "input_tokens": 34320,
+  "output_tokens": 4148,
+  "thinking_tokens": 0,
+  "total_tokens": 38468,
+  "estimated_cost_usd": 0.020666,
+  "wall_time_s": 22.668,
+  "rate_limit_wait_s": 16.86,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 2367,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

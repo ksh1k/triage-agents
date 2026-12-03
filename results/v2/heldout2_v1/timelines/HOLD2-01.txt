@@ -1,0 +1,71 @@
+   0.119s  [NODE] intake done
+   0.169s  > supervisor started
+   0.330s      [LLM 1] from cache, in 1,943 / out 92 tokens
+                  action:  record_log_network_analyst("{\"plan\": \"1. Call log_network_analyst to inspect process trees, command lines, connections, and DNS activity for alert HOLD2-01 on host SRV-FS-03.\\n2. Call...)
+   0.331s      [ERROR] record_log_network_analyst: ValueError("Tool 'record_log_network_analyst' not found.\nAvailable tools: set_model_response, record_plan, static_analyst, log_network_analyst, threat_intel_analyst\n\nPossible causes:\n 1. LLM hallu...
+   0.357s      [LLM 2] from cache, in 2,129 / out 152 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate the process tree and command lines for alert HOLD2-01 on host SRV-FS-03. (Skip static_analyst as there ...)
+                  action:  log_network_analyst({"request": "Investigate process tree and command lines for alert HOLD2-01 on host SRV-FS-03, focusing on recovery-related commands and backup catalog/snapshot ...)
+   0.358s      [TOOL] record_plan: success (0.0s)
+   0.408s      > log_network_analyst started
+   0.440s          [LLM 3] from cache, in 1,552 / out 138 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS for alert HOLD2-01 on host SRV-FS-03. 2. Look up specific PIDs related to recovery, backup catalogs, or snapshot activities. 3. Summarize findings and call set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.442s          [TOOL] record_plan: success (0.0s)
+   0.442s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.444s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.001s)
+   0.445s          [TOOL] summarize_network: no_connections (0.0s)
+   0.445s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.446s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.464s          [LLM 4] from cache, in 2,291 / out 34 tokens
+                      action:  lookup_process({"pid": 5200})
+                      action:  lookup_process({"pid": 5230})
+   0.465s          [TOOL] lookup_process: success -> evidence LN-4 (0.001s)
+   0.466s          [TOOL] lookup_process: success -> evidence LN-5 (0.0s)
+   0.494s          [LLM 5] from cache, in 2,751 / out 470 tokens
+                      action:  set_model_response("{\"findings\": [{\"description\": \"Execution of batch script C:\\\\Windows\\\\Temp\\\\c.bat via cmd.exe spawned by services.exe under user CORP\\\\svc-sql, pe...)
+   0.496s          [TOOL] set_model_response: returned findings (0.0s)
+   0.497s      < log_network_analyst finished
+   0.497s      [TOOL] log_network_analyst: returned findings (0.139s)
+   0.517s      [LLM 6] from cache, in 3,189 / out 53 tokens
+                  action:  threat_intel_analyst({"request": "Map findings from log_network_analyst to MITRE ATT&CK techniques (v20.1) and check past alert history for HOLD2-01."})
+   0.558s      > threat_intel_analyst started
+   0.594s          [LLM 7] from cache, in 2,195 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity, indicator history, and host history. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.596s          [TOOL] record_plan: success (0.0s)
+   0.597s          [TOOL] get_specialist_findings: success (0.001s)
+   0.599s          [TOOL] get_alert_indicators: success (0.001s)
+   0.626s          [LLM 8] from cache, in 3,240 / out 76 tokens
+                      action:  get_technique({"technique_id": "T1059.003"})
+                      action:  get_technique({"technique_id": "T1490"})
+                      action:  check_host_history({"host": "SRV-FS-03"})
+   0.659s          [TOOL] get_technique: success -> evidence TI-1 (0.029s)
+   0.659s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.662s          [TOOL] check_host_history: success (0.003s)
+   0.683s          [LLM 9] from cache, in 3,721 / out 379 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"description\": \"Past host history for SRV-FS-03 returned 0 previous alerts.\", \"signal\": \"benign\"}]...)
+   0.685s          [TOOL] set_model_response: returned findings (0.0s)
+   0.687s      < threat_intel_analyst finished
+   0.687s      [TOOL] threat_intel_analyst: returned findings (0.169s)
+   0.737s      [LLM 10] from cache, in 4,122 / out 712 tokens
+                  action:  set_model_response("{\"history\": [{\"signal\": \"benign\", \"evidence_ids\": [], \"description\": \"Past host history for SRV-FS-03 returned 0 previous alerts.\"}], \"preliminary...)
+   0.738s      [TOOL] set_model_response: None (0.0s)
+   0.740s  < supervisor finished
+   0.784s  [ROUTE] check_findings -> OK
+   0.822s  > report_writer started
+   4.494s      [LLM 11] 3.67s, in 1,921 / out 668 tokens
+                  text:    { "alert_id": "HOLD2-01", "severity": "critical", "summary": "Alert HOLD2-01 on host SRV-FS-03 reports ransomware precursor activity involving the execution of a batch script from a temporary directory, which deleted vol...
+   4.495s  < report_writer finished
+   4.531s  [CHECK] check_report: 0 issue(s)
+   4.570s  > critic started
+   6.602s      [LLM 12] 2.031s, in 1,592 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   6.604s  < critic finished
+   6.640s  [ROUTE] route_after_critic -> FINAL
+   6.676s  [NODE] finalize done

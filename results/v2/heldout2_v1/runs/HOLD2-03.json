@@ -1,0 +1,370 @@
+{
+ "alert_id": "HOLD2-03",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-03",
+  "severity": "critical",
+  "summary": "An active data exfiltration campaign was detected on host WS-LEG-14, where PowerShell launched rclone.exe from a user temporary directory to upload over 76 MB of sensitive contracts to external cloud storage destinations.",
+  "claims": [
+   {
+    "text": "The alerting tool reported high outbound volume well above the host's baseline on host WS-LEG-14.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "PowerShell (pid 7300) executed rclone.exe (pid 7310) from the user temporary directory C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe as user CORP\\dlee.",
+    "evidence_ids": [
+     "LN-8"
+    ]
+   },
+   {
+    "text": "The rclone.exe process executed a copy command targeting local contract documents: 'C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe copy C:\\Users\\dlee\\Documents\\Contracts store:archive-77 --transfers 8'.",
+    "evidence_ids": [
+     "LN-8"
+    ]
+   },
+   {
+    "text": "rclone.exe established outbound HTTPS connections to external destinations upload.cloudstore-files.example (198.51.100.210 and 198.51.100.211), transferring over 76 MB of data.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-8"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1567.002",
+    "name": "Exfiltration to Cloud Storage",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-8",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1074",
+    "name": "Data Staged",
+    "tactic": "collection",
+    "evidence_ids": [
+     "LN-2",
+     "LN-8",
+     "TI-3"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host WS-LEG-14 from the network to prevent further data exfiltration.",
+   "Revoke and rotate credentials for user CORP\\dlee.",
+   "Collect and preserve process memory and disk artifacts from host WS-LEG-14 for forensic analysis.",
+   "Block external destinations 198.51.100.210, 198.51.100.211, and domain upload.cloudstore-files.example at the perimeter firewall/proxy.",
+   "Hunt across the enterprise for other instances of rclone.exe executing from user-writable temporary directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-LEG-14: 'High outbound volume from a workstation'. Description: \"Outbound transfer well above this host's baseline.\"",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-03 on host WS-LEG-14: 3 process events, 2 network connections, 1 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:29+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 7310 C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe started by C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe (pid 7300) as user CORP\\dlee; command line 'C:\\\\Users\\\\dlee\\\\AppData\\\\Local\\\\Temp\\\\rc\\\\rclone.exe copy C:\\\\Users\\\\dlee\\\\Documents\\\\Contracts store:archive-77 --transfers 8'; 2 connections to 198.51.100.210:443, 198.51.100.211:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "46.3 MB sent to an external host: 198.51.100.210:443 (upload.cloudstore-files.example)",
+    "tags": [
+     "exfiltration"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "29.8 MB sent to an external host: 198.51.100.211:443 (upload.cloudstore-files.example)",
+    "tags": [
+     "exfiltration"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "2 connections to 2 external destination(s): 198.51.100.210:443 (upload.cloudstore-files.example) x1 from pid [7310]; 198.51.100.211:443 (upload.cloudstore-files.example) x1 from pid [7310]",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1567.002 'Exfiltration to Cloud Storage' (tactics: exfiltration)",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 3 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1074 'Data Staged' (tactics: collection)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-03",
+  "severity": "critical",
+  "summary": "An active data exfiltration campaign was detected on host WS-LEG-14, where PowerShell launched rclone.exe from a user temporary directory to upload over 76 MB of sensitive contracts to external cloud storage destinations.",
+  "claims": [
+   {
+    "text": "The alerting tool reported high outbound volume well above the host's baseline on host WS-LEG-14.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "PowerShell (pid 7300) executed rclone.exe (pid 7310) from the user temporary directory C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe as user CORP\\dlee.",
+    "evidence_ids": [
+     "LN-8"
+    ]
+   },
+   {
+    "text": "The rclone.exe process executed a copy command targeting local contract documents: 'rclone.exe copy C:\\Users\\dlee\\Documents\\Contracts store:archive-77 --transfers 8'.",
+    "evidence_ids": [
+     "LN-8"
+    ]
+   },
+   {
+    "text": "rclone.exe established outbound HTTPS connections to external destinations upload.cloudstore-files.example (198.51.100.210 and 198.51.100.211), transferring over 76 MB of data.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-8"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1567.002",
+    "name": "Exfiltration to Cloud Storage",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-8",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1074",
+    "name": "Data Staged",
+    "tactic": "collection",
+    "evidence_ids": [
+     "LN-8",
+     "TI-3"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host WS-LEG-14 from the network to prevent further data exfiltration.",
+   "Revoke and rotate credentials for user CORP\\dlee.",
+   "Collect and preserve process memory and disk artifacts from host WS-LEG-14 for forensic analysis.",
+   "Block external destinations 198.51.100.210, 198.51.100.211, and domain upload.cloudstore-files.example at the perimeter firewall/proxy.",
+   "Hunt across the enterprise for other instances of rclone.exe executing from user-writable temporary directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-LEG-14: 'High outbound volume from a workstation'. Description: \"Outbound transfer well above this host's baseline.\"",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-03 on host WS-LEG-14: 3 process events, 2 network connections, 1 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:29+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 7310 C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe started by C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe (pid 7300) as user CORP\\dlee; command line 'C:\\\\Users\\\\dlee\\\\AppData\\\\Local\\\\Temp\\\\rc\\\\rclone.exe copy C:\\\\Users\\\\dlee\\\\Documents\\\\Contracts store:archive-77 --transfers 8'; 2 connections to 198.51.100.210:443, 198.51.100.211:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "46.3 MB sent to an external host: 198.51.100.210:443 (upload.cloudstore-files.example)",
+    "tags": [
+     "exfiltration"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "29.8 MB sent to an external host: 198.51.100.211:443 (upload.cloudstore-files.example)",
+    "tags": [
+     "exfiltration"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "2 connections to 2 external destination(s): 198.51.100.210:443 (upload.cloudstore-files.example) x1 from pid [7310]; 198.51.100.211:443 (upload.cloudstore-files.example) x1 from pid [7310]",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1567.002 'Exfiltration to Cloud Storage' (tactics: exfiltration)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1074 'Data Staged' (tactics: collection)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine process trees, command lines, network connections, and DNS queries for host WS-LEG-14 in alert HOLD2-03, focusing on the high outbound volume, process execution, and network behavior."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because file is null (no file sample provided)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Confirm MITRE ATT&CK techniques and check past alert history for rclone execution from user temp folder, powershell execution, and data exfiltration over web service."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 6,
+  "cached_calls": 9,
+  "tool_calls": 22,
+  "input_tokens": 41787,
+  "output_tokens": 5110,
+  "thinking_tokens": 0,
+  "total_tokens": 46897,
+  "estimated_cost_usd": 0.0253111,
+  "wall_time_s": 12.007,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 13885,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

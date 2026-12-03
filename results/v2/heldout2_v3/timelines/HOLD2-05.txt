@@ -1,0 +1,73 @@
+   0.063s  [NODE] intake done
+   0.100s  > supervisor started
+   1.847s      [LLM 1] 1.74s, in 1,945 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, and network connections for alert HOLD2-05.\\n2. Skip static_analyst as no fi...)
+                  action:  log_network_analyst({"request": "Examine the process tree, command lines, and network connections associated with alert HOLD2-05 where a .js file from Downloads launched regsvr32. ...)
+   1.849s      [TOOL] record_plan: success (0.0s)
+   1.888s      > log_network_analyst started
+   3.548s          [LLM 2] 1.654s, in 1,563 / out 120 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific suspicious PIDs identified from the process tree and network activity. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   3.550s          [TOOL] record_plan: success (0.0s)
+   3.551s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   3.553s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   3.554s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   3.555s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   3.556s          [TOOL] analyze_dns: no_dns (0.0s)
+   4.314s          [LLM 3] 0.747s, in 2,390 / out 17 tokens
+                      action:  lookup_process({"pid": 4510})
+   4.315s          [TOOL] lookup_process: success -> evidence LN-5 (0.001s)
+   5.968s          [LLM 4] 1.646s, in 2,611 / out 460 tokens
+                      action:  set_model_response("{\"findings\": [{\"description\": \"A JScript file (shipping_label.js) located in the user's Downloads folder was executed via wscript.exe.\", \"evidence_ids\"...)
+   5.970s          [TOOL] set_model_response: returned findings (0.001s)
+   5.973s      < log_network_analyst finished
+   5.973s      [TOOL] log_network_analyst: returned findings (4.124s)
+   6.726s      [LLM 5] 0.74s, in 3,067 / out 72 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (wscript launching regsvr32 with a remote .sct URL / Squiblydoo technique, and external connection to dow...)
+   6.760s      > threat_intel_analyst started
+   8.211s          [LLM 6] 1.444s, in 2,214 / out 78 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided and check indicator/host history. 3. Submit the structured assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   8.212s          [TOOL] record_plan: success (0.0s)
+   8.212s          [TOOL] get_specialist_findings: success (0.0s)
+   8.213s          [TOOL] get_alert_indicators: success (0.0s)
+  35.004s          [WAIT] 26.78s to stay under the requests-per-minute limit
+  36.072s          [LLM 7] 1.068s, in 3,339 / out 142 tokens
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1218.010"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.77"})
+                      action:  check_host_history({"host": "WS-MKT-19"})
+  36.073s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  36.074s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  36.074s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  36.075s          [TOOL] check_indicator_history: success (0.001s)
+  36.076s          [TOOL] check_host_history: success (0.001s)
+  37.150s          [WAIT] 1.06s to stay under the requests-per-minute limit
+  38.485s          [LLM 8] 1.335s, in 4,114 / out 389 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"gaps\": [\"Post-execution artifacts, memory contents, or additional dropped payloads were not captured in this alert da...)
+  38.487s          [TOOL] set_model_response: returned findings (0.001s)
+  38.490s      < threat_intel_analyst finished
+  38.490s      [TOOL] threat_intel_analyst: returned findings (31.764s)
+  38.986s      [WAIT] 0.48s to stay under the requests-per-minute limit
+  41.178s      [LLM 9] 2.192s, in 4,137 / out 775 tokens
+                  action:  set_model_response("{\"delegations\": [{\"brief\": \"Skipped as no file is present in the alert.\", \"agent\": \"static_analyst\", \"called\": false}, {\"called\": true, \"agent\"...)
+  41.179s      [TOOL] set_model_response: None (0.0s)
+  41.181s  < supervisor finished
+  41.215s  [ROUTE] check_findings -> OK
+  41.248s  > report_writer started
+  44.471s      [LLM 10] 3.223s, in 2,271 / out 867 tokens
+                  text:    { "alert_id": "HOLD2-05", "severity": "high", "summary": "Alert HOLD2-05 on host WS-MKT-19 involves a JScript file executed via wscript.exe, which spawned regsvr32.exe to perform a 'Squiblydoo' attack. Regsvr32 executed ...
+  44.473s  < report_writer finished
+  44.507s  [CHECK] check_report: 0 issue(s)
+  44.539s  > critic started
+  46.374s      [LLM 11] 1.834s, in 2,033 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  46.375s  < critic finished
+  46.408s  [ROUTE] route_after_critic -> FINAL
+  46.443s  [NODE] finalize done

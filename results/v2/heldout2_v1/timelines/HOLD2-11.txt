@@ -1,0 +1,74 @@
+   0.073s  [NODE] intake done
+   0.107s  > supervisor started
+   0.132s      [LLM 1] from cache, in 1,942 / out 149 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process tree, command lines, and network connections/beaconing behavior.\\n2. Skip static_analyst as there i...)
+                  action:  log_network_analyst({"request": "Review process events, command lines, network connections, beaconing, and DNS queries for alert HOLD2-11 on host WS-SAL-16."})
+   0.134s      [TOOL] record_plan: success (0.0s)
+   0.175s      > log_network_analyst started
+   0.202s          [LLM 2] from cache, in 1,547 / out 117 tokens
+                      plan:    1. Get activity overview and analyze process tree. 2. Summarize network connections, check beaconing, and analyze DNS queries. 3. Lookup suspicious processes if needed. 4. Set final structured response with findings.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.203s          [TOOL] record_plan: success (0.0s)
+   0.204s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.205s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.206s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   0.207s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   0.208s          [TOOL] analyze_dns: success -> evidence LN-5 (0.0s)
+   0.230s          [LLM 3] from cache, in 2,384 / out 17 tokens
+                      action:  lookup_process({"pid": 5800})
+   0.232s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.269s          [LLM 4] from cache, in 2,588 / out 387 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"Legitimate software or updaters may check in periodically on a regular schedule (though OneDrive typically uses different paths/na...)
+   0.271s          [TOOL] set_model_response: returned findings (0.001s)
+   0.273s      < log_network_analyst finished
+   0.273s      [TOOL] log_network_analyst: returned findings (0.139s)
+   0.305s      [LLM 5] from cache, in 2,973 / out 38 tokens
+                  action:  threat_intel_analyst({"request": "Map findings for alert HOLD2-11 to ATT&CK techniques and check past alert history."})
+   0.347s      > threat_intel_analyst started
+   0.379s          [LLM 6] from cache, in 2,180 / out 77 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity, indicator history, and host history. 3. Submit final structured response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.380s          [TOOL] record_plan: success (0.0s)
+   0.381s          [TOOL] get_specialist_findings: success (0.0s)
+   0.382s          [TOOL] get_alert_indicators: success (0.001s)
+   0.411s          [LLM 7] from cache, in 3,248 / out 180 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1547.001"})
+                      action:  check_indicator_history({"value": "static-cdn.badupdate.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"value": "198.51.100.23", "indicator_type": "ip"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "OneDriveUpd.exe"})
+                      action:  check_host_history({"host": "WS-SAL-16"})
+   0.413s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.413s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.414s          [TOOL] check_indicator_history: success (0.001s)
+   0.416s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.001s)
+   0.417s          [TOOL] check_indicator_history: success (0.001s)
+   0.418s          [TOOL] check_host_history: success (0.001s)
+   0.450s          [LLM 8] from cache, in 4,052 / out 385 tokens
+                      action:  set_model_response("{\"rejected_hints\": [{\"description\": \"T1547.001 (Registry Run Keys / Startup Folder) hint is rejected because execution was initiated by explorer.exe via c...)
+   0.451s          [TOOL] set_model_response: returned findings (0.001s)
+   0.453s      < threat_intel_analyst finished
+   0.454s      [TOOL] threat_intel_analyst: returned findings (0.148s)
+   0.485s      [LLM 9] from cache, in 4,029 / out 668 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"alert_id\": \"HOLD2-11\", \"severity_rationale\": \"Alert HOLD2-11 represents an active compromise (critical severity) due to several str...)
+   0.487s      [TOOL] set_model_response: None (0.0s)
+   0.489s  < supervisor finished
+   0.527s  [ROUTE] check_findings -> OK
+   0.566s  > report_writer started
+   3.372s      [WAIT] 2.8s to stay under the requests-per-minute limit
+   6.650s      [LLM 10] 3.278s, in 1,963 / out 673 tokens
+                  text:    { "alert_id": "HOLD2-11", "severity": "critical", "summary": "Alert HOLD2-11 involves an executable running from a user-writable roaming profile folder performing strong HTTPS command-and-control beaconing to an external...
+   6.651s  < report_writer finished
+   6.686s  [CHECK] check_report: 0 issue(s)
+   6.719s  > critic started
+  13.954s      [WAIT] 7.23s to stay under the requests-per-minute limit
+  15.784s      [LLM 11] 1.829s, in 1,714 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  15.785s  < critic finished
+  15.818s  [ROUTE] route_after_critic -> FINAL
+  15.854s  [NODE] finalize done

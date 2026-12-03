@@ -1,0 +1,388 @@
+{
+ "alert_id": "HOLD2-12",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "medium",
+  "reason": "suspicious but no strong behavior: packing"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-12",
+  "severity": "low",
+  "summary": "An unsigned PE32 executable named invoice_viewer.exe was downloaded to a user directory on host WS-OPS-27 and exhibits characteristics of software packing via UPX along with dynamic API resolution.",
+  "claims": [
+   {
+    "text": "Alert AL-1 reported by EDR on host WS-OPS-27 states a downloaded executable with compressed sections was found during a static scan of C:\\Users\\lgarcia\\Downloads\\invoice_viewer.exe.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "File invoice_viewer.exe is an unsigned PE32 GUI executable of 412160 bytes with SHA-256 hash 2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The binary uses dynamic API resolution via GetProcAddress and LoadLibrary.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   },
+   {
+    "text": "The binary is packed using UPX, indicated by UPX0 and UPX1 section names, a zero-disk-size memory-reserving section, and high entropy of 7.92 in UPX1.",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027.002",
+    "name": "Software Packing",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027.007",
+    "name": "Dynamic API Resolution",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Quarantine or delete the file C:\\Users\\lgarcia\\Downloads\\invoice_viewer.exe from host WS-OPS-27 to prevent potential execution.",
+   "Inspect host WS-OPS-27 for any process execution artifacts related to invoice_viewer.exe.",
+   "Check email gateways or web proxy logs to determine the delivery vector for the downloaded file.",
+   "Hunt across the enterprise for the file hash 2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde.",
+   "Tune EDR detection rules to monitor user-writable download directories for packed or unsigned binaries."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-OPS-27: 'Downloaded executable with compressed sections'. Description: 'Static scan of C:\\\\Users\\\\lgarcia\\\\Downloads\\\\invoice_viewer.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'invoice_viewer.exe': type PE32 executable (GUI), 412160 bytes, signed=False, sha256=2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.92 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.002 'Software Packing' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.007 'Dynamic API Resolution' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-12",
+  "severity": "medium",
+  "summary": "An unsigned PE32 executable named invoice_viewer.exe was downloaded to a user directory on host WS-OPS-27 and exhibits characteristics of software packing via UPX along with dynamic API resolution.",
+  "claims": [
+   {
+    "text": "Alert AL-1 reported by EDR on host WS-OPS-27 states a downloaded executable with compressed sections was found at C:\\Users\\lgarcia\\Downloads\\invoice_viewer.exe.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "File invoice_viewer.exe is an unsigned PE32 GUI executable of 412160 bytes with SHA-256 hash 2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The binary uses dynamic API resolution via GetProcAddress and LoadLibrary.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   },
+   {
+    "text": "The binary is packed using UPX, indicated by UPX0 and UPX1 section names, a zero-disk-size memory-reserving section, and high entropy of 7.92 in UPX1.",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027.002",
+    "name": "Software Packing",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027.007",
+    "name": "Dynamic API Resolution",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Quarantine or delete the file C:\\Users\\lgarcia\\Downloads\\invoice_viewer.exe from host WS-OPS-27 to prevent potential execution.",
+   "Inspect host WS-OPS-27 for any process execution artifacts related to invoice_viewer.exe.",
+   "Check email gateways or web proxy logs to determine the delivery vector for the downloaded file.",
+   "Hunt across the enterprise for the file hash 2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde.",
+   "Tune EDR detection rules to monitor user-writable download directories for packed or unsigned binaries."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-OPS-27: 'Downloaded executable with compressed sections'. Description: 'Static scan of C:\\\\Users\\\\lgarcia\\\\Downloads\\\\invoice_viewer.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'invoice_viewer.exe': type PE32 executable (GUI), 412160 bytes, signed=False, sha256=2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.92 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.002 'Software Packing' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.007 'Dynamic API Resolution' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is low although a specialist reported a strong signal; explain why or raise it."
+  }
+ ],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Analyze static properties of C:\\\\Users\\\\lgarcia\\\\Downloads\\\\invoice_viewer.exe: check for packed/compressed sections, suspicious imports, strings, and signature."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Skipped because process_event_count, connection_count, and dns_query_count are 0."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map static analysis findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "SA-6",
+  "SA-7",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 14,
+  "api_calls": 14,
+  "cached_calls": 0,
+  "tool_calls": 20,
+  "input_tokens": 36549,
+  "output_tokens": 5144,
+  "thinking_tokens": 0,
+  "total_tokens": 41693,
+  "estimated_cost_usd": 0.023824699999999997,
+  "wall_time_s": 59.175,
+  "rate_limit_wait_s": 34.82,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 13862,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

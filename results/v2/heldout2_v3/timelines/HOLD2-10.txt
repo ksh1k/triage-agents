@@ -1,0 +1,79 @@
+   0.066s  [NODE] intake done
+   0.119s  > supervisor started
+   1.581s      [WAIT] 1.45s to stay under the requests-per-minute limit
+   3.543s      [LLM 1] 1.962s, in 1,942 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and DNS query details for alert HOLD2-10 on host WS-ENG-35. 2. Skip stati...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, and the 14 DNS queries showing unusually long subdomain lookups under the same parent domain from host WS...)
+   3.545s      [TOOL] record_plan: success (0.0s)
+   3.584s      > log_network_analyst started
+  25.590s          [WAIT] 21.99s to stay under the requests-per-minute limit
+  27.258s          [LLM 2] 1.667s, in 1,563 / out 118 tokens
+                      plan:    1. Run initial overview, process tree analysis, network summary, beaconing check, and DNS analysis. 2. Look up specific suspicious processes or DNS queries if needed. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+  27.259s          [TOOL] record_plan: success (0.0s)
+  27.260s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+  27.261s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+  27.261s          [TOOL] summarize_network: no_connections (0.0s)
+  27.266s          [TOOL] check_beaconing: no_connections (0.005s)
+  27.270s          [TOOL] analyze_dns: success -> evidence LN-10, LN-11, LN-12, LN-13, LN-14, LN-15, LN-16, LN-17, LN-18, LN-19, LN-20, LN-21, LN-22, LN-23, LN-24, LN-25, LN-26, LN-27, LN-28, LN-29, LN-3, LN-30, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.003s)
+  28.025s          [WAIT] 0.73s to stay under the requests-per-minute limit
+  29.958s          [LLM 3] 1.932s, in 5,699 / out 584 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"Network benchmarking or telemetry tools generating dynamic DNS requests with incrementing subdomains (e.g. s0, s1...) for testing ...)
+  29.959s          [TOOL] set_model_response: returned findings (0.0s)
+  29.960s      < log_network_analyst finished
+  29.961s      [TOOL] log_network_analyst: returned findings (26.415s)
+  30.588s      [LLM 4] 0.618s, in 5,436 / out 67 tokens
+                  action:  threat_intel_analyst({"request": "Map findings from log_network_analyst (DNS queries with high-entropy long subdomains, DGA-like patterns, and potential DNS tunneling/exfiltration) ...)
+  30.629s      > threat_intel_analyst started
+  32.068s          [WAIT] 1.42s to stay under the requests-per-minute limit
+  33.554s          [LLM 5] 1.486s, in 2,209 / out 69 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints and indicator history. 3. Map techniques and format final response.
+  33.557s          [TOOL] get_specialist_findings: success (0.001s)
+  33.558s          [TOOL] get_alert_indicators: success (0.001s)
+  33.559s          [TOOL] record_plan: success (0.0s)
+  35.158s          [WAIT] 1.57s to stay under the requests-per-minute limit
+  35.955s          [LLM 6] 0.797s, in 6,353 / out 109 tokens
+                      action:  get_technique({"technique_id": "T1071.004"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  get_technique({"technique_id": "T1048"})
+                      action:  check_indicator_history({"value": "dnshelper.exe", "indicator_type": "filename"})
+  35.957s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  35.958s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  35.959s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  35.961s          [TOOL] check_indicator_history: success (0.001s)
+  37.424s          [WAIT] 1.45s to stay under the requests-per-minute limit
+  38.572s          [LLM 7] 1.148s, in 7,115 / out 89 tokens
+                      action:  check_host_history({"host": "WS-ENG-35"})
+                      action:  check_indicator_history({"value": "vzlhbcffcgfgwizictkej7cf3mfjrs3ytl3nn5fk5ltjkydogj6a.s0.t.dnsmetrics.example", "indicator_type": "domain"})
+  38.574s          [TOOL] check_host_history: success (0.001s)
+  38.575s          [TOOL] check_indicator_history: success (0.001s)
+  44.806s          [WAIT] 6.21s to stay under the requests-per-minute limit
+  47.148s          [LLM 8] 2.342s, in 7,315 / out 888 tokens
+                      action:  set_model_response("{\"rejected_hints\": [{\"description\": \"T1204.002 (User Execution: Malicious File) was hinted by the specialist, but process execution details and lineage (e...)
+  47.150s          [TOOL] set_model_response: returned findings (0.001s)
+  47.152s      < threat_intel_analyst finished
+  47.152s      [TOOL] threat_intel_analyst: returned findings (16.562s)
+  48.561s      [WAIT] 1.38s to stay under the requests-per-minute limit
+  51.370s      [LLM 9] 2.809s, in 9,243 / out 1,222 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD2-10\", \"conflicts\": [], \"preliminary_severity\": \"high\", \"techniques\": [{\"evidence_ids\": [\"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\"...)
+  51.371s      [TOOL] set_model_response: None (0.0s)
+  51.373s  < supervisor finished
+  51.405s  [ROUTE] check_findings -> OK
+  51.438s  > report_writer started
+  51.927s      [WAIT] 0.48s to stay under the requests-per-minute limit
+  55.946s      [LLM 10] 4.019s, in 4,789 / out 1,337 tokens
+                  text:    { "alert_id": "HOLD2-10", "severity": "high", "summary": "Host WS-ENG-35 issued 14 unusual DNS queries with high-entropy subdomains and incrementing sequence markers under the domain .dnsmetrics.example.", "claims": [ { ...
+  55.948s  < report_writer finished
+  55.980s  [CHECK] check_report: 0 issue(s)
+  56.011s  > critic started
+  57.575s      [LLM 11] 1.563s, in 4,564 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  57.577s  < critic finished
+  57.616s  [ROUTE] route_after_critic -> FINAL
+  57.650s  [NODE] finalize done

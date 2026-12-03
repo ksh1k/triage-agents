@@ -1,0 +1,77 @@
+   0.072s  [NODE] intake done
+   0.131s  > supervisor started
+   2.166s      [LLM 1] 2.024s, in 1,946 / out 172 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, and event log maintenance commands on SRV-APP-04.\\n2. Skip static_analyst as...)
+                  action:  log_network_analyst({"request": "Examine the process tree, command lines, and event log maintenance commands run interactively on SRV-APP-04 at 03:10 local time. Look for commands ...)
+   2.167s      [TOOL] record_plan: success (0.0s)
+   2.210s      > log_network_analyst started
+   4.127s          [LLM 2] 1.911s, in 1,565 / out 117 tokens
+                      plan:    1. Get activity overview of the alert logs. 2. Analyze process tree for suspicious commands/log clearing. 3. Summarize network activity. 4. Check beaconing behavior. 5. Analyze DNS queries.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.129s          [TOOL] record_plan: success (0.001s)
+   4.190s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.061s)
+   4.192s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.001s)
+   4.193s          [TOOL] summarize_network: no_connections (0.001s)
+   4.194s          [TOOL] check_beaconing: no_connections (0.0s)
+   4.195s          [TOOL] analyze_dns: no_dns (0.0s)
+  40.426s          [WAIT] 36.22s to stay under the requests-per-minute limit
+  41.245s          [LLM 3] 0.819s, in 2,274 / out 34 tokens
+                      action:  lookup_process({"pid": 6100})
+                      action:  lookup_process({"pid": 6130})
+  41.246s          [TOOL] lookup_process: success -> evidence LN-4 (0.001s)
+  41.247s          [TOOL] lookup_process: success -> evidence LN-5 (0.0s)
+  42.585s          [WAIT] 1.32s to stay under the requests-per-minute limit
+  43.838s          [LLM 4] 1.252s, in 2,628 / out 323 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"gaps\": [\"Exact timestamps for process creation were not detailed down to the millisecond beyond the 03:10 window menti...)
+  43.839s          [TOOL] set_model_response: returned findings (0.0s)
+  43.840s      < log_network_analyst finished
+  43.841s      [TOOL] log_network_analyst: returned findings (41.673s)
+  44.438s      [LLM 5] 0.589s, in 2,888 / out 61 tokens
+                  action:  threat_intel_analyst({"request": "Map the event log clearing findings (Clear-EventLog and wevtutil cl) to MITRE ATT&CK techniques, and check past-alert history for alert HOLD2-02 or...)
+  44.474s      > threat_intel_analyst started
+  45.343s          [WAIT] 0.86s to stay under the requests-per-minute limit
+  46.971s          [LLM 6] 1.628s, in 2,203 / out 89 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique for event log clearing (T1070.001) and indicator history. 3. Call set_model_response with final structured threat intel assessment.
+  46.974s          [TOOL] get_specialist_findings: success (0.001s)
+  46.975s          [TOOL] get_alert_indicators: success (0.001s)
+  46.976s          [TOOL] record_plan: success (0.0s)
+  47.760s          [LLM 7] 0.771s, in 3,120 / out 82 tokens
+                      action:  get_technique({"technique_id": "T1070.001"})
+                      action:  check_host_history({"host": "SRV-APP-04"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "wevtutil.exe"})
+  47.762s          [TOOL] get_technique: revoked (0.001s)
+  47.764s          [TOOL] check_host_history: success (0.001s)
+  47.765s          [TOOL] check_indicator_history: success (0.001s)
+  48.385s          [LLM 8] 0.606s, in 3,366 / out 58 tokens
+                      action:  get_technique({"technique_id": "T1685.005"})
+                      action:  check_technique_history({"technique_id": "T1685.005"})
+  48.387s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  48.389s          [TOOL] check_technique_history: success -> evidence TI-2 (0.002s)
+  49.224s          [WAIT] 0.82s to stay under the requests-per-minute limit
+  50.804s          [LLM 9] 1.58s, in 3,759 / out 326 tokens
+                      action:  set_model_response("{\"history\": [{\"signal\": \"moderate\", \"evidence_ids\": [\"TI-2\"], \"description\": \"Technique T1685.005 (Clear Windows Event Logs) matched past alert PA...)
+  50.805s          [TOOL] set_model_response: returned findings (0.0s)
+  50.807s      < threat_intel_analyst finished
+  50.807s      [TOOL] threat_intel_analyst: returned findings (6.369s)
+  52.578s      [LLM 10] 1.762s, in 3,787 / out 645 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": true, \"agent\": \"log_network_analyst\", \"brief\": \"Examine the process tree, command lines, and event log maintenance comma...)
+  52.579s      [TOOL] set_model_response: None (0.0s)
+  52.583s  < supervisor finished
+  52.622s  [ROUTE] check_findings -> OK
+  52.657s  > report_writer started
+  55.139s      [LLM 11] 2.481s, in 2,000 / out 520 tokens
+                  text:    { "alert_id": "HOLD2-02", "severity": "critical", "summary": "Alert HOLD2-02 reports event log maintenance commands executed interactively on host SRV-APP-04. Investigation reveals that PowerShell and wevtutil were used ...
+  55.142s  < report_writer finished
+  55.182s  [CHECK] check_report: 0 issue(s)
+  55.225s  > critic started
+  56.749s      [LLM 12] 1.523s, in 1,617 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  56.751s  < critic finished
+  56.792s  [ROUTE] route_after_critic -> FINAL
+  56.827s  [NODE] finalize done

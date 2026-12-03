@@ -1,0 +1,250 @@
+{
+ "alert_id": "HOLD2-20",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-20",
+  "severity": "informational",
+  "summary": "Alert HOLD2-20 is an informational alert triggered by an EDR static scan of C:\\Windows\\System32\\Taskmgr.exe. Static analysis confirms the file is a legitimate, Microsoft-signed Windows system utility with normal section entropy and standard imports.",
+  "claims": [
+   {
+    "text": "Alert HOLD2-20 reported by EDR on host WS-HR-18 indicates a static scan of C:\\Windows\\System32\\Taskmgr.exe for process-reading imports.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Static analysis confirms Taskmgr.exe is a valid PE32+ executable of 1302528 bytes, signed=True, with sha256 68e6139c9c41ce4e764c5a1cda06fdaf310102417ff75eba6b167be9635879a3.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "Taskmgr.exe imports standard system utility functions including AdjustTokenPrivileges and CreateToolhelp32Snapshot.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3"
+    ]
+   },
+   {
+    "text": "Static analysis shows no section anomalies or unusual indicator strings.",
+    "evidence_ids": [
+     "SA-4",
+     "SA-5"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Mark alert HOLD2-20 as a false positive (benign activity).",
+   "Close the investigation for host WS-HR-18 task manager execution."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-18: 'Process-reading imports in a system utility'. Description: 'Static scan of C:\\\\Windows\\\\System32\\\\Taskmgr.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'Taskmgr.exe': type PE32+ executable (GUI), 1302528 bytes, signed=True, sha256=68e6139c9c41ce4e764c5a1cda06fdaf310102417ff75eba6b167be9635879a3",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports AdjustTokenPrivileges from ADVAPI32.dll (token_manipulation, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): CreateToolhelp32Snapshot (process_discovery)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "No section anomalies in 3 sections; highest entropy 6.3 in .text (threshold 7.2)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "No indicator strings among 2 strings",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-20",
+  "severity": "informational",
+  "summary": "Alert HOLD2-20 is an informational alert triggered by an EDR static scan of C:\\Windows\\System32\\Taskmgr.exe. Static analysis confirms the file is a legitimate, Microsoft-signed Windows system utility with normal section entropy and standard imports.",
+  "claims": [
+   {
+    "text": "Alert HOLD2-20 reported by EDR on host WS-HR-18 indicates a static scan of C:\\Windows\\System32\\Taskmgr.exe for process-reading imports.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Static analysis confirms Taskmgr.exe is a valid PE32+ executable of 1302528 bytes, signed=True, with sha256 68e6139c9c41ce4e764c5a1cda06fdaf310102417ff75eba6b167be9635879a3.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "Taskmgr.exe imports standard system utility functions including AdjustTokenPrivileges and CreateToolhelp32Snapshot.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3"
+    ]
+   },
+   {
+    "text": "Static analysis shows no section anomalies or unusual indicator strings.",
+    "evidence_ids": [
+     "SA-4",
+     "SA-5"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Mark alert HOLD2-20 as a false positive (benign activity).",
+   "Close the investigation for host WS-HR-18 task manager execution."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-18: 'Process-reading imports in a system utility'. Description: 'Static scan of C:\\\\Windows\\\\System32\\\\Taskmgr.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'Taskmgr.exe': type PE32+ executable (GUI), 1302528 bytes, signed=True, sha256=68e6139c9c41ce4e764c5a1cda06fdaf310102417ff75eba6b167be9635879a3",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports AdjustTokenPrivileges from ADVAPI32.dll (token_manipulation, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): CreateToolhelp32Snapshot (process_discovery)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "No section anomalies in 3 sections; highest entropy 6.3 in .text (threshold 7.2)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "No indicator strings among 2 strings",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Analyze C:\\Windows\\System32\\Taskmgr.exe metadata, imports, sections, and strings to determine if anything suspicious or anomalous is present in this system utility."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Skipped because process_event_count, connection_count, and dns_query_count are all 0."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Check past alerts and evaluate ATT&CK techniques for HOLD2-20, considering static analysis findings confirming Taskmgr.exe is a legitimate Microsoft-signed system utility."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 2,
+  "cached_calls": 8,
+  "tool_calls": 17,
+  "input_tokens": 23170,
+  "output_tokens": 1892,
+  "thinking_tokens": 0,
+  "total_tokens": 25062,
+  "estimated_cost_usd": 0.011681,
+  "wall_time_s": 5.765,
+  "rate_limit_wait_s": 0.9,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1201,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

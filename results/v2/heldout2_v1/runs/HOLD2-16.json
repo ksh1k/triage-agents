@@ -1,0 +1,266 @@
+{
+ "alert_id": "HOLD2-16",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-16",
+  "severity": "critical",
+  "summary": "Alert HOLD2-16 triggered on host LAB-01 due to a memory dump of lsass.exe. The alerting tool reported a protected process memory dump (AL-1). Log analysis shows that CORP\\lab-admin executed procdump64.exe with cmd.exe as the parent process to create a full memory dump of lsass.exe to C:\\Lab\\dumps\\lsass.dmp (LN-2, LN-3). Historical data indicates a past similar alert on the same host (PA-2026-1115) was resolved as a benign true positive for authorized activity, providing context on potential administrative use (TI-2).",
+  "claims": [
+   {
+    "text": "The alerting tool reported a memory dump of a protected process where a dump of lsass.exe was written to disk on host LAB-01.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "CORP\\lab-admin executed procdump64.exe with cmd.exe as the parent process to create a full memory dump of lsass.exe named lsass.dmp in C:\\Lab\\dumps\\.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "Host LAB-01 has a history of a similar procdump run against lsass under alert PA-2026-1115, which was resolved as a benign true positive.",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1003.001",
+    "name": "LSASS Memory",
+    "tactic": "credential-access",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contact CORP\\lab-admin to verify if the procdump64.exe execution targeting lsass.exe was authorized testing or administrative work.",
+   "Review the permissions and access controls on C:\\Tools\\Sysinternals\\ and C:\\Lab\\dumps\\.",
+   "Check for any subsequent credential access or unauthorized lateral movement from host LAB-01.",
+   "Tune the detection rule if this administrative behavior is confirmed to be routine authorized activity, referencing past alert PA-2026-1115."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host LAB-01: 'Memory dump of a protected process'. Description: 'A dump of lsass.exe was written to disk.'",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 3510 procdump64.exe: attempt to dump LSASS memory (credential theft); command line 'C:\\\\Tools\\\\Sysinternals\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Lab\\\\dumps\\\\lsass.dmp'",
+    "tags": [
+     "credential_theft"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3510 C:\\Tools\\Sysinternals\\procdump64.exe started by C:\\Windows\\System32\\cmd.exe (pid 3500) as user CORP\\lab-admin; command line 'C:\\\\Tools\\\\Sysinternals\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Lab\\\\dumps\\\\lsass.dmp'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host LAB-01 had 1 past alert(s): PA-2026-1115 (benign_true_positive, informational): procdump run against lsass on lab host",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1003.001 'LSASS Memory' (tactics: credential-access)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-16",
+  "severity": "medium",
+  "summary": "Alert HOLD2-16 triggered on host LAB-01 due to a memory dump of lsass.exe. The alerting tool reported a protected process memory dump (AL-1). Log analysis shows that CORP\\lab-admin executed procdump64.exe via command line to create a full memory dump of lsass.exe to C:\\Lab\\dumps\\lsass.dmp (LN-2, LN-3). Historical data indicates a past similar alert on the same host (PA-2026-1115) was resolved as a benign true positive for authorized activity, providing a plausible benign explanation (TI-2).",
+  "claims": [
+   {
+    "text": "The alerting tool reported a memory dump of a protected process where a dump of lsass.exe was written to disk on host LAB-01.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "CORP\\lab-admin executed procdump64.exe via cmd.exe to create a full memory dump of lsass.exe named lsass.dmp in C:\\Lab\\dumps\\.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "Host LAB-01 has a history of a similar procdump run against lsass under alert PA-2026-1115, which was resolved as a benign true positive.",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1003.001",
+    "name": "LSASS Memory",
+    "tactic": "credential-access",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contact CORP\\lab-admin to verify if the procdump64.exe execution targeting lsass.exe was authorized testing or administrative work.",
+   "Review the permissions and access controls on C:\\Tools\\Sysinternals\\ and C:\\Lab\\dumps\\.",
+   "Check for any subsequent credential access or unauthorized lateral movement from host LAB-01.",
+   "Tune the detection rule if this administrative behavior is confirmed to be routine authorized activity, referencing past alert PA-2026-1115."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host LAB-01: 'Memory dump of a protected process'. Description: 'A dump of lsass.exe was written to disk.'",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 3510 procdump64.exe: attempt to dump LSASS memory (credential theft); command line 'C:\\\\Tools\\\\Sysinternals\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Lab\\\\dumps\\\\lsass.dmp'",
+    "tags": [
+     "credential_theft"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3510 C:\\Tools\\Sysinternals\\procdump64.exe started by C:\\Windows\\System32\\cmd.exe (pid 3500) as user CORP\\lab-admin; command line 'C:\\\\Tools\\\\Sysinternals\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Lab\\\\dumps\\\\lsass.dmp'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host LAB-01 had 1 past alert(s): PA-2026-1115 (benign_true_positive, informational): procdump run against lsass on lab host",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1003.001 'LSASS Memory' (tactics: credential-access)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process trees and command lines for the lsass memory dump on host LAB-01 associated with alert HOLD2-16. Look for tools or commands used to dump lsass.exe."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis skipped because no file was included in the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings from log_network_analyst to MITRE ATT&CK techniques (specifically OS Credential Dumping: LSASS Memory T1003.001) and check past alert history for HOLD2-16 or similar LSASS dumping alerts."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 6,
+  "cached_calls": 9,
+  "tool_calls": 18,
+  "input_tokens": 33603,
+  "output_tokens": 3775,
+  "thinking_tokens": 0,
+  "total_tokens": 37378,
+  "estimated_cost_usd": 0.0195184,
+  "wall_time_s": 30.734,
+  "rate_limit_wait_s": 19.91,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 10750,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

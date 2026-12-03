@@ -1,0 +1,70 @@
+   0.069s  [NODE] intake done
+   0.102s  > supervisor started
+   0.148s      [LLM 1] from cache, in 1,942 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and DNS query details for alert HOLD2-10 on host WS-ENG-35. 2. Skip stati...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, and the 14 DNS queries showing unusually long subdomain lookups under the same parent domain from host WS...)
+   0.149s      [TOOL] record_plan: success (0.0s)
+   0.183s      > log_network_analyst started
+   0.210s          [LLM 2] from cache, in 1,563 / out 118 tokens
+                      plan:    1. Run initial overview, process tree analysis, network summary, beaconing check, and DNS analysis. 2. Look up specific suspicious processes or DNS queries if needed. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.212s          [TOOL] record_plan: success (0.0s)
+   0.213s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.214s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.215s          [TOOL] summarize_network: no_connections (0.001s)
+   0.216s          [TOOL] check_beaconing: no_connections (0.001s)
+   0.222s          [TOOL] analyze_dns: success -> evidence LN-10, LN-11, LN-12, LN-13, LN-14, LN-15, LN-16, LN-17, LN-18, LN-19, LN-20, LN-21, LN-22, LN-23, LN-24, LN-25, LN-26, LN-27, LN-28, LN-29, LN-3, LN-30, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.006s)
+   0.254s          [LLM 3] from cache, in 5,699 / out 584 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"Network benchmarking or telemetry tools generating dynamic DNS requests with incrementing subdomains (e.g. s0, s1...) for testing ...)
+   0.256s          [TOOL] set_model_response: returned findings (0.001s)
+   0.258s      < log_network_analyst finished
+   0.258s      [TOOL] log_network_analyst: returned findings (0.109s)
+   0.290s      [LLM 4] from cache, in 5,436 / out 67 tokens
+                  action:  threat_intel_analyst({"request": "Map findings from log_network_analyst (DNS queries with high-entropy long subdomains, DGA-like patterns, and potential DNS tunneling/exfiltration) ...)
+   0.329s      > threat_intel_analyst started
+   0.356s          [LLM 5] from cache, in 2,209 / out 69 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints and indicator history. 3. Map techniques and format final response.
+   0.358s          [TOOL] get_specialist_findings: success (0.001s)
+   0.359s          [TOOL] get_alert_indicators: success (0.0s)
+   0.360s          [TOOL] record_plan: success (0.0s)
+   0.399s          [LLM 6] from cache, in 6,353 / out 109 tokens
+                      action:  get_technique({"technique_id": "T1071.004"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  get_technique({"technique_id": "T1048"})
+                      action:  check_indicator_history({"value": "dnshelper.exe", "indicator_type": "filename"})
+   0.403s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.403s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.404s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.406s          [TOOL] check_indicator_history: success (0.001s)
+   0.432s          [LLM 7] from cache, in 7,115 / out 89 tokens
+                      action:  check_host_history({"host": "WS-ENG-35"})
+                      action:  check_indicator_history({"value": "vzlhbcffcgfgwizictkej7cf3mfjrs3ytl3nn5fk5ltjkydogj6a.s0.t.dnsmetrics.example", "indicator_type": "domain"})
+   0.434s          [TOOL] check_host_history: success (0.001s)
+   0.435s          [TOOL] check_indicator_history: success (0.001s)
+   0.463s          [LLM 8] from cache, in 7,315 / out 888 tokens
+                      action:  set_model_response("{\"rejected_hints\": [{\"description\": \"T1204.002 (User Execution: Malicious File) was hinted by the specialist, but process execution details and lineage (e...)
+   0.465s          [TOOL] set_model_response: returned findings (0.001s)
+   0.467s      < threat_intel_analyst finished
+   0.468s      [TOOL] threat_intel_analyst: returned findings (0.176s)
+   0.493s      [LLM 9] from cache, in 9,243 / out 1,222 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD2-10\", \"conflicts\": [], \"preliminary_severity\": \"high\", \"techniques\": [{\"evidence_ids\": [\"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\"...)
+   0.495s      [TOOL] set_model_response: None (0.0s)
+   0.497s  < supervisor finished
+   0.533s  [ROUTE] check_findings -> OK
+   0.568s  > report_writer started
+   4.821s      [LLM 10] 4.251s, in 4,617 / out 1,440 tokens
+                  text:    { "alert_id": "HOLD2-10", "severity": "high", "summary": "Host WS-ENG-35 exhibited strong indicators of command-and-control communication and potential data exfiltration via DNS, issuing 14 sequential queries containing ...
+   4.823s  < report_writer finished
+   4.864s  [CHECK] check_report: 0 issue(s)
+   4.898s  > critic started
+   6.394s      [LLM 11] 1.495s, in 4,510 / out 12 tokens
+                  text:    { "verdict": "approve" }
+   6.396s  < critic finished
+   6.435s  [ROUTE] route_after_critic -> FINAL
+   6.473s  [NODE] finalize done

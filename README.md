@@ -59,11 +59,12 @@ impact, and history raises *confidence*, not severity.
 
 Each version was measured on alerts created *after* it and labeled before it ran:
 
-| Set (alerts) | Comparison | Exact severity | False escalations | Missed escalations |
-|---|---|---|---|---|
-| Held-out (14) | v1 → v2 | 12 → **13** | 0 → 1 | 0 → 0 |
-| Dev (15, used to design the fix) | v1 → v2 | 6 → **10** | 1 → 2 | 0 → 0 |
-| Fresh (9) | v2 → v3 | 7 → 6 | 2 → **1** | 0 → 0 |
+| Set (alerts) | Comparison | Exact severity | False escalations | Missed escalations | Mean error (levels) |
+|---|---|---|---|---|---|
+| **Held-out 2 (20, cleanest)** | **v1 → v3** | 13 → **17** | 3 → **1** | 0 → 1 | 0.45 → **0.20** |
+| Held-out (14) | v1 → v2 | 12 → **13** | 0 → 1 | 0 → 0 | 0.14 → **0.07** |
+| Dev (15, used to design the fix) | v1 → v2 | 6 → **10** | 1 → 2 | 0 → 0 | 0.60 → **0.40** |
+| Fresh (9) | v2 → v3 | 7 → 6 | 2 → **1** | 0 → 0 | 0.67 → **0.56** |
 
 **What the numbers show:**
 - **v2 removed most over-escalation.** But stating the ceiling to the writer *anchored*
@@ -71,8 +72,16 @@ Each version was measured on alerts created *after* it and labeled before it ran
   writer was told "at most high", and **low** when it wasn't told.
 - **v3, the default, enforces the ceiling without showing it.** It trades one exact
   match for one fewer false escalation, directional at this sample size.
+- **On 20 alerts built after v3 was chosen, v3 beat v1:** 17 vs 13 exact, and 1 vs 6
+  answers that were too severe. v1 again rated both alerts that matched a past confirmed
+  incident one level too high; v3 didn't. Paired by alert it's 5 wins to 1 (sign test
+  p = 0.22), consistent with the other sets but not significant on its own.
+- **It also found two bugs in the revision loop.** First, a checker rule contradicted the
+  policy and pushed an authorized red-team alert back up (fixed). Second, with no memory
+  of earlier rounds the Critic flip-flops when two policy lines apply (open, see
+  Limitations).
 - Full comparison: [results/v2/README.md](results/v2/README.md). Design log: entries
-  14–15 in [docs/design-decisions.md](docs/design-decisions.md).
+  14–16 in [docs/design-decisions.md](docs/design-decisions.md).
 
 What one run looks like (EVAL-04, trimmed from [results/timelines/EVAL-04.txt](results/timelines/EVAL-04.txt)):
 
@@ -242,13 +251,18 @@ tests/                 offline tests with a scripted fake model; opt-in live tes
 
 ## Limitations
 
-- **Severity is now policy-bound, but small samples.** The over-escalation found in the
-  first eval is mostly fixed (see [Results](#results)), but the fresh comparison has only
-  9 alerts. One benign case (an authorized red-team action) is still escalated, and in one
-  case the code clamp, not the model, produced the right level.
-- **Synthetic, small evaluation.** 15 alerts, written and labeled by the same project, so
-  treat the numbers as directional (the 95% intervals are wide). Real EDR telemetry is
-  noisier, and labels from independent analysts would be a stronger test.
+- **The Critic can flip-flop.** It sees only the current draft, not its own earlier
+  requests. When two policy lines apply (beaconing → high; authorized activity → low) it
+  asks for the opposite of the current draft every round, and the loop ends wherever the
+  round limit falls. Seen on authorized red-team alerts (FRESH-03, HOLD2-17). The fix,
+  not yet made, is a precedence line in the policy plus round memory for the Critic,
+  measured on new alerts.
+- **The ceiling caps severity but never raises it.** HOLD2-04 (beaconing plus discovery)
+  had a code ceiling of critical, and the model said high. In two cases (FRESH-06,
+  HOLD2-14), the code clamp, not the model, produced the right level.
+- **Synthetic, small evaluation.** 58 alerts across four sets, written and labeled by the
+  same project. Treat the numbers as directional (the 95% intervals are wide). Real EDR
+  telemetry is noisier, and labels from independent analysts would be a stronger test.
 - **One model.** Results are for `gemini-3.5-flash-lite`, chosen for availability and the
   free-tier quota. Larger models may reason better about severity, at a higher cost.
 - **Static analysis only.** Packed or encrypted payloads hide their real behavior; there is

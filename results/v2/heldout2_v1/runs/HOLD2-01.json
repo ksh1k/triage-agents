@@ -1,0 +1,356 @@
+{
+ "alert_id": "HOLD2-01",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-01",
+  "severity": "critical",
+  "summary": "Alert HOLD2-01 on host SRV-FS-03 reports ransomware precursor activity involving the execution of a batch script from a temporary directory, which deleted volume shadow copies, deleted the backup catalog, and disabled Windows startup recovery options.",
+  "claims": [
+   {
+    "text": "The alerting tool EDR reported backup catalog and snapshot commands on host SRV-FS-03.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The command interpreter cmd.exe was executed by services.exe under user CORP\\svc-sql to run C:\\Windows\\Temp\\c.bat.",
+    "evidence_ids": [
+     "LN-1",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Volume shadow copies were deleted using wmic shadowcopy delete /nointeractive.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "The backup catalog was deleted using wbadmin delete catalog -quiet.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Automatic Windows startup recovery options were disabled using bcdedit /set {default} recoveryenabled No.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.003",
+    "name": "Windows Command Shell",
+    "tactic": "Execution",
+    "evidence_ids": [
+     "LN-1",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "Impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-FS-03 immediately to prevent potential ransomware deployment or lateral movement.",
+   "Preserve and collect memory and disk artifacts from SRV-FS-03 for forensic analysis.",
+   "Investigate the account CORP\\svc-sql for unauthorized access, credential theft, or misuse.",
+   "Review other endpoints for the execution of C:\\Windows\\Temp\\c.bat or similar temporary batch scripts.",
+   "Tune EDR detection rules to alert on early staging commands that target volume shadow copies and recovery catalogs."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-FS-03: 'Backup catalog and snapshot commands on a file server'. Description: 'Several recovery-related commands ran from one command shell.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-01 on host SRV-FS-03: 5 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:47+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5200 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user CORP\\svc-sql; command line 'cmd.exe /c C:\\\\Windows\\\\Temp\\\\c.bat'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5210 wmic.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wmic shadowcopy delete /nointeractive'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5220 wbadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wbadmin delete catalog -quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5230 C:\\Windows\\System32\\bcdedit.exe started by C:\\Windows\\System32\\cmd.exe (pid 5200) as user CORP\\svc-sql; command line 'bcdedit /set {default} recoveryenabled No'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.003 'Windows Command Shell' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-01",
+  "severity": "critical",
+  "summary": "Alert HOLD2-01 on host SRV-FS-03 reports ransomware precursor activity involving the execution of a batch script from a temporary directory, which deleted volume shadow copies, deleted the backup catalog, and disabled Windows startup recovery options.",
+  "claims": [
+   {
+    "text": "The alerting tool EDR reported backup catalog and snapshot commands on host SRV-FS-03.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The command interpreter cmd.exe was executed by services.exe under user CORP\\svc-sql to run C:\\Windows\\Temp\\c.bat.",
+    "evidence_ids": [
+     "LN-1",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Volume shadow copies were deleted using wmic shadowcopy delete /nointeractive.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "The backup catalog was deleted using wbadmin delete catalog -quiet.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Automatic Windows startup recovery options were disabled using bcdedit /set {default} recoveryenabled No.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.003",
+    "name": "Windows Command Shell",
+    "tactic": "Execution",
+    "evidence_ids": [
+     "LN-1",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "Impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-FS-03 immediately to prevent potential ransomware deployment or lateral movement.",
+   "Preserve and collect memory and disk artifacts from SRV-FS-03 for forensic analysis.",
+   "Investigate the account CORP\\svc-sql for unauthorized access, credential theft, or misuse.",
+   "Review other endpoints for the execution of C:\\Windows\\Temp\\c.bat or similar temporary batch scripts.",
+   "Tune EDR detection rules to alert on early staging commands that target volume shadow copies and recovery catalogs."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-FS-03: 'Backup catalog and snapshot commands on a file server'. Description: 'Several recovery-related commands ran from one command shell.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-01 on host SRV-FS-03: 5 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:47+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5200 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user CORP\\svc-sql; command line 'cmd.exe /c C:\\\\Windows\\\\Temp\\\\c.bat'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5210 wmic.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wmic shadowcopy delete /nointeractive'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5220 wbadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wbadmin delete catalog -quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5230 C:\\Windows\\System32\\bcdedit.exe started by C:\\Windows\\System32\\cmd.exe (pid 5200) as user CORP\\svc-sql; command line 'bcdedit /set {default} recoveryenabled No'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.003 'Windows Command Shell' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because there is no file associated with the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process tree and command lines for alert HOLD2-01 on host SRV-FS-03, focusing on recovery-related commands and backup catalog/snapshot activities."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings from log_network_analyst to MITRE ATT&CK techniques (v20.1) and check past alert history for HOLD2-01."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 12,
+  "api_calls": 2,
+  "cached_calls": 10,
+  "tool_calls": 21,
+  "input_tokens": 30646,
+  "output_tokens": 2856,
+  "thinking_tokens": 0,
+  "total_tokens": 33502,
+  "estimated_cost_usd": 0.0163338,
+  "wall_time_s": 6.676,
+  "rate_limit_wait_s": 0,
+  "errors": 1,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1603,
+  "calls_by_agent": {
+   "supervisor": 4,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

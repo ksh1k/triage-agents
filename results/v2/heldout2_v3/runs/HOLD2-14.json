@@ -1,0 +1,437 @@
+{
+ "alert_id": "HOLD2-14",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "medium",
+  "reason": "suspicious but no strong behavior: possible_c2, uncommon_port"
+ },
+ "policy_clamped": true,
+ "report": {
+  "alert_id": "HOLD2-14",
+  "severity": "medium",
+  "summary": "Alert HOLD2-14 on host WS-DES-08 shows notesync.exe running from the user AppData folder and exhibiting recurring outbound connections to an external IP address on a non-standard port.",
+  "claims": [
+   {
+    "text": "Alert HOLD2-14 on host WS-DES-08 involves 2 process events and 9 network connections.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The alerting tool reports recurring connections from a user-installed application to an external host on a non-web port.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process notesync.exe (PID 6900) was started by explorer.exe (PID 2000) under user CORP\\bturner from C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "notesync.exe made 9 outbound connections to external IP 198.51.100.140 on port 8088.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Connection intervals averaged approximately 279.34 seconds with a coefficient of variation of 0.3, indicating possible beaconing behavior.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1571",
+    "name": "Non-Standard Port",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071",
+    "name": "Application Layer Protocol",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1204.002",
+    "name": "User Execution",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-3"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host WS-DES-08 from the network to prevent further potential command-and-control communication.",
+   "Collect the notesync.exe binary from C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe for forensic and static analysis.",
+   "Review process execution logs for user bturner to determine how notesync.exe was deployed and executed.",
+   "Hunt for similar connections to IP 198.51.100.140 or use of port 8088 across other endpoints in the environment.",
+   "Tune network monitoring rules to alert on periodic outbound beacons to non-standard ports from user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-14 on host WS-DES-08: 2 process events, 9 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:37:54.727722+00:00",
+    "tags": []
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-DES-08: 'Recurring connections to an external host on a non-web port'. Description: 'A user-installed application connects out repeatedly.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6900 C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\bturner; command line 'C:\\\\Users\\\\bturner\\\\AppData\\\\Local\\\\Programs\\\\notesync\\\\notesync.exe'; 9 connections to 198.51.100.140:8088",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "external connection on uncommon port 8088: 198.51.100.140:8088 (None)",
+    "tags": [
+     "uncommon_port"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "9 connections to 1 external destination(s): 198.51.100.140:8088 (no domain) x9 from pid [6900]",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "possible_beacon: 9 connections to 198.51.100.140:8088 (None) every 279.34 s on average, interval CV 0.3, bytes-sent CV 0.588",
+    "tags": [
+     "possible_c2"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1571 'Non-Standard Port' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071 'Application Layer Protocol' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1204.002 'Malicious File' (tactics: execution)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": [
+   "Severity lowered from high to medium by the severity policy: suspicious but no strong behavior: possible_c2, uncommon_port."
+  ]
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-14",
+  "severity": "high",
+  "summary": "Alert HOLD2-14 on host WS-DES-08 shows notesync.exe running from the user AppData folder and exhibiting recurring outbound beaconing connections to an external IP address on a non-standard port.",
+  "claims": [
+   {
+    "text": "Alert HOLD2-14 on host WS-DES-08 involves 2 process events and 9 network connections.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The alerting tool reports recurring connections from a user-installed application to an external host on a non-web port.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process notesync.exe (PID 6900) was started by explorer.exe (PID 2000) under user CORP\\bturner from C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "notesync.exe made 9 outbound connections to external IP 198.51.100.140 on port 8088.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Connection intervals averaged approximately 279.34 seconds with a coefficient of variation of 0.3, indicating possible beaconing behavior.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1571",
+    "name": "Non-Standard Port",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071",
+    "name": "Application Layer Protocol",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1204.002",
+    "name": "User Execution",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-3"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host WS-DES-08 from the network to prevent further potential command-and-control communication.",
+   "Collect the notesync.exe binary from C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe for forensic and static analysis.",
+   "Review process execution logs for user bturner to determine how notesync.exe was deployed and executed.",
+   "Hunt for similar connections to IP 198.51.100.140 or use of port 8088 across other endpoints in the environment.",
+   "Tune network monitoring rules to alert on periodic outbound beacons to non-standard ports from user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-14 on host WS-DES-08: 2 process events, 9 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:37:54.727722+00:00",
+    "tags": []
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-DES-08: 'Recurring connections to an external host on a non-web port'. Description: 'A user-installed application connects out repeatedly.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6900 C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\bturner; command line 'C:\\\\Users\\\\bturner\\\\AppData\\\\Local\\\\Programs\\\\notesync\\\\notesync.exe'; 9 connections to 198.51.100.140:8088",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "external connection on uncommon port 8088: 198.51.100.140:8088 (None)",
+    "tags": [
+     "uncommon_port"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "9 connections to 1 external destination(s): 198.51.100.140:8088 (no domain) x9 from pid [6900]",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "possible_beacon: 9 connections to 198.51.100.140:8088 (None) every 279.34 s on average, interval CV 0.3, bytes-sent CV 0.588",
+    "tags": [
+     "possible_c2"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1571 'Non-Standard Port' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071 'Application Layer Protocol' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1204.002 'Malicious File' (tactics: execution)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious but no strong behavior: possible_c2, uncommon_port). A match with a past confirmed incident raises confidence, not severity."
+  }
+ ],
+ "final_issues": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious but no strong behavior: possible_c2, uncommon_port). A match with a past confirmed incident raises confidence, not severity."
+  }
+ ],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process trees, command lines, network connections, and potential beaconing for alert HOLD2-14 on host WS-DES-08. Look closely at the 2 process events and 9 network connections indicating recurring connections to an external host on a non-web port."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of file (skipped as no file is associated with the alert)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst (user-writable folder execution of notesync.exe, recurring outbound connections on non-web port 8088, and beaconing behavior) to MITRE ATT&CK techniques, and check past-alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 19,
+  "api_calls": 19,
+  "cached_calls": 0,
+  "tool_calls": 25,
+  "input_tokens": 61377,
+  "output_tokens": 5309,
+  "thinking_tokens": 0,
+  "total_tokens": 66686,
+  "estimated_cost_usd": 0.0316856,
+  "wall_time_s": 77.702,
+  "rate_limit_wait_s": 50.8,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 14838,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 7,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

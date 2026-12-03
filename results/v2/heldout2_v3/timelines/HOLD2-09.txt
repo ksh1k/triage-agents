@@ -1,0 +1,99 @@
+   0.069s  [NODE] intake done
+   0.107s  > supervisor started
+   2.544s      [LLM 1] 2.428s, in 1,938 / out 151 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process tree, command lines, network connections, and DNS activity for alert HOLD2-09. Skip static_analyst b...)
+                  action:  log_network_analyst({"request": "Analyze the process tree, command lines, and network connections associated with alert HOLD2-09 where Word started a command shell on host WS-ACC-3...)
+   2.545s      [TOOL] record_plan: success (0.0s)
+   2.585s      > log_network_analyst started
+   4.370s          [LLM 2] 1.779s, in 1,549 / out 139 tokens
+                      action:  record_plan("{\"plan\": \"1. Run get_activity_overview, analyze_process_tree, summarize_network, check_beaconing, and analyze_dns to gather initial alert data.\\n2. Inspect...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.372s          [TOOL] record_plan: success (0.0s)
+   4.372s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   4.374s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3, LN-4 (0.001s)
+   4.374s          [TOOL] summarize_network: success -> evidence LN-5 (0.0s)
+   4.375s          [TOOL] check_beaconing: success -> evidence LN-6 (0.0s)
+   4.376s          [TOOL] analyze_dns: no_dns (0.0s)
+  26.593s          [WAIT] 22.2s to stay under the requests-per-minute limit
+  27.409s          [LLM 3] 0.816s, in 2,827 / out 17 tokens
+                      action:  lookup_process({"pid": 3930})
+  27.411s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+  29.025s          [WAIT] 1.59s to stay under the requests-per-minute limit
+  30.984s          [LLM 4] 1.958s, in 3,009 / out 548 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"None. The execution chain from a downloaded macro-enabled Word document directly spawning cmd.exe, using certutil to download an e...)
+  30.985s          [TOOL] set_model_response: returned findings (0.001s)
+  30.988s      < log_network_analyst finished
+  30.988s      [TOOL] log_network_analyst: returned findings (28.442s)
+  32.026s      [LLM 5] 1.024s, in 3,300 / out 86 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (Word spawning cmd, certutil downloading inv.exe from external IP 203.0.113.50, and executing it from App...)
+  32.067s      > threat_intel_analyst started
+  33.070s          [WAIT] 1.0s to stay under the requests-per-minute limit
+  34.622s          [LLM 6] 1.552s, in 2,228 / out 73 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided and check indicator history and host history. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  34.625s          [TOOL] record_plan: success (0.001s)
+  34.626s          [TOOL] get_specialist_findings: success (0.001s)
+  34.627s          [TOOL] get_alert_indicators: success (0.001s)
+  36.160s          [WAIT] 1.51s to stay under the requests-per-minute limit
+  37.126s          [LLM 7] 0.966s, in 3,609 / out 164 tokens
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1059"})
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  check_indicator_history({"value": "203.0.113.50", "indicator_type": "ip"})
+                      action:  check_indicator_history({"value": "inv.exe", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "WS-ACC-31"})
+  37.127s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  37.128s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  37.128s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  37.129s          [TOOL] check_indicator_history: success -> evidence TI-4 (0.001s)
+  37.130s          [TOOL] check_indicator_history: success (0.001s)
+  37.131s          [TOOL] check_host_history: success (0.001s)
+  38.438s          [WAIT] 1.29s to stay under the requests-per-minute limit
+  39.959s          [LLM 8] 1.521s, in 4,531 / out 488 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"rejected_hints\": [], \"history\": [{\"description\": \"Indicator IP 203.0.113.50 appeared in past alert PA-2026-1003 (...)
+  39.960s          [TOOL] set_model_response: returned findings (0.0s)
+  39.962s      < threat_intel_analyst finished
+  39.962s      [TOOL] threat_intel_analyst: returned findings (7.935s)
+  45.807s      [WAIT] 5.83s to stay under the requests-per-minute limit
+  47.999s      [LLM 9] 2.191s, in 4,700 / out 797 tokens
+                  action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"LN-2\", \"TI-1\"], \"tactic\": \"execution\", \"name\": \"Malicious File\", \"confidence\": \"high\", \"technique_id\":...)
+  48.000s      [TOOL] set_model_response: None (0.0s)
+  48.002s  < supervisor finished
+  48.037s  [ROUTE] check_findings -> OK
+  48.074s  > report_writer started
+  49.561s      [WAIT] 1.48s to stay under the requests-per-minute limit
+  52.869s      [LLM 10] 3.308s, in 2,488 / out 772 tokens
+                  text:    { "alert_id": "HOLD2-09", "severity": "high", "summary": "Host WS-ACC-31 experienced an attack where Microsoft Word launched a macro-enabled document, which spawned a command shell executing certutil to download and run ...
+  52.871s  < report_writer finished
+  52.903s  [CHECK] check_report: 0 issue(s)
+  52.935s  > critic started
+  54.439s      [LLM 11] 1.504s, in 2,146 / out 71 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 mentions the specific filename 'remittance_1127.docm', but evidence LN-2 does not contain this filename." } ] }
+  54.441s  < critic finished
+  54.472s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  54.503s  > report_writer started
+  57.029s      [LLM 12] 2.524s, in 3,317 / out 739 tokens
+                  text:    { "alert_id": "HOLD2-09", "severity": "high", "summary": "Host WS-ACC-31 experienced an attack where Microsoft Word launched a macro-enabled document, which spawned a command shell executing certutil to download and run ...
+  57.030s  < report_writer finished
+  57.062s  [CHECK] check_report: 0 issue(s)
+  57.095s  > critic started
+  58.046s      [LLM 13] 0.95s, in 2,123 / out 165 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 states that Microsoft Word opened a macro-enabled document, but evidence LN-2 only shows winword.exe as the parent process of cmd.exe a...
+  58.047s  < critic finished
+  58.083s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  58.123s  > report_writer started
+  60.149s      [LLM 14] 2.025s, in 3,373 / out 738 tokens
+                  text:    { "alert_id": "HOLD2-09", "severity": "high", "summary": "Host WS-ACC-31 experienced an attack where Microsoft Word launched a shell executing certutil to download and run an external payload from a known external IP add...
+  60.151s  < report_writer finished
+  60.189s  [CHECK] check_report: 0 issue(s)
+  60.221s  > critic started
+  60.695s      [LLM 15] 0.473s, in 2,122 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  60.697s  < critic finished
+  60.737s  [ROUTE] route_after_critic -> FINAL
+  60.771s  [NODE] finalize done

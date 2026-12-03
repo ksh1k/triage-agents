@@ -1,0 +1,86 @@
+   0.087s  [NODE] intake done
+   0.132s  > supervisor started
+   0.157s      [LLM 1] from cache, in 1,944 / out 180 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, connections, and DNS for WS-ENG-22.\\n2. Skip static_analyst because the aler...)
+                  action:  log_network_analyst("{\"request\": \"Analyze the process tree, command lines, network connections, and DNS activity for host WS-ENG-22 related to alert HOLD2-04 ('Unknown service p...)
+   0.159s      [TOOL] record_plan: success (0.0s)
+   0.206s      > log_network_analyst started
+   0.232s          [LLM 2] from cache, in 1,572 / out 119 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS to identify initial indicators. 2. Look up specific suspicious processes if needed based on initial findings. 3. Submit final structured response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.234s          [TOOL] record_plan: success (0.0s)
+   0.235s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.237s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.238s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.239s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.240s          [TOOL] analyze_dns: success -> evidence LN-6 (0.001s)
+   0.259s          [LLM 3] from cache, in 2,752 / out 34 tokens
+                      action:  lookup_process({"pid": 3300})
+                      action:  lookup_process({"pid": 3310})
+   0.261s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   0.262s          [TOOL] lookup_process: success -> evidence LN-8 (0.001s)
+   0.299s          [LLM 4] from cache, in 3,276 / out 537 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"summary\": \"Host WS-ENG-22 exhibits strong indicators of malicious activity: an executable masquerading in ProgramData ...)
+   0.300s          [TOOL] set_model_response: returned findings (0.001s)
+   0.302s      < log_network_analyst finished
+   0.302s      [TOOL] log_network_analyst: returned findings (0.143s)
+   0.323s      [LLM 5] from cache, in 3,322 / out 91 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst for alert HOLD2-04 to MITRE ATT&CK v20.1 techniques. Check alert history for similar alerts on WS-ENG-22 ...)
+   0.361s      > threat_intel_analyst started
+   0.389s          [LLM 6] from cache, in 2,233 / out 80 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and host history. 3. Get techniques for hints provided by specialists. 4. Set model response with structured assessment.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.391s          [TOOL] record_plan: success (0.0s)
+   0.392s          [TOOL] get_specialist_findings: success (0.001s)
+   0.399s          [TOOL] get_alert_indicators: success (0.006s)
+   0.429s          [LLM 7] from cache, in 3,656 / out 296 tokens
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "telemetry.gfx-update.example"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.91"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "igfxsvc.exe"})
+                      action:  check_host_history({"host": "WS-ENG-22"})
+                      action:  get_technique({"technique_id": "T1033"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1082"})
+                      action:  get_technique({"technique_id": "T1087"})
+                      action:  get_technique({"technique_id": "T1482"})
+                      action:  get_technique({"technique_id": "T1543"})
+                      action:  get_technique({"technique_id": "T1571"})
+   0.432s          [TOOL] check_indicator_history: success (0.001s)
+   0.433s          [TOOL] check_indicator_history: success (0.001s)
+   0.434s          [TOOL] check_indicator_history: success (0.001s)
+   0.435s          [TOOL] check_host_history: success (0.001s)
+   0.436s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.437s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.438s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.438s          [TOOL] get_technique: success -> evidence TI-4 (0.0s)
+   0.439s          [TOOL] get_technique: success -> evidence TI-5 (0.0s)
+   0.440s          [TOOL] get_technique: success -> evidence TI-6 (0.0s)
+   0.441s          [TOOL] get_technique: success -> evidence TI-7 (0.001s)
+   0.470s          [LLM 8] from cache, in 5,376 / out 795 tokens
+                      action:  set_model_response("{\"techniques\": [{\"confidence\": \"high\", \"evidence_ids\": [\"LN-2\", \"TI-1\"], \"name\": \"System Owner/User Discovery\", \"technique_id\": \"T1033\", \"...)
+   0.471s          [TOOL] set_model_response: returned findings (0.001s)
+   0.475s      < threat_intel_analyst finished
+   0.475s      [TOOL] threat_intel_analyst: returned findings (0.151s)
+   0.505s      [LLM 9] from cache, in 5,155 / out 946 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"description\": \"Unusual binary execution path: C:\\\\ProgramData\\\\IntelGfx\\\\igfxsvc.exe spawned by explorer.exe, running discovery ...)
+   0.507s      [TOOL] set_model_response: None (0.0s)
+   0.510s  < supervisor finished
+   0.547s  [ROUTE] check_findings -> OK
+   0.587s  > report_writer started
+  17.215s      [WAIT] 16.62s to stay under the requests-per-minute limit
+  20.638s      [LLM 10] 3.423s, in 2,678 / out 1,059 tokens
+                  text:    { "alert_id": "HOLD2-04", "severity": "high", "summary": "Host WS-ENG-22 executed an unauthorized binary from a user-writable directory (C:\\ProgramData\\IntelGfx\\igfxsvc.exe) spawned by explorer.exe, which initiated st...
+  20.641s  < report_writer finished
+  20.683s  [CHECK] check_report: 0 issue(s)
+  20.718s  > critic started
+  20.958s      [WAIT] 0.24s to stay under the requests-per-minute limit
+  22.585s      [LLM 11] 1.626s, in 2,356 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  22.586s  < critic finished
+  22.627s  [ROUTE] route_after_critic -> FINAL
+  22.668s  [NODE] finalize done

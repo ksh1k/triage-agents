@@ -1,0 +1,65 @@
+   0.068s  [NODE] intake done
+   0.100s  > supervisor started
+   0.123s      [LLM 1] from cache, in 2,002 / out 143 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect netcheck.exe metadata (imports, sections, strings).\\n2. Skip log_network_analyst as there are no process, netwo...)
+                  action:  static_analyst({"request": "Inspect netcheck.exe metadata (C:\\Users\\cyoung\\Desktop\\netcheck.exe): imported functions, sections and entropy, strings, and signature status."...)
+   0.124s      [TOOL] record_plan: success (0.0s)
+   0.163s      > static_analyst started
+   0.193s          [LLM 2] from cache, in 1,752 / out 116 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings. 2. Evaluate findings and check for prompt injection or suspicious patterns. 3. Call set_model_response with structured results.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.195s          [TOOL] record_plan: success (0.0s)
+   0.196s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   0.197s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   0.198s          [TOOL] analyze_imports: success -> evidence SA-2 (0.0s)
+   0.198s          [TOOL] analyze_sections: success -> evidence SA-3 (0.0s)
+   0.199s          [TOOL] analyze_strings: success -> evidence SA-4, SA-5 (0.0s)
+   0.222s          [LLM 3] from cache, in 2,527 / out 359 tokens
+                      action:  set_model_response("{\"agent\": \"static_analyst\", \"gaps\": [\"No sample binary was available for static parsing via pefile or deep heuristic inspection.\", \"Functionality of t...)
+   0.224s          [TOOL] set_model_response: returned findings (0.0s)
+   0.226s      < static_analyst finished
+   0.226s      [TOOL] static_analyst: returned findings (0.102s)
+   0.261s      [LLM 4] from cache, in 2,870 / out 58 tokens
+                  action:  threat_intel_analyst({"request": "Map findings for netcheck.exe (unsigned file, dynamic API resolution, hardcoded URL/IP in TEST-NET-1 space) to ATT&CK techniques, and check past al...)
+   0.298s      > threat_intel_analyst started
+   0.334s          [LLM 5] from cache, in 2,200 / out 82 tokens
+                      plan:    1. Retrieve specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator history/host history. 3. Map techniques and format final response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.336s          [TOOL] record_plan: success (0.0s)
+   0.337s          [TOOL] get_specialist_findings: success (0.0s)
+   0.338s          [TOOL] get_alert_indicators: success (0.001s)
+   0.379s          [LLM 6] from cache, in 3,131 / out 130 tokens
+                      action:  get_technique({"technique_id": "T1027.007"})
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "9ce4daf19f4ed59cc1ef60beff2e10944123818503510b2feeab28f34fee922d"})
+                      action:  check_host_history({"host": "WS-OPS-33"})
+   0.381s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.382s          [TOOL] check_indicator_history: success (0.001s)
+   0.383s          [TOOL] check_host_history: success (0.001s)
+   0.425s          [LLM 7] from cache, in 3,529 / out 424 tokens
+                      action:  set_model_response("{\"rejected_hints\": [{\"description\": \"Dynamic API resolution via GetProcAddress and LoadLibrary (SA-2) is a very common feature in both benign and maliciou...)
+   0.427s          [TOOL] set_model_response: returned findings (0.0s)
+   0.429s      < threat_intel_analyst finished
+   0.429s      [TOOL] threat_intel_analyst: returned findings (0.167s)
+   0.458s      [LLM 8] from cache, in 3,722 / out 580 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert represents an unsigned executable (netcheck.exe) written to a user desktop folder with a hardcoded URL referencing an IP a...)
+   0.460s      [TOOL] set_model_response: None (0.0s)
+   0.463s  < supervisor finished
+   0.504s  [ROUTE] check_findings -> OK
+   0.538s  > report_writer started
+   1.136s      [WAIT] 0.58s to stay under the requests-per-minute limit
+   3.961s      [LLM 9] 2.825s, in 1,632 / out 589 tokens
+                  text:    { "alert_id": "HOLD2-15", "severity": "medium", "summary": "An unsigned executable file named netcheck.exe was written to a user-writable desktop folder on host WS-OPS-33. Static analysis revealed standard PE characteris...
+   3.962s  < report_writer finished
+   4.026s  [CHECK] check_report: 0 issue(s)
+   4.065s  > critic started
+   4.276s      [WAIT] 0.18s to stay under the requests-per-minute limit
+   5.767s      [LLM 10] 1.49s, in 1,399 / out 18 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+   5.768s  < critic finished
+   5.799s  [ROUTE] route_after_critic -> FINAL
+   5.832s  [NODE] finalize done

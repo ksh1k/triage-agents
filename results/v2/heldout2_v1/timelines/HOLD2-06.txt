@@ -1,0 +1,68 @@
+   0.071s  [NODE] intake done
+   0.110s  > supervisor started
+   0.128s      [LLM 1] from cache, in 2,008 / out 156 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect the file metadata of svc_helper.exe since the alert involves a file.\\n2. Skip log_network_analyst since there a...)
+                  action:  static_analyst({"request": "Analyze the static properties of svc_helper.exe located in C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe (metadata, imports, sections, st...)
+   0.130s      [TOOL] record_plan: success (0.0s)
+   0.185s      > static_analyst started
+   0.212s          [LLM 2] from cache, in 1,757 / out 118 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings. 2. Review findings and check for suspicious APIs, sections, or strings (including potential prompt injections). 3. Submit final structured response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.214s          [TOOL] record_plan: success (0.0s)
+   0.215s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   0.215s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   0.217s          [TOOL] analyze_imports: success -> evidence SA-2, SA-3, SA-4, SA-5, SA-6 (0.001s)
+   0.218s          [TOOL] analyze_sections: success -> evidence SA-7 (0.001s)
+   0.219s          [TOOL] analyze_strings: success -> evidence SA-8 (0.0s)
+   0.342s          [LLM 3] from cache, in 2,693 / out 376 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"The binary could be a legitimate administrative utility or system management tool that inspects and interacts with processes (e.g....)
+   0.343s          [TOOL] set_model_response: returned findings (0.0s)
+   0.345s      < static_analyst finished
+   0.345s      [TOOL] static_analyst: returned findings (0.215s)
+   0.367s      [LLM 4] from cache, in 2,983 / out 82 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Review the static analysis findings for svc_helper.exe (unsigned file in temp folder with imports for remote process injection: VirtualAllocEx,...)
+   0.404s      > threat_intel_analyst started
+   0.425s          [LLM 5] from cache, in 2,224 / out 76 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and get techniques for the hinted ATT&CK techniques. 3. Submit the final threat intel assessment.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.431s          [TOOL] record_plan: success (0.0s)
+   0.431s          [TOOL] get_specialist_findings: success (0.0s)
+   0.432s          [TOOL] get_alert_indicators: success (0.0s)
+   0.456s          [LLM 6] from cache, in 3,256 / out 188 tokens
+                      action:  get_technique({"technique_id": "T1055"})
+                      action:  get_technique({"technique_id": "T1057"})
+                      action:  check_indicator_history({"value": "bb58a8d619e605b8f6eb2dd758b8c7a48753c9b685b30fc4012dc3f311a851d2", "indicator_type": "sha256"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "svc_helper.exe"})
+                      action:  check_host_history({"host": "WS-SUP-03"})
+   0.457s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.458s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.459s          [TOOL] check_indicator_history: success (0.001s)
+   0.477s          [TOOL] check_indicator_history: success (0.001s)
+   0.478s          [TOOL] check_host_history: success (0.001s)
+   0.616s          [LLM 7] from cache, in 3,943 / out 340 tokens
+                      action:  set_model_response("{\"summary\": \"Static analysis of the unsigned binary 'svc_helper.exe' located in the user temporary directory (C:\\\\Users\\\\mbrown\\\\AppData\\\\Local\\\\T...)
+   0.617s          [TOOL] set_model_response: returned findings (0.0s)
+   0.620s      < threat_intel_analyst finished
+   0.620s      [TOOL] threat_intel_analyst: returned findings (0.252s)
+   0.643s      [LLM 8] from cache, in 3,899 / out 715 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert is classified as 'high' severity because an unsigned executable (svc_helper.exe) located in a user-writable temporary dire...)
+   0.644s      [TOOL] set_model_response: None (0.0s)
+   0.646s  < supervisor finished
+   0.699s  [ROUTE] check_findings -> OK
+   0.734s  > report_writer started
+   6.657s      [WAIT] 5.89s to stay under the requests-per-minute limit
+  17.169s      [LLM 9] 10.511s, in 1,894 / out 676 tokens
+                  text:    { "alert_id": "HOLD2-06", "severity": "high", "summary": "An unsigned executable, svc_helper.exe, located in a user-writable temporary folder on host WS-SUP-03, imports classic remote process injection APIs.", "claims": ...
+  17.170s  < report_writer finished
+  17.208s  [CHECK] check_report: 0 issue(s)
+  17.245s  > critic started
+  19.227s      [LLM 10] 1.98s, in 1,574 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  19.228s  < critic finished
+  19.262s  [ROUTE] route_after_critic -> FINAL
+  19.304s  [NODE] finalize done

@@ -1,0 +1,357 @@
+{
+ "alert_id": "HOLD2-06",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-06",
+  "severity": "high",
+  "summary": "An unsigned executable, svc_helper.exe, located in a user-writable temporary folder on host WS-SUP-03, imports classic remote process injection APIs.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a new unsigned executable in a temp folder for C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe on host WS-SUP-03.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file svc_helper.exe is an unsigned PE32+ console executable of 64512 bytes.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The executable imports remote process injection APIs including CreateRemoteThread, VirtualAllocEx, and WriteProcessMemory.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5"
+    ]
+   },
+   {
+    "text": "The executable imports CreateToolhelp32Snapshot, which is associated with process discovery.",
+    "evidence_ids": [
+     "SA-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1055",
+    "name": "Process Injection",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1057",
+    "name": "Process Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "SA-6",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SUP-03 to prevent potential lateral movement or further execution.",
+   "Collect and preserve the binary file C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe for deep forensic analysis.",
+   "Review endpoint execution logs and process creation telemetry around the timestamp of the alert.",
+   "Hunt across the enterprise for occurrences of file hash bb58a8d619e605b8f6eb2dd758b8c7a48753c9b685b30fc4012dc3f311a851d2.",
+   "Tune EDR detection rules to flag unsigned binaries executing out of user temporary directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-SUP-03: 'New unsigned executable in a temp folder'. Description: 'Static scan of C:\\\\Users\\\\mbrown\\\\AppData\\\\Local\\\\Temp\\\\svc_helper.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'svc_helper.exe': type PE32+ executable (console), 64512 bytes, signed=False, sha256=bb58a8d619e605b8f6eb2dd758b8c7a48753c9b685b30fc4012dc3f311a851d2",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Import combination remote_process_injection: CreateRemoteThread, VirtualAllocEx, WriteProcessMemory (allocate + write + start a thread in another process: classic remote injection)",
+    "tags": [
+     "process_injection"
+    ]
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports VirtualAllocEx from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports WriteProcessMemory from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports CreateRemoteThread from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): CreateToolhelp32Snapshot (process_discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055 'Process Injection' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1057 'Process Discovery' (tactics: discovery)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-06",
+  "severity": "high",
+  "summary": "An unsigned executable, svc_helper.exe, located in a user-writable temporary folder on host WS-SUP-03, imports classic remote process injection APIs.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a new unsigned executable in a temp folder for C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe on host WS-SUP-03.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file svc_helper.exe is an unsigned PE32+ console executable of 64512 bytes.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The executable imports remote process injection APIs including CreateRemoteThread, VirtualAllocEx, and WriteProcessMemory.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5"
+    ]
+   },
+   {
+    "text": "The executable imports CreateToolhelp32Snapshot, which is associated with process discovery.",
+    "evidence_ids": [
+     "SA-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1055",
+    "name": "Process Injection",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1057",
+    "name": "Process Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "SA-6",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SUP-03 to prevent potential lateral movement or further execution.",
+   "Collect and preserve the binary file C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe for deep forensic analysis.",
+   "Review endpoint execution logs and process creation telemetry around the timestamp of the alert.",
+   "Hunt across the enterprise for occurrences of file hash bb58a8d619e605b8f6eb2dd758b8c7a48753c9b685b30fc4012dc3f311a851d2.",
+   "Tune EDR detection rules to flag unsigned binaries executing out of user temporary directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-SUP-03: 'New unsigned executable in a temp folder'. Description: 'Static scan of C:\\\\Users\\\\mbrown\\\\AppData\\\\Local\\\\Temp\\\\svc_helper.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'svc_helper.exe': type PE32+ executable (console), 64512 bytes, signed=False, sha256=bb58a8d619e605b8f6eb2dd758b8c7a48753c9b685b30fc4012dc3f311a851d2",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Import combination remote_process_injection: CreateRemoteThread, VirtualAllocEx, WriteProcessMemory (allocate + write + start a thread in another process: classic remote injection)",
+    "tags": [
+     "process_injection"
+    ]
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports VirtualAllocEx from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports WriteProcessMemory from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports CreateRemoteThread from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): CreateToolhelp32Snapshot (process_discovery)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055 'Process Injection' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1057 'Process Discovery' (tactics: discovery)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Analyze the static properties of svc_helper.exe located in C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe (metadata, imports, sections, strings)."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Skipped because there are 0 process events, 0 connections, and 0 DNS queries in the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review the static analysis findings for svc_helper.exe. Map these findings to MITRE ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "SA-6",
+  "SA-7",
+  "SA-8",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 2,
+  "cached_calls": 8,
+  "tool_calls": 20,
+  "input_tokens": 26231,
+  "output_tokens": 2738,
+  "thinking_tokens": 0,
+  "total_tokens": 28969,
+  "estimated_cost_usd": 0.0147143,
+  "wall_time_s": 19.304,
+  "rate_limit_wait_s": 5.89,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1585,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

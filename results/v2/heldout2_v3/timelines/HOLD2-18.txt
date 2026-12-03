@@ -1,0 +1,84 @@
+   0.069s  [NODE] intake done
+   0.103s  > supervisor started
+   2.346s      [WAIT] 2.23s to stay under the requests-per-minute limit
+   4.161s      [LLM 1] 1.815s, in 1,940 / out 79 tokens
+                  plan:    1. Call log_network_analyst to review the DNS query logs for PRN-03. Skip static_analyst as there is no file. 2. Call threat_intel_analyst to map techniques and check history. 3. Synthesize and submit via set_model_response.
+   4.163s      [TOOL] record_plan: success (0.0s)
+   5.750s      [WAIT] 1.57s to stay under the requests-per-minute limit
+   6.433s      [LLM 2] 0.683s, in 2,051 / out 69 tokens
+                  action:  log_network_analyst({"request": "Examine the DNS query logs for PRN-03 associated with alert HOLD2-18 (\"Burst of failed DNS lookups\"). Look for patterns of failed lookups, freque...)
+   6.465s      > log_network_analyst started
+   9.810s          [WAIT] 3.34s to stay under the requests-per-minute limit
+  12.940s          [LLM 3] 3.13s, in 1,566 / out 134 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Review DNS query logs for PRN-03 / alert HOLD2-18 for patterns of failed lookups, frequency, and queried domains. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+  12.943s          [TOOL] record_plan: success (0.0s)
+  12.943s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+  12.944s          [TOOL] analyze_process_tree: no_process_events (0.0s)
+  12.945s          [TOOL] summarize_network: no_connections (0.0s)
+  12.945s          [TOOL] check_beaconing: no_connections (0.0s)
+  12.946s          [TOOL] analyze_dns: success -> evidence LN-2 (0.001s)
+  14.159s          [LLM 4] 1.205s, in 2,102 / out 332 tokens
+                      action:  set_model_response("{\"summary\": \"Host PRN-03 generated a burst of 9 failed DNS lookups (NXDOMAIN) for the domain 'old-print-server.corp.example' over a brief period (14:00:10 t...)
+  14.160s          [TOOL] set_model_response: returned findings (0.0s)
+  14.162s      < log_network_analyst finished
+  14.162s      [TOOL] log_network_analyst: returned findings (7.728s)
+  15.894s      [LLM 5] 1.723s, in 2,681 / out 70 tokens
+                  action:  threat_intel_analyst({"request": "Review findings from log_network_analyst regarding alert HOLD2-18 on host PRN-03. Map any applicable ATT&CK techniques, check historical alerts for...)
+  15.933s      > threat_intel_analyst started
+  16.100s          [WAIT] 0.15s to stay under the requests-per-minute limit
+  17.659s          [LLM 6] 1.558s, in 2,212 / out 83 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique history and indicator history based on findings. 3. Confirm techniques via get_technique. 4. Set model response with structured assessment.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  17.661s          [TOOL] record_plan: success (0.001s)
+  17.662s          [TOOL] get_specialist_findings: success (0.001s)
+  17.663s          [TOOL] get_alert_indicators: success (0.001s)
+  18.486s          [WAIT] 0.8s to stay under the requests-per-minute limit
+  19.186s          [LLM 7] 0.7s, in 2,955 / out 84 tokens
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "old-print-server.corp.example"})
+                      action:  check_host_history({"host": "PRN-03"})
+  19.189s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  19.190s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.001s)
+  19.192s          [TOOL] check_host_history: success -> evidence TI-3 (0.001s)
+  39.465s          [WAIT] 20.25s to stay under the requests-per-minute limit
+  40.792s          [LLM 8] 1.327s, in 3,503 / out 370 tokens
+                      action:  set_model_response("{\"gaps\": [\"No process activity or network connections are present in the alert to correlate with the DNS queries.\"], \"rejected_hints\": [{\"technique_id\"...)
+  40.794s          [TOOL] set_model_response: returned findings (0.001s)
+  40.797s      < threat_intel_analyst finished
+  40.798s      [TOOL] threat_intel_analyst: returned findings (24.902s)
+  42.292s      [WAIT] 1.47s to stay under the requests-per-minute limit
+  43.960s      [LLM 9] 1.668s, in 3,508 / out 647 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"signal\": \"weak\", \"evidence_ids\": [\"LN-1\", \"LN-2\"], \"description\": \"A burst of 9 failed DNS lookups (NXDOMAIN) for 'old-print...)
+  43.961s      [TOOL] set_model_response: None (0.0s)
+  43.964s  < supervisor finished
+  44.002s  [ROUTE] check_findings -> OK
+  44.035s  > report_writer started
+  45.427s      [WAIT] 1.38s to stay under the requests-per-minute limit
+  48.068s      [LLM 10] 2.641s, in 1,851 / out 459 tokens
+                  text:    { "alert_id": "HOLD2-18", "severity": "informational", "summary": "Host PRN-03 generated a burst of 9 failed DNS lookups for old-print-server.corp.example, which matches a past false positive caused by a printer retrying...
+  48.070s  < report_writer finished
+  48.109s  [CHECK] check_report: 0 issue(s)
+  48.142s  > critic started
+  49.943s      [LLM 11] 1.799s, in 1,447 / out 98 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 3 states that 9 lookups returned no address, but evidence LN-2 contains speculative parenthetical text about DGA malware that the claim d...
+  49.945s  < critic finished
+  49.985s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  50.021s  > report_writer started
+  51.098s      [WAIT] 1.06s to stay under the requests-per-minute limit
+  52.385s      [LLM 12] 1.287s, in 2,395 / out 466 tokens
+                  text:    { "alert_id": "HOLD2-18", "severity": "informational", "summary": "Host PRN-03 generated a burst of 9 failed DNS lookups for old-print-server.corp.example, which matches a past false positive caused by a printer retrying...
+  52.387s  < report_writer finished
+  52.425s  [CHECK] check_report: 0 issue(s)
+  52.460s  > critic started
+  54.209s      [WAIT] 1.74s to stay under the requests-per-minute limit
+  54.688s      [LLM 13] 0.479s, in 1,463 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  54.690s  < critic finished
+  54.722s  [ROUTE] route_after_critic -> FINAL
+  54.756s  [NODE] finalize done

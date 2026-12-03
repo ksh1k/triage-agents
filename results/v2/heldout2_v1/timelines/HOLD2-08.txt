@@ -1,0 +1,70 @@
+   0.073s  [NODE] intake done
+   0.107s  > supervisor started
+   0.140s      [LLM 1] from cache, in 1,945 / out 180 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, beaconing and DNS for the alert.\\n2. Skip static_analyst be...)
+                  action:  log_network_analyst({"request": "Examine the process tree and command lines for the 3 process events on host WS-HR-12. Look closely at why a process named like a Windows component ...)
+   0.142s      [TOOL] record_plan: success (0.0s)
+   0.177s      > log_network_analyst started
+   0.208s          [LLM 2] from cache, in 1,564 / out 115 tokens
+                      plan:    1. Get activity overview and analyze process tree, network summary, beaconing, and DNS. 2. Lookup the suspicious processes identified in the process tree. 3. Submit findings using set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.210s          [TOOL] record_plan: success (0.0s)
+   0.210s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.212s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.212s          [TOOL] summarize_network: no_connections (0.0s)
+   0.213s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.214s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.248s          [LLM 3] from cache, in 2,163 / out 51 tokens
+                      action:  lookup_process({"pid": 2000})
+                      action:  lookup_process({"pid": 4100})
+                      action:  lookup_process({"pid": 4110})
+   0.252s          [TOOL] lookup_process: success -> evidence LN-3 (0.002s)
+   0.253s          [TOOL] lookup_process: success -> evidence LN-4 (0.001s)
+   0.254s          [TOOL] lookup_process: success -> evidence LN-5 (0.001s)
+   0.280s          [LLM 4] from cache, in 2,718 / out 372 tokens
+                      action:  set_model_response("{\"gaps\": [\"File creation/drop mechanism (how C:\\\\ProgramData\\\\Microsoft\\\\Crypto\\\\lsass.exe was placed on the disk), network communications/C2, and p...)
+   0.282s          [TOOL] set_model_response: returned findings (0.0s)
+   0.283s      < log_network_analyst finished
+   0.284s      [TOOL] log_network_analyst: returned findings (0.142s)
+   0.311s      [LLM 5] from cache, in 2,958 / out 83 tokens
+                  action:  threat_intel_analyst({"request": "Review the log_network_analyst findings (masquerading as lsass.exe from C:\\ProgramData\\Microsoft\\Crypto\\ spawned via cmd.exe) and map to MITRE ...)
+   0.354s      > threat_intel_analyst started
+   0.392s          [LLM 6] from cache, in 2,225 / out 100 tokens
+                      plan:    1. Retrieve specialist findings and alert indicators. 2. Check indicator history for C:\ProgramData\Microsoft\Crypto\lsass.exe and technique hints from specialists. 3. Confirm techniques with get_technique. 4. Submit structured final response with set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.396s          [TOOL] record_plan: success (0.001s)
+   0.397s          [TOOL] get_specialist_findings: success (0.001s)
+   0.398s          [TOOL] get_alert_indicators: success (0.001s)
+   0.427s          [LLM 7] from cache, in 3,223 / out 80 tokens
+                      action:  get_technique({"technique_id": "T1036.005"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "lsass.exe"})
+                      action:  check_host_history({"host": "WS-HR-12"})
+   0.429s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.430s          [TOOL] check_indicator_history: success (0.001s)
+   0.431s          [TOOL] check_host_history: success (0.001s)
+   0.468s          [LLM 8] from cache, in 3,577 / out 316 tokens
+                      action:  set_model_response("{\"history\": [{\"signal\": \"benign\", \"description\": \"Indicator history check for filename 'lsass.exe' yielded no prior matches.\"}, {\"description\": \"H...)
+   0.470s          [TOOL] set_model_response: returned findings (0.001s)
+   0.472s      < threat_intel_analyst finished
+   0.472s      [TOOL] threat_intel_analyst: returned findings (0.16s)
+   0.504s      [LLM 9] from cache, in 3,858 / out 606 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD2-08\", \"techniques\": [{\"technique_id\": \"T1036.005\", \"tactic\": \"stealth\", \"evidence_ids\": [\"LN-2\", \"LN-4\", \"LN-5\", \"TI-...)
+   0.506s      [TOOL] set_model_response: None (0.0s)
+   0.508s  < supervisor finished
+   0.549s  [ROUTE] check_findings -> OK
+   0.584s  > report_writer started
+   3.968s      [LLM 10] 3.383s, in 1,734 / out 857 tokens
+                  text:    { "alert_id": "HOLD2-08", "severity": "high", "summary": "An alert was reported by the EDR tool (AL-1) indicating that a process with a system name was started from a shell on host WS-HR-12 (LN-1). Investigation shows th...
+   3.969s  < report_writer finished
+   4.003s  [CHECK] check_report: 0 issue(s)
+   4.040s  > critic started
+   5.577s      [LLM 11] 1.536s, in 1,766 / out 7 tokens
+                  text:    {"verdict": "approve"}
+   5.578s  < critic finished
+   5.616s  [ROUTE] route_after_critic -> FINAL
+   5.656s  [NODE] finalize done

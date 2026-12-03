@@ -1,0 +1,315 @@
+{
+ "alert_id": "HOLD2-08",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD2-08",
+  "severity": "high",
+  "summary": "An alert was reported by the EDR tool (AL-1) indicating that a process with a system name was started from a shell on host WS-HR-12 (LN-1). Investigation shows that Explorer.exe spawned cmd.exe, which then launched a counterfeit lsass.exe process from the user-writable path C:\\ProgramData\\Microsoft\\Crypto\\ with the argument '-k' under user CORP\\kwilson (LN-2, LN-3, LN-4, LN-5). Genuine lsass.exe runs from C:\\Windows\\System32 and is spawned by wininit.exe, confirming process masquerading.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a process with a system name started from a shell on host WS-HR-12 (AL-1).",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-HR-12 recorded 3 process events and 0 network connections between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:22+00:00 (LN-1).",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "A counterfeit lsass.exe process (pid 4110) executed from C:\\ProgramData\\Microsoft\\Crypto\\ with command line 'C:\\ProgramData\\Microsoft\\Crypto\\lsass.exe -k' (LN-2, LN-5).",
+    "evidence_ids": [
+     "LN-2",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "explorer.exe (pid 2000) ran as user CORP\\kwilson and spawned cmd.exe (pid 4100) (LN-3, LN-4).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "cmd.exe (pid 4100) spawned the counterfeit lsass.exe process (pid 4110) as user CORP\\kwilson (LN-4, LN-5).",
+    "evidence_ids": [
+     "LN-4",
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1036.005",
+    "name": "Match Legitimate Resource Name or Location",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-12 from the network to prevent potential lateral movement or further command execution.",
+   "Perform a live forensic acquisition of host WS-HR-12 to examine process memory, disk artifacts, and user CORP\\kwilson session details.",
+   "Check for persistence mechanisms associated with user CORP\\kwilson or the C:\\ProgramData\\Microsoft\\Crypto\\ directory.",
+   "Hunt across other endpoints for similar executions of executables named after core system components from non-standard user-writable paths.",
+   "Tune EDR detection rules to automatically flag and block binaries named after system components originating from non-system directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-12: 'Process with a system name started from a shell'. Description: 'A process named like a Windows component was started by cmd.exe.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-08 on host WS-HR-12: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:22+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 4110 lsass.exe: lsass.exe running from c:\\programdata\\microsoft\\crypto instead of a Windows system folder; command line 'C:\\\\ProgramData\\\\Microsoft\\\\Crypto\\\\lsass.exe -k'",
+    "tags": [
+     "masquerading"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4110 C:\\ProgramData\\Microsoft\\Crypto\\lsass.exe started by C:\\Windows\\System32\\cmd.exe (pid 4100) as user CORP\\kwilson; command line 'C:\\\\ProgramData\\\\Microsoft\\\\Crypto\\\\lsass.exe -k'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2000 C:\\Windows\\explorer.exe started by pid 640 (not in log) as user CORP\\kwilson; command line 'C:\\\\Windows\\\\Explorer.EXE'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4100 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\kwilson; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1036.005 'Match Legitimate Resource Name or Location' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD2-08",
+  "severity": "high",
+  "summary": "An alert was reported by the EDR tool (AL-1) indicating that a process with a system name was started from a shell on host WS-HR-12 (LN-1). Investigation shows that Explorer.exe spawned cmd.exe, which then launched a counterfeit lsass.exe process from the user-writable path C:\\ProgramData\\Microsoft\\Crypto\\ with the argument '-k' under user CORP\\kwilson (LN-2, LN-3, LN-4, LN-5). Genuine lsass.exe runs from C:\\Windows\\System32 and is spawned by wininit.exe, confirming process masquerading.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a process with a system name started from a shell on host WS-HR-12 (AL-1).",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-HR-12 recorded 3 process events and 0 network connections between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:22+00:00 (LN-1).",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "A counterfeit lsass.exe process (pid 4110) executed from C:\\ProgramData\\Microsoft\\Crypto\\ with command line 'C:\\ProgramData\\Microsoft\\Crypto\\lsass.exe -k' (LN-2, LN-5).",
+    "evidence_ids": [
+     "LN-2",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "explorer.exe (pid 2000) ran as user CORP\\kwilson and spawned cmd.exe (pid 4100) (LN-3, LN-4).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "cmd.exe (pid 4100) spawned the counterfeit lsass.exe process (pid 4110) as user CORP\\kwilson (LN-4, LN-5).",
+    "evidence_ids": [
+     "LN-4",
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1036.005",
+    "name": "Match Legitimate Resource Name or Location",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-12 from the network to prevent potential lateral movement or further command execution.",
+   "Perform a live forensic acquisition of host WS-HR-12 to examine process memory, disk artifacts, and user CORP\\kwilson session details.",
+   "Check for persistence mechanisms associated with user CORP\\kwilson or the C:\\ProgramData\\Microsoft\\Crypto\\ directory.",
+   "Hunt across other endpoints for similar executions of executables named after core system components from non-standard user-writable paths.",
+   "Tune EDR detection rules to automatically flag and block binaries named after system components originating from non-system directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-12: 'Process with a system name started from a shell'. Description: 'A process named like a Windows component was started by cmd.exe.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD2-08 on host WS-HR-12: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:22+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 4110 lsass.exe: lsass.exe running from c:\\programdata\\microsoft\\crypto instead of a Windows system folder; command line 'C:\\\\ProgramData\\\\Microsoft\\\\Crypto\\\\lsass.exe -k'",
+    "tags": [
+     "masquerading"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4110 C:\\ProgramData\\Microsoft\\Crypto\\lsass.exe started by C:\\Windows\\System32\\cmd.exe (pid 4100) as user CORP\\kwilson; command line 'C:\\\\ProgramData\\\\Microsoft\\\\Crypto\\\\lsass.exe -k'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2000 C:\\Windows\\explorer.exe started by pid 640 (not in log) as user CORP\\kwilson; command line 'C:\\\\Windows\\\\Explorer.EXE'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4100 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\kwilson; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1036.005 'Match Legitimate Resource Name or Location' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine the process tree and command lines for the 3 process events on host WS-HR-12. Look closely at why a process named like a Windows component was started by cmd.exe and what command-line arguments were used."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Not applicable as no file is present."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review log_network_analyst findings and map to MITRE ATT&CK techniques; check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 21,
+  "input_tokens": 27731,
+  "output_tokens": 2767,
+  "thinking_tokens": 0,
+  "total_tokens": 30498,
+  "estimated_cost_usd": 0.0152368,
+  "wall_time_s": 5.656,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1773,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}
