@@ -77,6 +77,13 @@ def sign_test_p(improved: int, worsened: int) -> float:
     return min(1.0, 2 * p)
 
 
+def flip_flopped(severities: list[str | None]) -> bool:
+    """True if a revision went back to a severity that an earlier draft had already moved away
+    from, e.g. high -> low -> high (the HOLD2-17 pattern). high -> medium -> medium is not."""
+    changes = [s for i, s in enumerate(severities) if i == 0 or s != severities[i - 1]]
+    return len(changes) != len(set(changes))
+
+
 def score_report(report: dict | None, label: dict, ledger_ids: set[str], issues: list[dict]) -> dict[str, Any]:
     if not report:
         return {"has_report": False}
@@ -170,6 +177,7 @@ async def _run_one(alert: AlertBundle, cache: bool, out: Path) -> dict:
         "report": state.get("report"), "report_without_critic": state.get("report_without_critic"),
         "check_issues_v0": state.get("check_issues_v0") or [], "final_issues": state.get("final_issues") or [],
         "review_log": state.get("review_log") or [], "delegations": (state.get("findings") or {}).get("delegations", []),
+        "draft_severities": state.get("draft_severities") or [], "critic_history": state.get("critic_history") or [],
         "ledger_ids": sorted(EvidenceLedger(state).ids()),
         "totals": totals, "cost": cost_breakdown(result.trace.records),
     }
@@ -214,6 +222,10 @@ def score_runs(runs: list[dict], labels: dict) -> tuple[list[dict], dict]:
         "checker_issues_before": summary["without_critic"]["checker_issues"],
         "checker_issues_after": summary["with_critic"]["checker_issues"],
     }
+    tracked = [r for r in runs if r.get("draft_severities")]  # runs saved before 2026-12-03 lack it
+    if tracked:
+        summary["critic_effect"]["severity_flip_flops"] = [r["alert_id"] for r in tracked
+                                                           if flip_flopped(r["draft_severities"])]
     if done:
         summary["cost"] = {
             "mean_model_calls": statistics.fmean(r["model_calls"] for r in done),
@@ -283,6 +295,10 @@ def render_summary(rows: list[dict], summary: dict, labels: dict, model: str) ->
               f"Checker issues {ce['checker_issues_before']} -> {ce['checker_issues_after']}. Severity error improved on "
               f"{ce['severity_improved']} alert(s) and worsened on {ce['severity_worsened']} "
               f"(sign test p = {ce['sign_test_p']:.2f}; n is small, so treat this as directional)."]
+    if "severity_flip_flops" in ce:
+        ff = ce["severity_flip_flops"]
+        lines += ["", f"**Severity flip-flops** (a revision returned to a severity an earlier draft had left): "
+                      f"{len(ff)}{' (' + ', '.join(ff) + ')' if ff else ''}."]
     if "cost" in summary:
         c = summary["cost"]
         lines += ["", f"**Cost per alert:** {c['mean_model_calls']:.1f} model calls on average (median {c['median_model_calls']:.0f}), "

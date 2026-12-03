@@ -35,6 +35,7 @@ from .severity_policy import (
     categories_from_evidence,
     enforces_ceiling,
     exceeds,
+    has_round_memory,
     severity_ceiling,
     shows_ceiling,
 )
@@ -90,6 +91,19 @@ def _issues_text(issues: list[dict]) -> str:
     return "\n".join(f"- [{i.get('kind', 'other')}] {i.get('detail', '')}" for i in issues) or "(none)"
 
 
+def _earlier_reviews_text(state) -> str:
+    """v4 round memory: the Critic's own earlier reviews of this report, so it can't silently
+    reverse itself (HOLD2-17: low, then high, then low). Empty under v1-v3 and in round 0."""
+    history = state.get("critic_history") or []
+    if not (history and has_round_memory()):
+        return ""
+    lines = ["Your earlier reviews of this report (stay consistent with them):"]
+    for h in history:
+        lines.append(f"- Your review of draft {h['round'] + 1} (severity {h.get('severity') or '?'}): {h['verdict']}")
+        lines += [f"  - [{i.get('kind', 'other')}] {i.get('detail', '')}" for i in h.get("issues") or []]
+    return "\n".join(lines) + "\n\n"
+
+
 # ---------------------------------------------------------------- code nodes
 
 
@@ -137,7 +151,9 @@ def check_report(ctx: Context, node_input: Any):
     ceiling = _ceiling(ctx.state)
     issues = find_issues(draft, ledger_ids, alert_id=_alert(ctx.state).alert_id,
                          merged=ctx.state.get("findings"), ceiling=ceiling, categories=_categories(ctx.state))
-    updates: dict[str, Any] = {"check_issues": issues}
+    # Severity of every draft, in order: shows flip-flops (e.g. high -> low -> high) in the eval.
+    severities = [*(ctx.state.get("draft_severities") or []), (draft or {}).get("severity")]
+    updates: dict[str, Any] = {"check_issues": issues, "draft_severities": severities}
     if ceiling:
         updates["severity_ceiling"] = {"level": ceiling[0], "reason": ceiling[1]}
     if ctx.state.get("revision_round", 0) == 0:
@@ -147,6 +163,7 @@ def check_report(ctx: Context, node_input: Any):
     request = (
         f"Review this draft triage report.\n\nDraft:\n{json.dumps(draft, indent=1)}\n\n"
         f"Automated check results (facts):\n{_issues_text(issues)}\n\n"
+        f"{_earlier_reviews_text(ctx.state)}"
         f"{_ceiling_text(ctx.state)}"
         f"Evidence ledger:\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
     )
@@ -166,6 +183,10 @@ def route_after_critic(ctx: Context, node_input: Any):
     log = list(ctx.state.get("review_log") or [])
     log.append({"round": rounds, "critic_verdict": critique.get("verdict", "none"),
                 "critic_issues": len(critic_issues), "check_issues": len(check_issues)})
+    # What the Critic asked for, per round (shown back to it under v4, and saved for the eval).
+    history = [*(ctx.state.get("critic_history") or []),
+               {"round": rounds, "severity": (ctx.state.get("draft") or {}).get("severity"),
+                "verdict": critique.get("verdict", "none"), "issues": critic_issues}]
 
     needs_revision = critique.get("verdict") != "approve" or bool(check_issues)
     if needs_revision and rounds < MAX_REVISION_ROUNDS:
@@ -178,8 +199,9 @@ def route_after_critic(ctx: Context, node_input: Any):
             f"{_ceiling_text(ctx.state)}"
             f"Evidence ledger (cite only these IDs):\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
         )
-        return Event(route="REVISE", output=request, state={"revision_round": rounds + 1, "review_log": log})
-    return Event(route="FINAL", output="finalize", state={"review_log": log})
+        return Event(route="REVISE", output=request,
+                     state={"revision_round": rounds + 1, "review_log": log, "critic_history": history})
+    return Event(route="FINAL", output="finalize", state={"review_log": log, "critic_history": history})
 
 
 def build_report(draft: dict | None, state, revision_rounds: int) -> dict | None:
@@ -206,7 +228,7 @@ def finalize(ctx: Context, node_input: Any):
     alert_id = _alert(state).alert_id
     ceiling = _ceiling(state)
     final_issues = find_issues(state.get("draft"), ledger_ids, alert_id=alert_id, merged=state.get("findings"),
-                               ceiling=ceiling)
+                               ceiling=ceiling, categories=_categories(state))
     if ceiling and exceeds(report["severity"], ceiling[0]):
         # Last resort, after the revision rounds: code enforces the policy, visibly.
         report["policy_notes"] = [f"Severity lowered from {report['severity']} to {ceiling[0]} by the severity "

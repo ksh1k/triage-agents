@@ -51,8 +51,21 @@ with a past confirmed incident raises CONFIDENCE, not severity.
 # Amended 2026-12-03 (user decision after FRESH-03): authorized activity -> low, verify; it was
 # informational before. Results in results/v2/ were produced with the earlier wording.
 
+# v4 adds a precedence rule. HOLD2-17 (held-out set 2) showed the Critic alternating between the
+# authorized-activity line and the beaconing line above, because nothing said which one wins.
+SEVERITY_PRECEDENCE = """
+When behavior and history point different ways, history for the SAME behavior decides: activity
+that matches a past authorized exercise or admin task (benign_true_positive) is low, and a past
+false_positive is informational, even if that behavior alone (for example command-and-control
+beaconing or LSASS access) would be high or critical. Same behavior means the past alert showed
+this kind of activity and either shares an indicator with this one (file, hash, IP or domain) or
+was on the same host. History covers only the behavior it describes: a strong behavior the past
+alert did not show is new evidence, judged by the levels above. A past true_positive never lowers
+severity."""
+SEVERITY_POLICY_V4 = SEVERITY_POLICY_V2 + SEVERITY_PRECEDENCE
 
-POLICY_VERSIONS = {"v1", "v2", "v3"}
+
+POLICY_VERSIONS = {"v1", "v2", "v3", "v4"}
 DEFAULT_POLICY = "v3"  # chosen 2026-12-03 from the fresh-set comparison (results/v2/README.md)
 
 
@@ -64,17 +77,25 @@ def policy_version() -> str:
     - v3: same policy and enforcement, but the ceiling is NOT shown. Measured on 2026-12-03:
       showing it anchored the writer on benign alerts (EVAL-12 informational -> medium,
       HOLD-09 low -> medium), so v3 only mentions it when a draft exceeds it.
+    - v4: v3 plus a precedence rule (history for the same behavior decides) and Critic round
+      memory (the Critic sees its own earlier requests). Fixes the HOLD2-17 flip-flop; measured
+      against v3 on held-out set 3 before it can become the default.
     """
     value = os.environ.get("TRIAGE_SEVERITY_POLICY", DEFAULT_POLICY).strip().lower()
     return value if value in POLICY_VERSIONS else DEFAULT_POLICY
 
 
 def enforces_ceiling(version: str | None = None) -> bool:
-    return (version or policy_version()) in {"v2", "v3"}
+    return (version or policy_version()) in {"v2", "v3", "v4"}
 
 
 def shows_ceiling(version: str | None = None) -> bool:
     return (version or policy_version()) == "v2"
+
+
+def has_round_memory(version: str | None = None) -> bool:
+    """v4: the Critic sees its own earlier review requests, so it can't silently reverse itself."""
+    return (version or policy_version()) == "v4"
 
 
 # ---------------------------------------------------------------- detections -> categories

@@ -82,3 +82,20 @@ def test_score_runs_paired_critic_effect_and_summary():
     assert summary["cost"]["mean_model_calls"] == 12 and summary["cost"]["mean_active_s"] == 30
     md = render_summary(rows, summary, labels, "m")
     assert "| Severity exact match |" in md and "| A | high | high |" in md and "| C | critical | high ~ |" in md
+
+
+def test_flip_flop_detection():
+    from triage_agents.evaluation import flip_flopped
+    assert flip_flopped(["high", "low", "high"])  # HOLD2-17
+    assert flip_flopped(["low", "low", "high", "low"])
+    assert not flip_flopped(["high", "medium", "medium"]) and not flip_flopped(["high"]) and not flip_flopped([])
+
+
+def test_flip_flops_are_listed_only_for_tracked_runs():
+    labels = {"A": {"severity": "low", "techniques": []}, "B": {"severity": "high", "techniques": []}}
+    old = [run("A", "high", "high", revisions=2), run("B", "high", "high")]
+    assert "severity_flip_flops" not in score_runs(old, labels)[1]["critic_effect"]  # older runs: unknown
+    new = [{**old[0], "draft_severities": ["high", "low", "high"]}, {**old[1], "draft_severities": ["high"]}]
+    rows, summary = score_runs(new, labels)
+    assert summary["critic_effect"]["severity_flip_flops"] == ["A"]
+    assert "**Severity flip-flops**" in render_summary(rows, summary, labels, "m")

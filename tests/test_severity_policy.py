@@ -179,3 +179,92 @@ def test_strong_signal_floor_yields_to_benign_history():
     assert kinds({"c2_beacon", "past_true_positive"}) == ["severity_mismatch"]
     # v1 passes no categories, so its behavior is unchanged.
     assert [i["kind"] for i in find_issues(draft, {"LN-1"}, merged=strong)] == ["severity_mismatch"]
+
+
+# ---------------------------------------------------------------- v4: precedence + Critic round memory
+
+
+def test_v4_switches(monkeypatch):
+    from triage_agents.severity_policy import enforces_ceiling, has_round_memory, shows_ceiling
+    monkeypatch.setenv("TRIAGE_SEVERITY_POLICY", "v4")
+    assert policy_version() == "v4" and enforces_ceiling() and not shows_ceiling() and has_round_memory()
+    assert not has_round_memory("v3") and not has_round_memory("v1")
+
+
+def test_v4_instructions_add_only_precedence_and_memory():
+    from triage_agents.agents import critic, report_writer
+    from triage_agents.severity_policy import SEVERITY_POLICY_V4, SEVERITY_PRECEDENCE
+    for mod in (critic, report_writer):
+        assert mod.INSTRUCTION_V4.endswith(SEVERITY_POLICY_V4) and "{" not in mod.INSTRUCTION_V4
+        assert SEVERITY_PRECEDENCE not in mod.INSTRUCTION_V3  # v3 stays as measured
+    assert report_writer.INSTRUCTION_V4 == report_writer.INSTRUCTION_V3 + SEVERITY_PRECEDENCE
+    assert "5. If the request lists your earlier reviews" in critic.INSTRUCTION_V4
+    assert "history for the SAME behavior decides" in SEVERITY_PRECEDENCE
+
+
+def _flip_flop_run(monkeypatch, policy):
+    """The HOLD2-17 pattern, scripted: the Critic asks for low, then for high, then approves."""
+    import asyncio
+
+    from triage_agents.agents.critic import build_critic
+    from triage_agents.agents.report_writer import build_report_writer
+    from triage_agents.pipeline import build_pipeline
+    from triage_agents.runner import run_agent
+
+    from .fakes import ScriptedLlm, say
+    from .test_pipeline_offline import ALERT, MERGED, SEEDED_EVIDENCE, call, draft, fake_supervisor
+
+    monkeypatch.setenv("TRIAGE_SEVERITY_POLICY", policy)
+    writer = ScriptedLlm(script=[say(json.dumps(draft(severity=s))) for s in ("high", "low", "high")])
+    asks = [{"verdict": "revise", "issues": [{"kind": "severity_mismatch", "detail": "authorized exercise: use low"}]},
+            {"verdict": "revise", "issues": [{"kind": "severity_mismatch", "detail": "beaconing requires high"}]},
+            {"verdict": "approve", "issues": []}]
+    critic = ScriptedLlm(script=[say(json.dumps(a)) for a in asks])
+    pipeline = build_pipeline(supervisor=fake_supervisor([call("set_model_response", **MERGED)]),
+                              report_writer=build_report_writer(writer), critic=build_critic(critic))
+    result = asyncio.run(run_agent(pipeline, ALERT, initial_state=SEEDED_EVIDENCE))
+    texts = [" ".join(p.text or "" for c in r.contents for p in c.parts or []) for r in critic.requests]
+    return result, texts
+
+
+def test_v4_critic_sees_its_earlier_reviews(monkeypatch):
+    result, texts = _flip_flop_run(monkeypatch, "v4")
+    assert result.ok, result.error
+    assert "Your earlier reviews" not in texts[0]  # nothing to remember in round 0
+    assert "Your review of draft 1 (severity high): revise" in texts[1] and "use low" in texts[1]
+    assert "use low" in texts[2] and "beaconing requires high" in texts[2]
+    assert result.state["draft_severities"] == ["high", "low", "high"]
+    assert [h["verdict"] for h in result.state["critic_history"]] == ["revise", "revise", "approve"]
+
+
+def test_v3_critic_requests_are_unchanged(monkeypatch):
+    result, texts = _flip_flop_run(monkeypatch, "v3")
+    assert result.ok and len(texts) == 3
+    assert not any("Your earlier reviews" in t for t in texts)
+    assert result.state["draft_severities"] == ["high", "low", "high"]  # still recorded for the eval
+
+
+def test_final_issues_respect_benign_history(monkeypatch):
+    """finalize re-checks the last draft; it must pass the history tags too, or an authorized
+    red-team beacon rated low is reported as a leftover checker issue."""
+    import asyncio
+
+    from triage_agents.agents.critic import build_critic
+    from triage_agents.agents.report_writer import build_report_writer
+    from triage_agents.pipeline import build_pipeline
+    from triage_agents.runner import run_agent
+
+    from .fakes import ScriptedLlm, say
+    from .test_pipeline_offline import ALERT, MERGED, SEEDED_EVIDENCE, call, draft, ev, fake_supervisor
+
+    monkeypatch.setenv("TRIAGE_SEVERITY_POLICY", "v3")
+    state = {**SEEDED_EVIDENCE, "evidence_TI": SEEDED_EVIDENCE["evidence_TI"] + [
+        ev("TI-3", "threat_intel_analyst", "ip seen in 1 past alert (benign_true_positive)", ["past_authorized_activity"])]}
+    writer = ScriptedLlm(script=[say(json.dumps(draft(severity="low")))])
+    critic = ScriptedLlm(script=[say(json.dumps({"verdict": "approve", "issues": []}))])
+    pipeline = build_pipeline(supervisor=fake_supervisor([call("set_model_response", **MERGED)]),
+                              report_writer=build_report_writer(writer), critic=build_critic(critic))
+    result = asyncio.run(run_agent(pipeline, ALERT, initial_state=state))
+    assert result.ok, result.error
+    assert result.state["check_issues_v0"] == [] and result.state["final_issues"] == []
+    assert result.state["report"]["severity"] == "low"

@@ -17,7 +17,7 @@ from google.adk.models.base_llm import BaseLlm
 
 from ..models import make_model
 from ..schemas import Critique
-from ..severity_policy import SEVERITY_POLICY_V2, policy_version
+from ..severity_policy import SEVERITY_POLICY_V2, SEVERITY_PRECEDENCE, policy_version
 from .rubric import SEVERITY_RUBRIC
 
 AGENT_NAME = "critic"
@@ -63,6 +63,15 @@ INSTRUCTION_V3 = INSTRUCTION_V1.replace(SEVERITY_RUBRIC, "").replace(
     "3. Severity: does it match the policy below, given the evidence? Judge it yourself; the automated\n"
     "   checks separately flag any severity higher than the evidence allows.") + SEVERITY_POLICY_V2
 
+# v4: v3 plus round memory (the request lists this Critic's earlier reviews of the same report) and
+# the precedence rule. On HOLD2-17 the Critic asked for low (authorized), then high (beaconing),
+# then low again: each review was reasonable alone, but it couldn't see what it had asked before.
+INSTRUCTION_V4 = INSTRUCTION_V3.replace(
+    "4. The automated check results are facts. Include each of them as an issue.",
+    "4. The automated check results are facts. Include each of them as an issue.\n"
+    "5. If the request lists your earlier reviews of this report, stay consistent with them. Do not ask\n"
+    "   to undo a change you asked for earlier unless you name the evidence that shows it was wrong.") + SEVERITY_PRECEDENCE
+
 
 def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = None) -> Agent:
     policy = policy or policy_version()
@@ -70,7 +79,7 @@ def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = Non
         name=AGENT_NAME,
         model=make_model(model),
         description="Reviews a draft report against the evidence and rubric; approves or requests revision.",
-        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3}.get(policy, INSTRUCTION_V1),
+        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3, "v4": INSTRUCTION_V4}.get(policy, INSTRUCTION_V1),
         output_schema=Critique,
         output_key=OUTPUT_KEY,
     )
