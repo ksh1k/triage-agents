@@ -1,0 +1,54 @@
+{
+ "alert_id": "HOLD2-18",
+ "title": "Burst of failed DNS lookups",
+ "source": "DNS sensor",
+ "host": "PRN-03",
+ "description": "The same name failed to resolve many times in a few minutes.",
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:50Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:10Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:30Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:50Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:02:10Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:02:30Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:02:50Z",
+   "query": "old-print-server.corp.example",
+   "response_ips": []
+  }
+ ]
+}

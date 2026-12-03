@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD2-01",
+ "title": "Backup catalog and snapshot commands on a file server",
+ "source": "EDR",
+ "host": "SRV-FS-03",
+ "description": "Several recovery-related commands ran from one command shell.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:40Z",
+   "pid": 5200,
+   "ppid": 900,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c C:\\Windows\\Temp\\c.bat",
+   "user": "CORP\\svc-sql"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:42Z",
+   "pid": 5210,
+   "ppid": 5200,
+   "image": "C:\\Windows\\System32\\wbem\\WMIC.exe",
+   "command_line": "wmic shadowcopy delete /nointeractive",
+   "user": "CORP\\svc-sql"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:45Z",
+   "pid": 5220,
+   "ppid": 5200,
+   "image": "C:\\Windows\\System32\\wbadmin.exe",
+   "command_line": "wbadmin delete catalog -quiet",
+   "user": "CORP\\svc-sql"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:47Z",
+   "pid": 5230,
+   "ppid": 5200,
+   "image": "C:\\Windows\\System32\\bcdedit.exe",
+   "command_line": "bcdedit /set {default} recoveryenabled No",
+   "user": "CORP\\svc-sql"
+  }
+ ]
+}

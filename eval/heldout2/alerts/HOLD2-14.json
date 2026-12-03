@@ -1,0 +1,126 @@
+{
+ "alert_id": "HOLD2-14",
+ "title": "Recurring connections to an external host on a non-web port",
+ "source": "NDR",
+ "host": "WS-DES-08",
+ "description": "A user-installed application connects out repeatedly.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\bturner"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 6900,
+   "ppid": 2000,
+   "image": "C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe",
+   "command_line": "C:\\Users\\bturner\\AppData\\Local\\Programs\\notesync\\notesync.exe",
+   "user": "CORP\\bturner"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:40Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 3271,
+   "bytes_in": 7380,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:03:19.265014Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 461,
+   "bytes_in": 2994,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:09:36.403479Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 877,
+   "bytes_in": 1719,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:14:50.776063Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 3453,
+   "bytes_in": 4180,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:19:02.250874Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 1438,
+   "bytes_in": 2666,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:24:26.166394Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 800,
+   "bytes_in": 4254,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:27:06.298500Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 3694,
+   "bytes_in": 3604,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:31:52.312580Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 2570,
+   "bytes_in": 4169,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-11-10T14:37:54.727722Z",
+   "pid": 6900,
+   "src_ip": "10.20.6.8",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 8088,
+   "protocol": "tcp",
+   "bytes_out": 3046,
+   "bytes_in": 6274,
+   "domain": null
+  }
+ ]
+}

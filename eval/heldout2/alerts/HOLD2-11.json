@@ -1,0 +1,146 @@
+{
+ "alert_id": "HOLD2-11",
+ "title": "Periodic HTTPS from a per-user updater",
+ "source": "NDR",
+ "host": "WS-SAL-16",
+ "description": "Regular outbound connections from a process in the user profile.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\kpatel"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:03Z",
+   "pid": 5800,
+   "ppid": 2000,
+   "image": "C:\\Users\\kpatel\\AppData\\Roaming\\Microsoft\\OneDriveUpd.exe",
+   "command_line": "C:\\Users\\kpatel\\AppData\\Roaming\\Microsoft\\OneDriveUpd.exe /background",
+   "user": "CORP\\kpatel"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 511,
+   "bytes_in": 783,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:05:25.648390Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 417,
+   "bytes_in": 864,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:19.651257Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 510,
+   "bytes_in": 762,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:15:25.867211Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 446,
+   "bytes_in": 913,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:20:23.861716Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 390,
+   "bytes_in": 931,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:25:30.204830Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 499,
+   "bytes_in": 758,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:30:38.123209Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 305,
+   "bytes_in": 745,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:35:35.842080Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 456,
+   "bytes_in": 877,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:40:30.347852Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 502,
+   "bytes_in": 773,
+   "domain": "static-cdn.badupdate.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:45:26.366468Z",
+   "pid": 5800,
+   "src_ip": "10.20.2.16",
+   "dst_ip": "198.51.100.23",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 480,
+   "bytes_in": 989,
+   "domain": "static-cdn.badupdate.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:28Z",
+   "query": "static-cdn.badupdate.example",
+   "response_ips": [
+    "198.51.100.23"
+   ]
+  }
+ ]
+}

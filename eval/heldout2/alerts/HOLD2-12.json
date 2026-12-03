@@ -1,0 +1,46 @@
+{
+ "alert_id": "HOLD2-12",
+ "title": "Downloaded executable with compressed sections",
+ "source": "EDR",
+ "host": "WS-OPS-27",
+ "description": "Static scan of C:\\Users\\lgarcia\\Downloads\\invoice_viewer.exe.",
+ "file": {
+  "file_name": "invoice_viewer.exe",
+  "sha256": "2fbbe755a796372ae53abf7cae41067b072b9ec5f3c7526e907587cfb0b84fde",
+  "size_bytes": 412160,
+  "file_type": "PE32 executable (GUI)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "LoadLibraryA",
+    "GetProcAddress",
+    "VirtualProtect",
+    "ExitProcess"
+   ]
+  },
+  "sections": [
+   {
+    "name": "UPX0",
+    "virtual_size": 983040,
+    "raw_size": 0,
+    "entropy": 0.0
+   },
+   {
+    "name": "UPX1",
+    "virtual_size": 401408,
+    "raw_size": 401408,
+    "entropy": 7.92
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 8192,
+    "raw_size": 8192,
+    "entropy": 3.6
+   }
+  ],
+  "strings": [
+   "UPX!",
+   "Invoice Viewer 2.1"
+  ]
+ }
+}

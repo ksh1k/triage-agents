@@ -1,0 +1,125 @@
+{
+ "alert_id": "HOLD2-10",
+ "title": "Unusually long DNS queries to one domain",
+ "source": "DNS sensor",
+ "host": "WS-ENG-35",
+ "description": "Many long subdomain lookups under the same parent domain.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\opatel"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:04Z",
+   "pid": 6600,
+   "ppid": 2000,
+   "image": "C:\\Users\\Public\\dnshelper.exe",
+   "command_line": "C:\\Users\\Public\\dnshelper.exe",
+   "user": "CORP\\opatel"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:06Z",
+   "query": "vzlhbcffcgfgwizictkej7cf3mfjrs3ytl3nn5fk5ltjkydogj6a.s0.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "query": "x5lwo2nkygdev6rk6rsphi4625wuvmtr2i2begxrs2tljkjsykpu.s1.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "query": "3rwbfxhckubxvysmrcnq5aqmequthz3slydraulxfdhp7vruicuw.s2.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "query": "uslmwa64gsf3j62sqb2nqaedqp66x3ywrkjzxdx2fyhltdapgu27.s3.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "query": "4ymanlxv2cjfkwe6vabtjxwm2uq42pejuaeiivy3vrzz6ppmk5n7.s4.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:16Z",
+   "query": "fmj37gyhciguxcc4o73ok6xsu54f5dlev3zmrdvrghv4xe4rlgyd.s5.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:18Z",
+   "query": "d4espveq3zbcauuycwc3cgngbdmsxrbsdp2qh2snbhc6u4gooue6.s6.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "query": "ctmwvrytxzg3zim2qjr4rl2qozioisxim4chrahcseu5647bslm3.s7.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:22Z",
+   "query": "43vahz2gqe2w3lt7zp3cqbj6sc76jfuxyavspqhcep2i2lezpaab.s8.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:24Z",
+   "query": "2flyl5moyaawthqs6udodgz2m2f3j3l4pkdwmh3ajz5ya5mrew5h.s9.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:26Z",
+   "query": "xbmx5vwcsvrere2pyvs3gdfk3fjljrhkrzkbxthp2rb5nmztjxdn.s10.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:28Z",
+   "query": "m54im4g4bfnu67vllcl335hj374mremyynazb6ufkr765r4372lf.s11.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "query": "bywxnd2t3iy3p2nj55dia7exqwn6sdwzj2gmvzmtbk7y4ixjqq32.s12.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:32Z",
+   "query": "xtzg5xl46urhwsyxn6cddyi5jwkiejabt2lfg4yuh744xhmn3yvk.s13.t.dnsmetrics.example",
+   "response_ips": [
+    "198.51.100.130"
+   ]
+  }
+ ]
+}

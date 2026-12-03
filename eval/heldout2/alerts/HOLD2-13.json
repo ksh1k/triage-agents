@@ -1,0 +1,57 @@
+{
+ "alert_id": "HOLD2-13",
+ "title": "Several system information commands from one shell",
+ "source": "EDR",
+ "host": "WS-FIN-52",
+ "description": "Built-in commands run in quick succession by a finance user.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\afoster"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:00Z",
+   "pid": 7700,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\afoster"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:15Z",
+   "pid": 7710,
+   "ppid": 7700,
+   "image": "C:\\Windows\\System32\\whoami.exe",
+   "command_line": "whoami /all",
+   "user": "CORP\\afoster"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:32Z",
+   "pid": 7720,
+   "ppid": 7700,
+   "image": "C:\\Windows\\System32\\ipconfig.exe",
+   "command_line": "ipconfig /all",
+   "user": "CORP\\afoster"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:50Z",
+   "pid": 7730,
+   "ppid": 7700,
+   "image": "C:\\Windows\\System32\\net.exe",
+   "command_line": "net localgroup administrators",
+   "user": "CORP\\afoster"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:11Z",
+   "pid": 7740,
+   "ppid": 7700,
+   "image": "C:\\Windows\\System32\\systeminfo.exe",
+   "command_line": "systeminfo",
+   "user": "CORP\\afoster"
+  }
+ ]
+}

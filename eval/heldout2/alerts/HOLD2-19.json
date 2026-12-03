@@ -1,0 +1,50 @@
+{
+ "alert_id": "HOLD2-19",
+ "title": "System installer binary with download and execute imports",
+ "source": "EDR",
+ "host": "WS-IT-09",
+ "description": "Static scan of C:\\Windows\\System32\\msiexec.exe after an integrity alert.",
+ "file": {
+  "file_name": "msiexec.exe",
+  "sha256": "62493fac3a4b3e0709279a17ec5048842fbf567e7ba694a5e662a0a66c3044ec",
+  "size_bytes": 69632,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": true,
+  "imports": {
+   "urlmon.dll": [
+    "URLDownloadToFileW"
+   ],
+   "KERNEL32.dll": [
+    "WinExec",
+    "CreateProcessW"
+   ],
+   "msi.dll": [
+    "MsiInstallProductW"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 40960,
+    "raw_size": 40960,
+    "entropy": 6.2
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 12288,
+    "raw_size": 12288,
+    "entropy": 4.8
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 8192,
+    "raw_size": 8192,
+    "entropy": 3.4
+   }
+  ],
+  "strings": [
+   "Windows Installer",
+   "Microsoft Corporation"
+  ]
+ }
+}

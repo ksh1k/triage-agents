@@ -1,0 +1,146 @@
+{
+ "alert_id": "HOLD2-17",
+ "title": "Periodic HTTPS from a binary in a temp folder",
+ "source": "EDR",
+ "host": "WS-RT-01",
+ "description": "Regular outbound connections from a process started in Temp.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\redteam-op1"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:06Z",
+   "pid": 4700,
+   "ppid": 2000,
+   "image": "C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe",
+   "command_line": "C:\\Users\\redteam-op1\\AppData\\Local\\Temp\\agent.exe",
+   "user": "CORP\\redteam-op1"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 321,
+   "bytes_in": 1086,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:14.993112Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 434,
+   "bytes_in": 972,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:16.174976Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 363,
+   "bytes_in": 1111,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:03:13.423073Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 583,
+   "bytes_in": 765,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:14.762926Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 571,
+   "bytes_in": 787,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:05:17.700615Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 438,
+   "bytes_in": 604,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:14.918803Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 312,
+   "bytes_in": 1198,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:07:15.932236Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 561,
+   "bytes_in": 802,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:08:17.505132Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 507,
+   "bytes_in": 803,
+   "domain": "redteam-c2.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:09:16.421827Z",
+   "pid": 4700,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.240",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 325,
+   "bytes_in": 763,
+   "domain": "redteam-c2.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "query": "redteam-c2.example",
+   "response_ips": [
+    "198.51.100.240"
+   ]
+  }
+ ]
+}

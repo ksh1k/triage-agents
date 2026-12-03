@@ -1,0 +1,143 @@
+{
+ "HOLD2-01": {
+  "severity": "critical",
+  "techniques": [
+   "T1490"
+  ],
+  "why": "Shadow copies and the backup catalog deleted, recovery disabled: ransomware precursor."
+ },
+ "HOLD2-02": {
+  "severity": "critical",
+  "techniques": [
+   "T1685.005"
+  ],
+  "why": "Security, System and PowerShell logs cleared interactively at night: covering tracks."
+ },
+ "HOLD2-03": {
+  "severity": "critical",
+  "techniques": [
+   "T1567.002"
+  ],
+  "why": "rclone from Temp copying a contracts folder to cloud storage, ~80 MB out: exfiltration."
+ },
+ "HOLD2-04": {
+  "severity": "critical",
+  "techniques": [
+   "T1071.001",
+   "T1033",
+   "T1087.002",
+   "T1482",
+   "T1082"
+  ],
+  "why": "Steady beacon from a fake Intel service, then discovery commands from it: hands-on attacker."
+ },
+ "HOLD2-05": {
+  "severity": "high",
+  "techniques": [
+   "T1218.010",
+   "T1059.007"
+  ],
+  "why": "JS from Downloads ran regsvr32 with a remote scriptlet (Squiblydoo); no impact yet."
+ },
+ "HOLD2-06": {
+  "severity": "high",
+  "techniques": [
+   "T1055"
+  ],
+  "why": "Unsigned Temp binary built for remote thread injection into explorer.exe."
+ },
+ "HOLD2-07": {
+  "severity": "high",
+  "techniques": [
+   "T1685"
+  ],
+  "why": "Real-time protection disabled and an exclusion added outside management."
+ },
+ "HOLD2-08": {
+  "severity": "high",
+  "techniques": [
+   "T1036.005"
+  ],
+  "why": "lsass.exe running from ProgramData: masquerading as a system binary."
+ },
+ "HOLD2-09": {
+  "severity": "high",
+  "techniques": [
+   "T1204.002",
+   "T1105"
+  ],
+  "why": "Macro document ran certutil to download and run a payload; IP matches a past incident (raises confidence, not severity)."
+ },
+ "HOLD2-10": {
+  "severity": "high",
+  "techniques": [
+   "T1071.004"
+  ],
+  "why": "52-character encoded subdomains under one domain: DNS tunneling."
+ },
+ "HOLD2-11": {
+  "severity": "high",
+  "techniques": [
+   "T1071.001"
+  ],
+  "why": "Beacon to an IP from a past confirmed incident; no discovery or impact yet."
+ },
+ "HOLD2-12": {
+  "severity": "medium",
+  "techniques": [
+   "T1027.002"
+  ],
+  "why": "UPX-packed unsigned download; packing alone, no behavior observed."
+ },
+ "HOLD2-13": {
+  "severity": "medium",
+  "techniques": [
+   "T1033",
+   "T1016",
+   "T1069.001",
+   "T1082"
+  ],
+  "why": "Discovery commands by a finance user with no IT role; discovery alone."
+ },
+ "HOLD2-14": {
+  "severity": "medium",
+  "techniques": [
+   "T1571"
+  ],
+  "why": "Irregular recurring connections on a non-standard port; possible C2, not confirmed."
+ },
+ "HOLD2-15": {
+  "severity": "low",
+  "techniques": [],
+  "why": "Unsigned network utility with dynamic API resolution and an IP string; weak signals only."
+ },
+ "HOLD2-16": {
+  "severity": "low",
+  "techniques": [
+   "T1003.001"
+  ],
+  "why": "procdump of LSASS on the lab host where the same activity was authorized before; low, confirm the authorization."
+ },
+ "HOLD2-17": {
+  "severity": "low",
+  "techniques": [
+   "T1071.001"
+  ],
+  "why": "Red-team operator on the red-team host beaconing to the authorized red-team domain; low, confirm the exercise is active."
+ },
+ "HOLD2-18": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "Printer retrying a decommissioned print server; the same alert was closed as a false positive."
+ },
+ "HOLD2-19": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "Signed Windows Installer in System32; downloading and running packages is its job."
+ },
+ "HOLD2-20": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "Signed Task Manager in System32; reading and ending processes is its job."
+ }
+}

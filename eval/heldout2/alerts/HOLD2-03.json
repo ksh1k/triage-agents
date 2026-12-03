@@ -1,0 +1,67 @@
+{
+ "alert_id": "HOLD2-03",
+ "title": "High outbound volume from a workstation",
+ "source": "NDR",
+ "host": "WS-LEG-14",
+ "description": "Outbound transfer well above this host's baseline.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\dlee"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 7300,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe",
+   "user": "CORP\\dlee"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:25Z",
+   "pid": 7310,
+   "ppid": 7300,
+   "image": "C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe",
+   "command_line": "C:\\Users\\dlee\\AppData\\Local\\Temp\\rc\\rclone.exe copy C:\\Users\\dlee\\Documents\\Contracts store:archive-77 --transfers 8",
+   "user": "CORP\\dlee"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:27Z",
+   "pid": 7310,
+   "src_ip": "10.20.4.14",
+   "dst_ip": "198.51.100.210",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 48500000,
+   "bytes_in": 210000,
+   "domain": "upload.cloudstore-files.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:29Z",
+   "pid": 7310,
+   "src_ip": "10.20.4.14",
+   "dst_ip": "198.51.100.211",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 31200000,
+   "bytes_in": 150000,
+   "domain": "upload.cloudstore-files.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:26Z",
+   "query": "upload.cloudstore-files.example",
+   "response_ips": [
+    "198.51.100.210",
+    "198.51.100.211"
+   ]
+  }
+ ]
+}

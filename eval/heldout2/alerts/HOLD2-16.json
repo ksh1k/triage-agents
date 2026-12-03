@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD2-16",
+ "title": "Memory dump of a protected process",
+ "source": "EDR",
+ "host": "LAB-01",
+ "description": "A dump of lsass.exe was written to disk.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\lab-admin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "pid": 3500,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\lab-admin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 3510,
+   "ppid": 3500,
+   "image": "C:\\Tools\\Sysinternals\\procdump64.exe",
+   "command_line": "C:\\Tools\\Sysinternals\\procdump64.exe -accepteula -ma lsass.exe C:\\Lab\\dumps\\lsass.dmp",
+   "user": "CORP\\lab-admin"
+  }
+ ]
+}

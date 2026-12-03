@@ -1,0 +1,50 @@
+{
+ "alert_id": "HOLD2-06",
+ "title": "New unsigned executable in a temp folder",
+ "source": "EDR",
+ "host": "WS-SUP-03",
+ "description": "Static scan of C:\\Users\\mbrown\\AppData\\Local\\Temp\\svc_helper.exe.",
+ "file": {
+  "file_name": "svc_helper.exe",
+  "sha256": "bb58a8d619e605b8f6eb2dd758b8c7a48753c9b685b30fc4012dc3f311a851d2",
+  "size_bytes": 64512,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "OpenProcess",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread",
+    "CreateToolhelp32Snapshot",
+    "Process32NextW",
+    "CloseHandle"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 36864,
+    "raw_size": 36864,
+    "entropy": 6.1
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 12288,
+    "raw_size": 12288,
+    "entropy": 4.9
+   },
+   {
+    "name": ".data",
+    "virtual_size": 4096,
+    "raw_size": 2048,
+    "entropy": 2.2
+   }
+  ],
+  "strings": [
+   "explorer.exe",
+   "target not found",
+   "ok"
+  ]
+ }
+}

@@ -1,0 +1,200 @@
+{
+ "alert_id": "HOLD2-04",
+ "title": "Unknown service process with steady outbound traffic",
+ "source": "EDR",
+ "host": "WS-ENG-22",
+ "description": "Process outside Program Files talking to one external host; shell activity followed.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\tnguyen"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "pid": 3300,
+   "ppid": 2000,
+   "image": "C:\\ProgramData\\IntelGfx\\igfxsvc.exe",
+   "command_line": "C:\\ProgramData\\IntelGfx\\igfxsvc.exe",
+   "user": "CORP\\tnguyen"
+  },
+  {
+   "timestamp": "2026-11-10T14:15:00Z",
+   "pid": 3310,
+   "ppid": 3300,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c whoami /all",
+   "user": "CORP\\tnguyen"
+  },
+  {
+   "timestamp": "2026-11-10T14:15:30Z",
+   "pid": 3320,
+   "ppid": 3300,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c net group \"domain admins\" /domain",
+   "user": "CORP\\tnguyen"
+  },
+  {
+   "timestamp": "2026-11-10T14:16:05Z",
+   "pid": 3330,
+   "ppid": 3300,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c nltest /dclist:corp",
+   "user": "CORP\\tnguyen"
+  },
+  {
+   "timestamp": "2026-11-10T14:16:50Z",
+   "pid": 3340,
+   "ppid": 3300,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c systeminfo",
+   "user": "CORP\\tnguyen"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 630,
+   "bytes_in": 1396,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:14.262692Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 663,
+   "bytes_in": 1457,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:19.994402Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 557,
+   "bytes_in": 1333,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:22.701773Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 433,
+   "bytes_in": 1255,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:08:26.506405Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 425,
+   "bytes_in": 1449,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:21.648061Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 505,
+   "bytes_in": 1415,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:12:22.339565Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 566,
+   "bytes_in": 1073,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:14:24.738628Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 546,
+   "bytes_in": 1144,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:16:19.609938Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 546,
+   "bytes_in": 1243,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:18:16.556037Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 446,
+   "bytes_in": 1323,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:20:13.972992Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 697,
+   "bytes_in": 1176,
+   "domain": "telemetry.gfx-update.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:22:09.643616Z",
+   "pid": 3300,
+   "src_ip": "10.20.3.22",
+   "dst_ip": "198.51.100.91",
+   "dst_port": 8443,
+   "protocol": "tcp",
+   "bytes_out": 442,
+   "bytes_in": 1215,
+   "domain": "telemetry.gfx-update.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "query": "telemetry.gfx-update.example",
+   "response_ips": [
+    "198.51.100.91"
+   ]
+  }
+ ]
+}

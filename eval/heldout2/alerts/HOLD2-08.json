@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD2-08",
+ "title": "Process with a system name started from a shell",
+ "source": "EDR",
+ "host": "WS-HR-12",
+ "description": "A process named like a Windows component was started by cmd.exe.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\kwilson"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "pid": 4100,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\kwilson"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:22Z",
+   "pid": 4110,
+   "ppid": 4100,
+   "image": "C:\\ProgramData\\Microsoft\\Crypto\\lsass.exe",
+   "command_line": "C:\\ProgramData\\Microsoft\\Crypto\\lsass.exe -k",
+   "user": "CORP\\kwilson"
+  }
+ ]
+}

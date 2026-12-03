@@ -1,0 +1,25 @@
+{
+ "alert_id": "HOLD2-07",
+ "title": "Endpoint protection settings changed from PowerShell",
+ "source": "EDR",
+ "host": "WS-FIN-44",
+ "description": "Security product configuration changed outside the management console.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\jlopez"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 5600,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\ProgramData\\svc\"",
+   "user": "CORP\\jlopez"
+  }
+ ]
+}

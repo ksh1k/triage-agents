@@ -1,0 +1,51 @@
+{
+ "alert_id": "HOLD2-20",
+ "title": "Process-reading imports in a system utility",
+ "source": "EDR",
+ "host": "WS-HR-18",
+ "description": "Static scan of C:\\Windows\\System32\\Taskmgr.exe.",
+ "file": {
+  "file_name": "Taskmgr.exe",
+  "sha256": "68e6139c9c41ce4e764c5a1cda06fdaf310102417ff75eba6b167be9635879a3",
+  "size_bytes": 1302528,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": true,
+  "imports": {
+   "KERNEL32.dll": [
+    "OpenProcess",
+    "ReadProcessMemory",
+    "TerminateProcess",
+    "CreateToolhelp32Snapshot",
+    "Process32NextW"
+   ],
+   "ADVAPI32.dll": [
+    "OpenProcessToken",
+    "AdjustTokenPrivileges"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 798720,
+    "raw_size": 798720,
+    "entropy": 6.3
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 327680,
+    "raw_size": 327680,
+    "entropy": 5.2
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 155648,
+    "raw_size": 155648,
+    "entropy": 4.1
+   }
+  ],
+  "strings": [
+   "Task Manager",
+   "Microsoft Corporation"
+  ]
+ }
+}

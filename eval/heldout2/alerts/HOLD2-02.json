@@ -1,0 +1,41 @@
+{
+ "alert_id": "HOLD2-02",
+ "title": "Event log maintenance commands on an application server",
+ "source": "SIEM",
+ "host": "SRV-APP-04",
+ "description": "Log commands run interactively at 03:10 local time.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\svc-deploy"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 6100,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -Command \"Clear-EventLog -LogName Security, System\"",
+   "user": "CORP\\svc-deploy"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:55Z",
+   "pid": 6120,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\svc-deploy"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:58Z",
+   "pid": 6130,
+   "ppid": 6120,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl Microsoft-Windows-PowerShell/Operational",
+   "user": "CORP\\svc-deploy"
+  }
+ ]
+}
