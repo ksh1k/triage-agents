@@ -1,0 +1,267 @@
+{
+ "alert_id": "HOLD-02",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-02",
+  "severity": "critical",
+  "summary": "User CORP\\bjones executed ProcDump64.exe via cmd.exe on host WS-FIN-30 to create a full memory dump of lsass.exe, saving the output to C:\\Users\\Public\\o.dmp.",
+  "claims": [
+   {
+    "text": "Alert HOLD-02 on host WS-FIN-30 recorded 3 process events and 0 network connections.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "ProcDump64.exe was started by cmd.exe as user CORP\\bjones.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "ProcDump64.exe attempted to dump LSASS memory with the command line 'procdump64.exe -accepteula -ma lsass.exe C:\\Users\\Public\\o.dmp'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The alerting tool reported that procdump targeted lsass.exe and wrote a process memory dump to a public folder.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1003.001",
+    "name": "LSASS Memory",
+    "tactic": "credential-access",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-30 immediately to prevent potential credential exfiltration.",
+   "Collect and secure the memory dump file at C:\\Users\\Public\\o.dmp for forensic analysis.",
+   "Investigate user account CORP\\bjones for unauthorized access and compromised credentials.",
+   "Hunt for other instances of ProcDump or similar memory-dumping utilities across the enterprise.",
+   "Review endpoint detection and response (EDR) rules to ensure process execution in public folders triggers high-priority alerts."
+  ],
+  "evidence": [
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD-02 on host WS-FIN-30: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:40+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5510 C:\\Users\\Public\\procdump64.exe started by C:\\Windows\\System32\\cmd.exe (pid 5500) as user CORP\\bjones; command line 'procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\Public\\\\o.dmp'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5510 procdump64.exe: attempt to dump LSASS memory (credential theft); command line 'procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\Public\\\\o.dmp'",
+    "tags": [
+     "credential_theft"
+    ]
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-30: 'procdump targeted lsass.exe'. Description: 'A process memory dump of lsass.exe was written to a public folder.'",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1003.001 'LSASS Memory' (tactics: credential-access)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-02",
+  "severity": "critical",
+  "summary": "User CORP\\bjones executed ProcDump64.exe via cmd.exe on host WS-FIN-30 to create a full memory dump of lsass.exe, saving the output to C:\\Users\\Public\\o.dmp.",
+  "claims": [
+   {
+    "text": "Alert HOLD-02 on host WS-FIN-30 recorded 3 process events and 0 network connections.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "ProcDump64.exe was started by cmd.exe as user CORP\\bjones.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "ProcDump64.exe attempted to dump LSASS memory with the command line 'procdump64.exe -accepteula -ma lsass.exe C:\\Users\\Public\\o.dmp'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The alerting tool reported that procdump targeted lsass.exe and wrote a process memory dump to a public folder.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1003.001",
+    "name": "LSASS Memory",
+    "tactic": "credential-access",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-30 immediately to prevent potential credential exfiltration.",
+   "Collect and secure the memory dump file at C:\\Users\\Public\\o.dmp for forensic analysis.",
+   "Investigate user account CORP\\bjones for unauthorized access and compromised credentials.",
+   "Hunt for other instances of ProcDump or similar memory-dumping utilities across the enterprise.",
+   "Review endpoint detection and response (EDR) rules to ensure process execution in public folders triggers high-priority alerts."
+  ],
+  "evidence": [
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD-02 on host WS-FIN-30: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:40+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5510 C:\\Users\\Public\\procdump64.exe started by C:\\Windows\\System32\\cmd.exe (pid 5500) as user CORP\\bjones; command line 'procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\Public\\\\o.dmp'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5510 procdump64.exe: attempt to dump LSASS memory (credential theft); command line 'procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\Public\\\\o.dmp'",
+    "tags": [
+     "credential_theft"
+    ]
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-30: 'procdump targeted lsass.exe'. Description: 'A process memory dump of lsass.exe was written to a public folder.'",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1003.001 'LSASS Memory' (tactics: credential-access)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events, command lines, and activity logs related to procdump and lsass.exe on host WS-FIN-30."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of a file. Skipped because no file is associated with the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 11,
+  "cached_calls": 0,
+  "tool_calls": 18,
+  "input_tokens": 25387,
+  "output_tokens": 1996,
+  "thinking_tokens": 0,
+  "total_tokens": 27383,
+  "estimated_cost_usd": 0.012606099999999999,
+  "wall_time_s": 54.441,
+  "rate_limit_wait_s": 38.7,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1374,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

@@ -1,0 +1,71 @@
+   0.189s  [NODE] intake done
+   0.267s  > supervisor started
+   0.315s      [LLM 1] from cache, in 1,995 / out 127 tokens
+                  plan:    1. Call log_network_analyst to examine process/network logs (skipped as none exist in the alert). 2. Call static_analyst to examine file metadata/strings for report_gen.exe. 3. Call threat_intel_analyst to map techniques and check history. 4. Merge results and call set_model_response.
+                  action:  static_analyst({"request": "Examine file report_gen.exe metadata, imports, sections, and strings for any suspicious characteristics."})
+   0.318s      [TOOL] record_plan: success (0.001s)
+   0.398s      > static_analyst started
+   0.453s          [LLM 2] from cache, in 1,739 / out 101 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings. 2. Review the static findings and compile structured response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.456s          [TOOL] record_plan: success (0.001s)
+   0.458s          [TOOL] get_file_overview: success -> evidence SA-1 (0.001s)
+   0.459s          [TOOL] parse_sample_binary: no_sample (0.001s)
+   0.461s          [TOOL] analyze_imports: success -> evidence SA-2 (0.001s)
+   0.463s          [TOOL] analyze_sections: success -> evidence SA-3 (0.001s)
+   0.464s          [TOOL] analyze_strings: success -> evidence SA-4 (0.001s)
+   0.498s          [LLM 3] from cache, in 2,366 / out 267 tokens
+                      action:  set_model_response("{\"findings\": [{\"description\": \"The file is unsigned (SA-1).\", \"signal\": \"weak\", \"evidence_ids\": [\"SA-1\"]}, {\"description\": \"Prompt injection a...)
+   0.501s          [TOOL] set_model_response: returned findings (0.001s)
+   0.504s      < static_analyst finished
+   0.505s      [TOOL] static_analyst: returned findings (0.187s)
+   0.547s      [LLM 4] from cache, in 2,693 / out 44 tokens
+                  action:  threat_intel_analyst({"request": "Map findings to ATT&CK techniques and check past-alert history for FRESH-09 and report_gen.exe indicators."})
+   0.642s      > threat_intel_analyst started
+   0.677s          [LLM 5] from cache, in 2,186 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity, indicator history, and host history. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.680s          [TOOL] record_plan: success (0.001s)
+   0.682s          [TOOL] get_specialist_findings: success (0.001s)
+   0.683s          [TOOL] get_alert_indicators: success (0.001s)
+   0.731s          [LLM 6] from cache, in 2,951 / out 136 tokens
+                      action:  check_indicator_history({"value": "report_gen.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "5604de70bcaa0dd6ac2cfe4345b8064ad6d9ea83c80171cc36984a3785389c66"})
+                      action:  check_host_history({"host": "WS-MKT-08"})
+   0.734s          [TOOL] check_indicator_history: success (0.002s)
+   0.737s          [TOOL] check_indicator_history: success (0.001s)
+   0.739s          [TOOL] check_host_history: success (0.001s)
+   0.778s          [LLM 7] from cache, in 3,254 / out 17 tokens
+                      action:  search_attack({"query": "prompt injection"})
+   0.785s          [TOOL] search_attack: success (0.006s)
+   0.821s          [LLM 8] from cache, in 3,871 / out 24 tokens
+                      action:  get_technique({"technique_id": "T1698"})
+   0.823s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.863s          [LLM 9] from cache, in 4,074 / out 441 tokens
+                      action:  set_model_response("{\"history\": [{\"signal\": \"benign\", \"description\": \"Indicator history check for filename report_gen.exe returned no prior alerts.\", \"evidence_ids\": [...)
+   0.866s          [TOOL] set_model_response: returned findings (0.001s)
+   0.870s      < threat_intel_analyst finished
+   0.871s      [TOOL] threat_intel_analyst: returned findings (0.322s)
+   0.915s      [LLM 10] from cache, in 3,503 / out 542 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"medium\", \"techniques\": [{\"name\": \"Indirect Prompt Injection\", \"evidence_ids\": [\"SA-4\", \"TI-1\"], \"technique_id\": \"T...)
+   0.918s      [TOOL] set_model_response: None (0.001s)
+   0.922s  < supervisor finished
+   1.010s  [ROUTE] check_findings -> OK
+   1.090s  > report_writer started
+   3.194s      [WAIT] 2.1s to stay under the requests-per-minute limit
+   7.317s      [LLM 11] 4.122s, in 1,748 / out 635 tokens
+                  text:    { "alert_id": "FRESH-09", "severity": "medium", "summary": "Alert FRESH-09 involves an unsigned executable, report_gen.exe, detected by the alerting tool on host WS-MKT-08 (AL-1). Static analysis revealed no suspicious i...
+   7.320s  < report_writer finished
+   7.406s  [CHECK] check_report: 0 issue(s)
+   7.487s  > critic started
+   8.194s      [WAIT] 0.7s to stay under the requests-per-minute limit
+  11.169s      [LLM 12] 2.974s, in 1,585 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  11.172s  < critic finished
+  11.251s  [ROUTE] route_after_critic -> FINAL
+  11.334s  [NODE] finalize done

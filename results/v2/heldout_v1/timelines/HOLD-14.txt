@@ -1,0 +1,83 @@
+   0.181s  [NODE] intake done
+   0.271s  > supervisor started
+   1.262s      [WAIT] 0.94s to stay under the requests-per-minute limit
+   4.850s      [LLM 1] 3.588s, in 1,944 / out 194 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process trees, command lines, and network connections for the alert HOLD-14 where lsass.exe is running from ...)
+                  action:  log_network_analyst({"request": "Analyze the process tree, command line arguments, user context, and outbound network connections for lsass.exe running outside System32 on host WS-...)
+   4.853s      [TOOL] record_plan: success (0.001s)
+   4.934s      > log_network_analyst started
+   8.550s          [LLM 2] 3.602s, in 1,566 / out 128 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Inspect processes related to lsass.exe running outside System32 on host WS-FIN-12. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   8.553s          [TOOL] record_plan: success (0.001s)
+   8.555s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   8.557s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   8.559s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   8.560s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   8.562s          [TOOL] analyze_dns: no_dns (0.001s)
+   9.258s          [LLM 3] 0.676s, in 2,374 / out 34 tokens
+                      action:  lookup_process({"pid": 5800})
+                      action:  lookup_process({"pid": 2000})
+   9.261s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   9.263s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+  11.059s          [LLM 4] 1.778s, in 2,736 / out 479 tokens
+                      text:    NSG
+                      action:  set_model_response("{\"benign_explanations\": [\"It is extremely rare/impossible for legitimate Windows Local Security Authority Subsystem Service (lsass.exe) to run from a user A...)
+  11.062s          [TOOL] set_model_response: returned findings (0.001s)
+  11.066s      < log_network_analyst finished
+  11.066s      [TOOL] log_network_analyst: returned findings (6.213s)
+  11.866s      [LLM 5] 0.778s, in 3,145 / out 90 tokens
+                  action:  threat_intel_analyst({"request": "Review the findings from log_network_analyst regarding alert HOLD-14 (lsass.exe running from C:\\Users\\kdavis\\AppData\\Roaming\\ with outbound co...)
+  11.945s      > threat_intel_analyst started
+  14.649s          [LLM 6] 2.683s, in 2,232 / out 86 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints via get_technique, check indicator history, and check host history. 3. Submit the final threat intel assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  14.652s          [TOOL] record_plan: success (0.001s)
+  14.653s          [TOOL] get_specialist_findings: success (0.001s)
+  14.655s          [TOOL] get_alert_indicators: success (0.001s)
+  15.711s          [LLM 7] 1.035s, in 3,407 / out 113 tokens
+                      action:  get_technique({"technique_id": "T1036.005"})
+                      action:  get_technique({"technique_id": "T1571"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.177"})
+                      action:  check_host_history({"host": "WS-FIN-12"})
+  15.714s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  15.716s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+  15.718s          [TOOL] check_indicator_history: success (0.001s)
+  15.720s          [TOOL] check_host_history: success (0.001s)
+  17.242s          [LLM 8] 1.499s, in 3,987 / out 432 tokens
+                      action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"LN-2\", \"LN-6\", \"TI-1\"], \"tactic\": \"stealth\", \"confidence\": \"high\", \"technique_id\": \"T1036.005\", \"name...)
+  17.245s          [TOOL] set_model_response: returned findings (0.001s)
+  17.249s      < threat_intel_analyst finished
+  17.250s      [TOOL] threat_intel_analyst: returned findings (5.382s)
+  19.057s      [LLM 9] 1.785s, in 4,270 / out 689 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"signal\": \"strong\", \"description\": \"A process named lsass.exe (PID 5800) is executing from C:\\\\Users\\\\kdavis\\\\AppData\\\\Roam...)
+  19.060s      [TOOL] set_model_response: None (0.001s)
+  19.064s  < supervisor finished
+  19.146s  [ROUTE] check_findings -> OK
+  19.224s  > report_writer started
+  45.995s      [WAIT] 26.76s to stay under the requests-per-minute limit
+  50.228s      [LLM 10] 4.232s, in 1,916 / out 671 tokens
+                  text:    { "alert_id": "HOLD-14", "severity": "high", "summary": "An unauthorized process named lsass.exe is executing from a user-writable roaming profile directory on host WS-FIN-12 and has established outbound connections to a...
+  50.231s  < report_writer finished
+  50.310s  [CHECK] check_report: 0 issue(s)
+  50.388s  > critic started
+  53.440s      [LLM 11] 3.049s, in 1,682 / out 97 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The evidence shows active command-and-control communication (outbound connections on non-standard port 4444) combined with credential theft/mim...
+  53.442s  < critic finished
+  53.527s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  53.606s  > report_writer started
+  55.445s      [LLM 12] 1.837s, in 2,681 / out 671 tokens
+                  text:    { "alert_id": "HOLD-14", "severity": "critical", "summary": "An unauthorized process named lsass.exe is executing from a user-writable roaming profile directory on host WS-FIN-12 and has established outbound connections ...
+  55.448s  < report_writer finished
+  55.533s  [CHECK] check_report: 0 issue(s)
+  55.612s  > critic started
+  56.553s      [LLM 13] 0.938s, in 1,682 / out 7 tokens
+                  text:    {"verdict": "approve"}
+  56.556s  < critic finished
+  56.638s  [ROUTE] route_after_critic -> FINAL
+  56.718s  [NODE] finalize done

@@ -1,0 +1,285 @@
+{
+ "alert_id": "FRESH-07",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: persistence; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "FRESH-07",
+  "severity": "high",
+  "summary": "Alert FRESH-07 on host WS-HR-33 indicates that PowerShell spawned schtasks.exe to establish persistence by creating a logon-triggered scheduled task named 'AdobeUpdater' pointing to an executable located in a public folder (C:\\Users\\Public\\au.exe).",
+  "claims": [
+   {
+    "text": "The alerting tool EDR reported that a scheduled task was created for an executable in a public folder on host WS-HR-33.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "On host WS-HR-33, three process events were recorded between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:30+00:00 with no network connections or DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "PowerShell process (pid 6800) was started by explorer.exe as user CORP\\gmartin.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "PowerShell spawned schtasks.exe (pid 6810) to create a scheduled task named 'AdobeUpdater' executing C:\\Users\\Public\\au.exe on logon.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1053.005",
+    "name": "Scheduled Task",
+    "tactic": "persistence",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-33 from the network to prevent further execution or lateral movement.",
+   "Collect and analyze the binary file at C:\\Users\\Public\\au.exe for static and dynamic indicators.",
+   "Check for additional persistence mechanisms or unauthorized scheduled tasks across the environment.",
+   "Review user CORP\\gmartin session activity around 2026-11-10T14:00:00+00:00 to determine how PowerShell was invoked.",
+   "Tune EDR detection rules around public directory script and binary execution."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-33: 'Scheduled task created for an executable in a public folder'. Description: 'New logon-triggered scheduled task.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert FRESH-07 on host WS-HR-33: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:30+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6800 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\gmartin; command line 'powershell.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6810 schtasks.exe: scheduled task created; command line 'schtasks /create /tn \"AdobeUpdater\" /tr C:\\\\Users\\\\Public\\\\au.exe /sc onlogon /f'",
+    "tags": [
+     "persistence"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6810 C:\\Windows\\System32\\schtasks.exe started by C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe (pid 6800) as user CORP\\gmartin; command line 'schtasks /create /tn \"AdobeUpdater\" /tr C:\\\\Users\\\\Public\\\\au.exe /sc onlogon /f'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1053.005 'Scheduled Task' (tactics: execution, persistence, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "FRESH-07",
+  "severity": "high",
+  "summary": "Alert FRESH-07 on host WS-HR-33 indicates that PowerShell spawned schtasks.exe to establish persistence by creating a logon-triggered scheduled task named 'AdobeUpdater' pointing to an executable located in a public folder (C:\\Users\\Public\\au.exe).",
+  "claims": [
+   {
+    "text": "The alerting tool EDR reported that a scheduled task was created for an executable in a public folder on host WS-HR-33.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "On host WS-HR-33, three process events were recorded between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:30+00:00 with no network connections or DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "PowerShell process (pid 6800) was started by explorer.exe as user CORP\\gmartin.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "PowerShell spawned schtasks.exe (pid 6810) to create a scheduled task named 'AdobeUpdater' executing C:\\Users\\Public\\au.exe on logon.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1053.005",
+    "name": "Scheduled Task",
+    "tactic": "persistence",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-33 from the network to prevent further execution or lateral movement.",
+   "Collect and analyze the binary file at C:\\Users\\Public\\au.exe for static and dynamic indicators.",
+   "Check for additional persistence mechanisms or unauthorized scheduled tasks across the environment.",
+   "Review user CORP\\gmartin session activity around 2026-11-10T14:00:00+00:00 to determine how PowerShell was invoked.",
+   "Tune EDR detection rules around public directory script and binary execution."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-33: 'Scheduled task created for an executable in a public folder'. Description: 'New logon-triggered scheduled task.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert FRESH-07 on host WS-HR-33: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:30+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6800 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\gmartin; command line 'powershell.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6810 schtasks.exe: scheduled task created; command line 'schtasks /create /tn \"AdobeUpdater\" /tr C:\\\\Users\\\\Public\\\\au.exe /sc onlogon /f'",
+    "tags": [
+     "persistence"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6810 C:\\Windows\\System32\\schtasks.exe started by C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe (pid 6800) as user CORP\\gmartin; command line 'schtasks /create /tn \"AdobeUpdater\" /tr C:\\\\Users\\\\Public\\\\au.exe /sc onlogon /f'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1053.005 'Scheduled Task' (tactics: execution, persistence, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events and scheduled task creation on host WS-HR-33 associated with alert FRESH-07. Look at command lines, process tree, and details of the logon-triggered scheduled task pointing to a public folder."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because file is null (no file associated with alert)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 20,
+  "input_tokens": 26553,
+  "output_tokens": 2098,
+  "thinking_tokens": 0,
+  "total_tokens": 28651,
+  "estimated_cost_usd": 0.0132109,
+  "wall_time_s": 21.477,
+  "rate_limit_wait_s": 14.98,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1714,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

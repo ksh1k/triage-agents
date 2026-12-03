@@ -19,6 +19,8 @@ prioritized next steps. Three agent patterns do the work:
 <!-- RESULTS:START -->
 ## Results
 
+### First evaluation (policy v1)
+
 Measured on 15 labeled synthetic alerts: 11 suspicious or malicious, and 4 benign
 look-alikes designed to trip naive rules. Model: `gemini-3.5-flash-lite` on the free
 tier. Labels were committed before the first run. Full table:
@@ -39,12 +41,38 @@ tier. Labels were committed before the first run. Full table:
 - **The decision that matters most in a SOC queue is reliable.** That decision is
   whether a human needs to act. No real incident was under-escalated, and three of
   the four benign look-alikes were correctly left alone.
-- **Severity calibration is the weakness.** 8 of the 9 misses were one level *too
+- **Severity calibration was the weakness.** 8 of the 9 misses were one level *too
   severe*, mostly high rated as critical, and the Critic corrected only one.
 - **I didn't tune prompts on these 15 alerts,** since that would just fit the test set.
-  The planned fix is a deterministic severity ceiling enforced by the checker (for
-  example, critical requires credential theft, ransomware precursors, exfiltration, or
-  a confirmed-malicious history match), evaluated on a fresh held-out set.
+  I diagnosed the cause and built the fix below, then measured it on new alerts.
+
+### Fixing severity calibration (policies v2 → v3)
+
+**The cause.** The v1 rubric said a past confirmed incident plus strong signals means
+"critical". The model was following the rubric, which disagreed with the labels.
+
+**The fix.** An [explicit severity policy](docs/severity-policy.md): severity measures
+impact, and history raises *confidence*, not severity.
+- Tools tag their evidence with behavior categories.
+- Code computes the highest severity that evidence allows.
+- The checker forces a revision above it, and `finalize` clamps as a last resort.
+
+Each version was measured on alerts created *after* it and labeled before it ran:
+
+| Set (alerts) | Comparison | Exact severity | False escalations | Missed escalations |
+|---|---|---|---|---|
+| Held-out (14) | v1 → v2 | 12 → **13** | 0 → 1 | 0 → 0 |
+| Dev (15, used to design the fix) | v1 → v2 | 6 → **10** | 1 → 2 | 0 → 0 |
+| Fresh (9) | v2 → v3 | 7 → 6 | 2 → **1** | 0 → 0 |
+
+**What the numbers show:**
+- **v2 removed most over-escalation.** But stating the ceiling to the writer *anchored*
+  it on benign alerts: on FRESH-01, the same evidence produced **high** when the
+  writer was told "at most high", and **low** when it wasn't told.
+- **v3, the default, enforces the ceiling without showing it.** It trades one exact
+  match for one fewer false escalation, directional at this sample size.
+- Full comparison: [results/v2/README.md](results/v2/README.md). Design log: entries
+  14–15 in [docs/design-decisions.md](docs/design-decisions.md).
 
 What one run looks like (EVAL-04, trimmed from [results/timelines/EVAL-04.txt](results/timelines/EVAL-04.txt)):
 
@@ -205,18 +233,19 @@ triage_agents/
   tracing.py           trace plugin (JSONL + timeline)
   ratelimit.py, cache.py, models.py, runner.py
   api.py, cli.py, evaluation.py, agent.py (root_agent for adk web)
-eval/                  15 labeled synthetic alerts + generator; labels never shown to agents
-results/               eval summary, per-alert runs, agent timelines
+eval/                  dev (15), held-out (14) and fresh (9) labeled alert sets + generators; compare.py
+results/               v1 eval (summary, runs, timelines); results/v2/ policy comparisons
 data/                  ATT&CK v20.1 index, past-alert seed, benign test binaries (+ C source)
-docs/                  design decisions, Cloud Run deployment
+docs/                  design decisions, severity policy, Cloud Run deployment
 tests/                 offline tests with a scripted fake model; opt-in live tests
 ```
 
 ## Limitations
 
-- **Severity runs one level high.** In the eval, 8 of the 9 severity misses were
-  over-escalations, mostly high rated as critical. That's safe for a queue but noisy.
-  See [Results](#results) for the planned fix.
+- **Severity is now policy-bound, but small samples.** The over-escalation found in the
+  first eval is mostly fixed (see [Results](#results)), but the fresh comparison has only
+  9 alerts. One benign case (an authorized red-team action) is still escalated, and in one
+  case the code clamp, not the model, produced the right level.
 - **Synthetic, small evaluation.** 15 alerts, written and labeled by the same project, so
   treat the numbers as directional (the 95% intervals are wide). Real EDR telemetry is
   noisier, and labels from independent analysts would be a stronger test.

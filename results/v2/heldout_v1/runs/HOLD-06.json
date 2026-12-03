@@ -1,0 +1,851 @@
+{
+ "alert_id": "HOLD-06",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-06",
+  "severity": "high",
+  "summary": "Host WS-ENG-44 executed netsvc.exe from the user-writable public directory, spawning multiple long hex-encoded DNS queries indicative of command-and-control activity and data exfiltration.",
+  "claims": [
+   {
+    "text": "Host WS-ENG-44 executed netsvc.exe from C:\\Users\\Public\\ spawned by explorer.exe.",
+    "evidence_ids": [
+     "LN-27"
+    ]
+   },
+   {
+    "text": "The DNS sensor reported unusually long DNS queries to one domain containing hex-looking subdomains.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "12 DNS queries containing 68-character hex-encoded subdomains were directed at t.data-sync.example.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.004",
+    "name": "DNS",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1048",
+    "name": "Exfiltration Over Alternative Protocol",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-44 from the network to prevent further potential C2 communication and data exfiltration.",
+   "Collect and preserve the binary file C:\\Users\\Public\\netsvc.exe from host WS-ENG-44 for deep static and dynamic analysis.",
+   "Perform threat hunting across the enterprise for additional instances of netsvc.exe executing from user-writable directories.",
+   "Review network firewall and DNS server logs for broader resolution requests targeting the domain t.data-sync.example from other internal hosts.",
+   "Tune SIEM detection rules to alert on high-entropy subdomains and unusual process execution paths within C:\\Users\\Public\\."
+  ],
+  "evidence": [
+   {
+    "id": "LN-27",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 8800 C:\\Users\\Public\\netsvc.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\pmiller; command line 'C:\\\\Users\\\\Public\\\\netsvc.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-ENG-44: 'Unusually long DNS queries to one domain'. Description: 'Many long, hex-looking subdomains of the same domain.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f' is long and random-looking (character entropy 3.72): 1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010' is long and random-looking (character entropy 3.62): 6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2' is long and random-looking (character entropy 3.82): 7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786' is long and random-looking (character entropy 3.72): e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-10",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-11",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592' is long and random-looking (character entropy 3.72): 99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-12",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-13",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e' is long and random-looking (character entropy 3.62): 4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-14",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-15",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6' is long and random-looking (character entropy 3.83): 910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-16",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-17",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b' is long and random-looking (character entropy 3.74): f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-18",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-19",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9' is long and random-looking (character entropy 3.82): 7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-20",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-21",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '030c604d373361066baf0f8a9f90657b24d191ab0c6453e4' is long and random-looking (character entropy 3.78): 030c604d373361066baf0f8a9f90657b24d191ab0c6453e4.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-22",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 030c604d373361066baf0f8a9f90657b24d191ab0c6453e4.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-23",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3' is long and random-looking (character entropy 3.89): 1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-24",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-25",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07' is long and random-looking (character entropy 3.76): 75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-26",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.004 'DNS' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1048 'Exfiltration Over Alternative Protocol' (tactics: exfiltration)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-06",
+  "severity": "high",
+  "summary": "Host WS-ENG-44 executed netsvc.exe from the user-writable public directory, spawning multiple long hex-encoded DNS queries indicative of command-and-control activity and data exfiltration.",
+  "claims": [
+   {
+    "text": "Host WS-ENG-44 executed netsvc.exe from C:\\Users\\Public\\ spawned by explorer.exe.",
+    "evidence_ids": [
+     "LN-27"
+    ]
+   },
+   {
+    "text": "The DNS sensor reported unusually long DNS queries to one domain containing hex-looking subdomains.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "12 DNS queries containing 68-character hex-encoded subdomains were directed at t.data-sync.example.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.004",
+    "name": "DNS",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1048",
+    "name": "Exfiltration Over Alternative Protocol",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-44 from the network to prevent further potential C2 communication and data exfiltration.",
+   "Collect and preserve the binary file C:\\Users\\Public\\netsvc.exe from host WS-ENG-44 for deep static and dynamic analysis.",
+   "Perform threat hunting across the enterprise for additional instances of netsvc.exe executing from user-writable directories.",
+   "Review network firewall and DNS server logs for broader resolution requests targeting the domain t.data-sync.example from other internal hosts.",
+   "Tune SIEM detection rules to alert on high-entropy subdomains and unusual process execution paths within C:\\Users\\Public\\."
+  ],
+  "evidence": [
+   {
+    "id": "LN-27",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 8800 C:\\Users\\Public\\netsvc.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\pmiller; command line 'C:\\\\Users\\\\Public\\\\netsvc.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-ENG-44: 'Unusually long DNS queries to one domain'. Description: 'Many long, hex-looking subdomains of the same domain.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f' is long and random-looking (character entropy 3.72): 1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 1bdb4efe5590ada3c2d2f6164dda4d025d3bb2b21a97aa7f.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010' is long and random-looking (character entropy 3.62): 6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 6a3ee0011e5019a02d04b7e409aecec7d25ddb26bc4aa010.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2' is long and random-looking (character entropy 3.82): 7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 7026f1e632d03f19adfc7c745691c8f0219debeb9c72b1f2.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786' is long and random-looking (character entropy 3.72): e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-10",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: e17324eac4162f76a6693e1dbc72abff1a3fd157cfdfe786.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-11",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592' is long and random-looking (character entropy 3.72): 99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-12",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 99c2a08c8486400a5adb6cba6274ce8e259e02fe4fd9f592.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-13",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e' is long and random-looking (character entropy 3.62): 4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-14",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 4609c609511761f9a71a291fae4e4c0c7a5e6c469bd1700e.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-15",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6' is long and random-looking (character entropy 3.83): 910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-16",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 910c0536ff2918ac70db8b8d8eb70e801f58e1a4ad5656f6.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-17",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b' is long and random-looking (character entropy 3.74): f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-18",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: f93baf22df62097b1496e2a5f7ecbc2379eaeae3e1fee08b.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-19",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9' is long and random-looking (character entropy 3.82): 7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-20",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 7bc0306655aa1cab549007d4015e2433eb137e0bdf5224f9.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-21",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '030c604d373361066baf0f8a9f90657b24d191ab0c6453e4' is long and random-looking (character entropy 3.78): 030c604d373361066baf0f8a9f90657b24d191ab0c6453e4.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-22",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 030c604d373361066baf0f8a9f90657b24d191ab0c6453e4.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-23",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3' is long and random-looking (character entropy 3.89): 1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-24",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 1d61e2ecbfc50df764944caa0f371b9d30a056b14b0378a3.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-25",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07' is long and random-looking (character entropy 3.76): 75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07.t.data-sync.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-26",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (68 chars), can carry data: 75c37b369748cd590d0b1e1053ba42ba20c5836212a00b07.t.data-sync.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.004 'DNS' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1048 'Exfiltration Over Alternative Protocol' (tactics: exfiltration)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because no file is associated with the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Review process events, command lines, and DNS query logs for host WS-ENG-44, specifically focusing on the long hex-looking subdomains."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map ATT&CK techniques and check past alert history for host WS-ENG-44 and netsvc.exe."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-10",
+  "LN-11",
+  "LN-12",
+  "LN-13",
+  "LN-14",
+  "LN-15",
+  "LN-16",
+  "LN-17",
+  "LN-18",
+  "LN-19",
+  "LN-2",
+  "LN-20",
+  "LN-21",
+  "LN-22",
+  "LN-23",
+  "LN-24",
+  "LN-25",
+  "LN-26",
+  "LN-27",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "LN-9",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4",
+  "TI-5"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 11,
+  "cached_calls": 0,
+  "tool_calls": 23,
+  "input_tokens": 53782,
+  "output_tokens": 4047,
+  "thinking_tokens": 0,
+  "total_tokens": 57829,
+  "estimated_cost_usd": 0.026252099999999997,
+  "wall_time_s": 52.036,
+  "rate_limit_wait_s": 30.63,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 4269,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

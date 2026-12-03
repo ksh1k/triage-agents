@@ -1,0 +1,339 @@
+{
+ "alert_id": "HOLD-14",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: masquerading; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-14",
+  "severity": "high",
+  "summary": "EDR reported an alert for lsass.exe running from a user profile on host WS-FIN-12. Verification confirms that a process named lsass.exe (PID 5800) is executing from C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe under user CORP\\kdavis, spawned by explorer.exe. This unauthorized process established three outbound external TCP connections to 203.0.113.177 on non-standard port 4444.",
+  "claims": [
+   {
+    "text": "Alert AL-1 reported by EDR on host WS-FIN-12: 'lsass.exe running from a user profile'.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "A process named lsass.exe (PID 5800) is executing from C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe, which is outside the standard Windows system folder, spawned by explorer.exe (PID 2000) under user CORP\\kdavis.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "The rogue lsass.exe process established three outbound TCP connections to external IP address 203.0.113.177 on uncommon port 4444.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1036.005",
+    "name": "Match Legitimate Resource Name or Location",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1571",
+    "name": "Non-Standard Port",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-12 from the network to prevent further outbound communication.",
+   "Terminate the unauthorized lsass.exe process (PID 5800) running from the AppData directory.",
+   "Collect the binary file from C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe for static and dynamic analysis.",
+   "Review authentication and credential access logs for user CORP\\kdavis.",
+   "Tune EDR detections to alert on any instances of system binaries executing from user profile directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-12: 'lsass.exe running from a user profile'. Description: 'Process named lsass.exe outside System32 opened outbound connections.'",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5800 lsass.exe: lsass.exe running from c:\\users\\kdavis\\appdata\\roaming instead of a Windows system folder; command line 'lsass.exe'",
+    "tags": [
+     "masquerading"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5800 C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\kdavis; command line 'lsass.exe'; 3 connections to 203.0.113.177:4444",
+    "tags": []
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2000 C:\\Windows\\explorer.exe started by pid 640 (not in log) as user CORP\\kdavis; command line 'C:\\\\Windows\\\\Explorer.EXE'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "external connection on uncommon port 4444: 203.0.113.177:4444 (None)",
+    "tags": [
+     "uncommon_port"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "3 connections to 1 external destination(s): 203.0.113.177:4444 (no domain) x3 from pid [5800]",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1036.005 'Match Legitimate Resource Name or Location' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1571 'Non-Standard Port' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-14",
+  "severity": "high",
+  "summary": "EDR reported an alert for lsass.exe running from a user profile on host WS-FIN-12. Verification confirms that a process named lsass.exe (PID 5800) is executing from C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe under user CORP\\kdavis, spawned by explorer.exe. This unauthorized process established three outbound external TCP connections to 203.0.113.177 on non-standard port 4444.",
+  "claims": [
+   {
+    "text": "Alert AL-1 reported by EDR on host WS-FIN-12: 'lsass.exe running from a user profile'.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "A process named lsass.exe (PID 5800) is executing from C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe, which is outside the standard Windows system folder, spawned by explorer.exe (PID 2000) under user CORP\\kdavis.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "The rogue lsass.exe process established three outbound TCP connections to external IP address 203.0.113.177 on uncommon port 4444.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1036.005",
+    "name": "Match Legitimate Resource Name or Location",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1571",
+    "name": "Non-Standard Port",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-12 from the network to prevent further outbound communication.",
+   "Terminate the unauthorized lsass.exe process (PID 5800) running from the AppData directory.",
+   "Collect the binary file from C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe for static and dynamic analysis.",
+   "Review authentication and credential access logs for user CORP\\kdavis.",
+   "Tune EDR detections to alert on any instances of system binaries executing from user profile directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-12: 'lsass.exe running from a user profile'. Description: 'Process named lsass.exe outside System32 opened outbound connections.'",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5800 lsass.exe: lsass.exe running from c:\\users\\kdavis\\appdata\\roaming instead of a Windows system folder; command line 'lsass.exe'",
+    "tags": [
+     "masquerading"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5800 C:\\Users\\kdavis\\AppData\\Roaming\\lsass.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\kdavis; command line 'lsass.exe'; 3 connections to 203.0.113.177:4444",
+    "tags": []
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2000 C:\\Windows\\explorer.exe started by pid 640 (not in log) as user CORP\\kdavis; command line 'C:\\\\Windows\\\\Explorer.EXE'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "external connection on uncommon port 4444: 203.0.113.177:4444 (None)",
+    "tags": [
+     "uncommon_port"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "3 connections to 1 external destination(s): 203.0.113.177:4444 (no domain) x3 from pid [5800]",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1036.005 'Match Legitimate Resource Name or Location' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1571 'Non-Standard Port' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process trees, command lines, user context, and outbound network connections for lsass.exe running outside System32 on host WS-FIN-12."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of binary file. (Skipped because file: null)"
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 21,
+  "input_tokens": 29698,
+  "output_tokens": 2976,
+  "thinking_tokens": 0,
+  "total_tokens": 32674,
+  "estimated_cost_usd": 0.0163494,
+  "wall_time_s": 8.57,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1929,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

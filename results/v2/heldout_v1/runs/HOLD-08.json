@@ -1,0 +1,405 @@
+{
+ "alert_id": "HOLD-08",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v1",
+ "severity_ceiling": null,
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-08",
+  "severity": "high",
+  "summary": "Alert HOLD-08 reports a hidden, base64-encoded PowerShell command launched by explorer.exe on host WS-LEG-11 under user CORP\\jkim. Analysis of the encoded command indicates it would perform recursive file and directory discovery on the user Documents folder and write the output to C:\\Users\\Public\\list.txt, although the decoded payload was analyzed and never run.",
+  "claims": [
+   {
+    "text": "Alert HOLD-08 was reported by EDR on host WS-LEG-11 for a hidden encoded PowerShell launched by the user, with no network activity observed.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "PowerShell was started by explorer.exe (pid 2000) under user CORP\\jkim on host WS-LEG-11 with zero network connections.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "The PowerShell process (pid 9100) used a base64-encoded command and a hidden window.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Decoding the -EncodedCommand payload revealed the command Get-ChildItem $env:USERPROFILE\\Documents -Recurse | Out-File C:\\Users\\Public\\list.txt, but it was decoded only and never run.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.001",
+    "name": "PowerShell",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027.010",
+    "name": "Command Obfuscation",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1564.003",
+    "name": "Hidden Window",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-3",
+     "TI-3"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1083",
+    "name": "File and Directory Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-4",
+     "TI-4"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Review user CORP\\jkim account activity and session history around the time of the alert to determine why the encoded command was spawned.",
+   "Check host WS-LEG-11 for the presence of C:\\Users\\Public\\list.txt or any similar staged output files.",
+   "Hunt across other endpoints for similar base64-encoded PowerShell execution patterns and hidden windows.",
+   "Tune EDR detection rules to monitor for encoded PowerShell commands targeting user document directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-LEG-11: 'Hidden encoded PowerShell launched by the user'. Description: 'Encoded command line; no network activity observed.'",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 9100 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\jkim; command line 'powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByAHMAZQAgAHwAIABPAHUAdAAtAEYAaQBsAGUAIABDA...'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 9100 powershell.exe: PowerShell with a base64-encoded command (hides what it runs); command line 'powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByA...'",
+    "tags": [
+     "obfuscation"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 9100 powershell.exe: PowerShell started with a hidden window; command line 'powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByA...'",
+    "tags": [
+     "obfuscation"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 9100 powershell.exe: decoded the -EncodedCommand payload (decoded only, never run); decoded text 'Get-ChildItem $env:USERPROFILE\\\\Documents -Recurse | Out-File C:\\\\Users\\\\Public\\\\list.txt'",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.001 'PowerShell' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.010 'Command Obfuscation' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1564.003 'Hidden Window' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1083 'File and Directory Discovery' (tactics: discovery)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-08",
+  "severity": "high",
+  "summary": "Alert HOLD-08 reports a hidden, base64-encoded PowerShell command launched by explorer.exe on host WS-LEG-11 under user CORP\\jkim. The decoded command performs recursive file and directory discovery on the user Documents folder and writes the output to C:\\Users\\Public\\list.txt.",
+  "claims": [
+   {
+    "text": "Alert HOLD-08 was reported by EDR on host WS-LEG-11 for a hidden encoded PowerShell launched by the user.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "PowerShell was started by explorer.exe (pid 2000) under user CORP\\jkim on host WS-LEG-11.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "The PowerShell process (pid 9100) used a base64-encoded command and a hidden window.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Decoding the -EncodedCommand payload revealed the command Get-ChildItem $env:USERPROFILE\\Documents -Recurse | Out-File C:\\Users\\Public\\list.txt.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.001",
+    "name": "PowerShell",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027.010",
+    "name": "Command Obfuscation",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1564.003",
+    "name": "Hidden Window",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-3",
+     "TI-3"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1083",
+    "name": "File and Directory Discovery",
+    "tactic": "discovery",
+    "evidence_ids": [
+     "LN-4",
+     "TI-4"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-LEG-11 from the network to prevent further reconnaissance or data staging.",
+   "Collect and inspect the staged file at C:\\Users\\Public\\list.txt on host WS-LEG-11.",
+   "Review user CORP\\jkim account activity and session history around the time of the alert.",
+   "Hunt across other endpoints for similar base64-encoded PowerShell execution patterns and hidden windows.",
+   "Tune EDR detection rules to monitor for encoded PowerShell commands targeting user document directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-LEG-11: 'Hidden encoded PowerShell launched by the user'. Description: 'Encoded command line; no network activity observed.'",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 9100 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\jkim; command line 'powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByAHMAZQAgAHwAIABPAHUAdAAtAEYAaQBsAGUAIABDA...'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 9100 powershell.exe: PowerShell with a base64-encoded command (hides what it runs); command line 'powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByA...'",
+    "tags": [
+     "obfuscation"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 9100 powershell.exe: PowerShell started with a hidden window; command line 'powershell.exe -nop -w hidden -enc RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACQAZQBuAHYAOgBVAFMARQBSAFAAUgBPAEYASQBMAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAgAC0AUgBlAGMAdQByA...'",
+    "tags": [
+     "obfuscation"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 9100 powershell.exe: decoded the -EncodedCommand payload (decoded only, never run); decoded text 'Get-ChildItem $env:USERPROFILE\\\\Documents -Recurse | Out-File C:\\\\Users\\\\Public\\\\list.txt'",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.001 'PowerShell' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.010 'Command Obfuscation' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1564.003 'Hidden Window' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1083 'File and Directory Discovery' (tactics: discovery)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process events and command lines for alert HOLD-08 on host WS-LEG-11 involving hidden encoded PowerShell."
+  },
+  {
+   "agent": "static_analystetry",
+   "called": false,
+   "brief": "Skipped because no file is attached to the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to ATT&CK techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4"
+ ],
+ "totals": {
+  "model_calls": 17,
+  "api_calls": 17,
+  "cached_calls": 0,
+  "tool_calls": 22,
+  "input_tokens": 50273,
+  "output_tokens": 4959,
+  "thinking_tokens": 0,
+  "total_tokens": 55232,
+  "estimated_cost_usd": 0.0274794,
+  "wall_time_s": 69.711,
+  "rate_limit_wait_s": 41.8,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 14510,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 5,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

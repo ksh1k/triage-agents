@@ -145,8 +145,55 @@ fixed, then covered by a test.
   which would only fit the test set. The labels were committed before the first run. The
   fix to try next is a deterministic severity ceiling in the checker, measured on a new
   held-out set.
+- **Follow-up:** That fix was built and measured (entries 14–15). The original 15 alerts
+  became the development set.
 
-## 14. Security posture for a tool that ingests attacker-controlled data
+## 14. An explicit severity policy, enforced by code (v2)
+
+- **Diagnosis:** In 5 of the 6 "high rated critical" misses, the report cited a past
+  confirmed incident. The v1 rubric said "several strong signals together with a past
+  true-positive match → critical", so the model was *following the rubric*. The rubric
+  and the labels encoded different policies.
+- **Decision:** Severity reflects impact and attack progression; a past confirmed incident
+  raises *confidence*, not severity ([docs/severity-policy.md](severity-policy.md)). Tools
+  tag evidence with behavior categories from their structured detections, and code turns
+  those tags into the highest severity the evidence allows. The checker forces a revision
+  above it, and `finalize` clamps as a last resort.
+- **Measured** on a 14-alert held-out set built after the change, with labels committed
+  first:
+  - held-out exact: 12/14 → 13/14, mean error 0.14 → 0.07
+  - development set: 6/15 → 10/15
+  - no missed escalations on either set
+- **Cost-aware design:** Only the writer and Critic prompts changed, so the cache replayed
+  the Supervisor and specialist steps. Re-evaluating 14 alerts under v2 took 44 API calls
+  instead of ~180.
+
+## 15. Don't show the model the ceiling (v3): it anchors
+
+- **Evidence:** In v2 the writer's request stated the ceiling ("a maximum, not a target").
+  On benign alerts the writer picked it: EVAL-12 informational → medium, HOLD-09 low →
+  medium. That added one false escalation on each set.
+- **Decision:** v3 enforces the same ceiling but keeps it out of the requests. It appears
+  only as a checker issue when a draft exceeds it.
+- **Measured** on a fresh 9-alert set, created after v3 and labeled first, and weighted
+  toward benign alerts whose ceiling sits far above their label:
+
+  | | v2 | v3 |
+  |---|---|---|
+  | False escalations | 2 | **1** |
+  | Mean severity error | 0.67 | **0.56** |
+  | Exact matches | **7** | 6 |
+
+  On FRESH-01 (a signed WerFault.exe), v2 answered **high**, its ceiling, while v3
+  answered **low**: same evidence, same model. One v3 alert (FRESH-06) needed the clamp.
+  The sample is small, so this is directional. v3 is the default because a false
+  escalation costs analyst time, while a one-level-lenient non-escalated alert doesn't.
+- **Open disagreement:** FRESH-03 (an authorized red-team action) was escalated by both
+  versions. The model found the past authorization but recommended confirming the
+  exercise is still active, which is defensible.
+- **Full table:** [results/v2/README.md](../results/v2/README.md).
+
+## 16. Security posture for a tool that ingests attacker-controlled data
 
 - **Untrusted data is labeled.** File strings, command lines and decoded payloads are marked
   UNTRUSTED DATA in tool results and in every prompt that carries them. Text addressed to "the

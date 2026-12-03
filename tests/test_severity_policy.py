@@ -53,11 +53,11 @@ def test_every_mapped_category_has_a_tier():
 def test_exceeds_and_policy_version(monkeypatch):
     assert exceeds("critical", "high") and not exceeds("high", "high") and not exceeds("low", "high")
     monkeypatch.delenv("TRIAGE_SEVERITY_POLICY", raising=False)
-    assert policy_version() == "v2"
+    assert policy_version() == "v3"  # default: enforce the ceiling without showing it
     monkeypatch.setenv("TRIAGE_SEVERITY_POLICY", "v1")
     assert policy_version() == "v1"
     monkeypatch.setenv("TRIAGE_SEVERITY_POLICY", "bogus")
-    assert policy_version() == "v2"
+    assert policy_version() == "v3"
 
 
 def ctx(name):

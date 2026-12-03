@@ -1,0 +1,72 @@
+   0.179s  [NODE] intake done
+   0.266s  > supervisor started
+   0.302s      [LLM 1] from cache, in 1,941 / out 155 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, network connections, and DNS activity for alert FRESH-05. Skip static_analyst...)
+                  action:  log_network_analyst({"request": "Analyze the process tree, command lines, and network connections for alert FRESH-05 on host WS-SAL-27 involving hidden PowerShell with an encoded c...)
+   0.305s      [TOOL] record_plan: success (0.001s)
+   0.394s      > log_network_analyst started
+   0.432s          [LLM 2] from cache, in 1,552 / out 119 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Lookup specific suspicious processes identified in the process tree. 3. Analyze findings and submit structured response via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.436s          [TOOL] record_plan: success (0.001s)
+   0.437s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.446s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3, LN-4, LN-5 (0.008s)
+   0.448s          [TOOL] summarize_network: success -> evidence LN-6 (0.001s)
+   0.450s          [TOOL] check_beaconing: success -> evidence LN-7 (0.001s)
+   0.451s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.484s          [LLM 3] from cache, in 3,168 / out 17 tokens
+                      action:  lookup_process({"pid": 6300})
+   0.487s          [TOOL] lookup_process: success -> evidence LN-8 (0.001s)
+   0.557s          [LLM 4] from cache, in 3,483 / out 472 tokens
+                      action:  set_model_response("{\"gaps\": [\"The final payload (s.ps1) contents and subsequent actions executed by the script after download are not captured in the immediate telemetry.\"], ...)
+   0.559s          [TOOL] set_model_response: returned findings (0.001s)
+   0.563s      < log_network_analyst finished
+   0.564s      [TOOL] log_network_analyst: returned findings (0.257s)
+   0.602s      [LLM 5] from cache, in 3,516 / out 78 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (hidden window, base64-encoded command line, PowerShell download cradle via Net.WebClient, outbound netwo...)
+   0.689s      > threat_intel_analyst started
+   0.735s          [LLM 6] from cache, in 2,220 / out 82 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for provided hints and check indicator/host history. 3. Map techniques with proper evidence and submit via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.738s          [TOOL] record_plan: success (0.001s)
+   0.740s          [TOOL] get_specialist_findings: success (0.001s)
+   0.743s          [TOOL] get_alert_indicators: success (0.002s)
+   0.808s          [LLM 7] from cache, in 3,829 / out 170 tokens
+                      action:  get_technique({"technique_id": "T1059.001"})
+                      action:  get_technique({"technique_id": "T1027.010"})
+                      action:  get_technique({"technique_id": "T1564.003"})
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.250"})
+                      action:  check_host_history({"host": "WS-SAL-27"})
+   0.818s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.820s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.822s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.823s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.826s          [TOOL] check_indicator_history: success (0.002s)
+   0.829s          [TOOL] check_host_history: success (0.001s)
+   0.872s          [LLM 8] from cache, in 4,730 / out 507 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"signal\": \"benign\", \"description\": \"IP 198.51.100.250 has no prior history in past alerts.\", \"evi...)
+   0.882s          [TOOL] set_model_response: returned findings (0.005s)
+   0.895s      < threat_intel_analyst finished
+   0.895s      [TOOL] threat_intel_analyst: returned findings (0.292s)
+   1.025s      [LLM 9] from cache, in 5,202 / out 881 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"technique_hints\": [\"T1059.001\", \"T1027.010\", \"T1564.003\"], \"signal\": \"strong\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-8\...)
+   1.030s      [TOOL] set_model_response: None (0.001s)
+   1.036s  < supervisor finished
+   1.130s  [ROUTE] check_findings -> OK
+   1.223s  > report_writer started
+   6.528s      [LLM 10] 5.302s, in 2,858 / out 904 tokens
+                  text:    { "alert_id": "FRESH-05", "severity": "high", "summary": "Alert FRESH-05 reports that an EDR tool detected a hidden PowerShell process executing an encoded download cradle on host WS-SAL-27. Analysis confirms that explor...
+   6.531s  < report_writer finished
+   6.622s  [CHECK] check_report: 0 issue(s)
+   6.714s  > critic started
+   9.434s      [LLM 11] 2.717s, in 2,590 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   9.437s  < critic finished
+   9.525s  [ROUTE] route_after_critic -> FINAL
+   9.617s  [NODE] finalize done

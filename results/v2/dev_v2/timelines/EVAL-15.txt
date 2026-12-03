@@ -1,0 +1,70 @@
+   0.070s  [NODE] intake done
+   0.105s  > supervisor started
+   0.114s      [LLM 1] from cache, in 1,940 / out 175 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and DNS queries for alert EVAL-15. Skip static_analy...)
+                  action:  log_network_analyst({"request": "Analyze process tree, command lines, network connections, and DNS queries associated with alert EVAL-15 on host WS-ENG-30. Focus on the Invoke-WebR...)
+   0.115s      [TOOL] record_plan: success (0.0s)
+   0.151s      > log_network_analyst started
+   0.158s          [LLM 2] from cache, in 1,563 / out 130 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS for WS-ENG-30. 2. Lookup suspicious processes based on initial overview and focus on Invoke-WebRequest. 3. Synthesize findings and submit structured response using set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.159s          [TOOL] record_plan: success (0.0s)
+   0.160s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.161s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.162s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   0.163s          [TOOL] check_beaconing: success -> evidence LN-4 (0.0s)
+   0.163s          [TOOL] analyze_dns: success -> evidence LN-5 (0.0s)
+   0.171s          [LLM 3] from cache, in 2,445 / out 17 tokens
+                      action:  lookup_process({"pid": 4120})
+   0.173s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.184s          [LLM 4] from cache, in 2,695 / out 369 tokens
+                      action:  set_model_response("{\"findings\": [{\"signal\": \"moderate\", \"evidence_ids\": [\"LN-2\", \"LN-6\"], \"description\": \"PowerShell executed an `Invoke-WebRequest` command origin...)
+   0.185s          [TOOL] set_model_response: returned findings (0.0s)
+   0.187s      < log_network_analyst finished
+   0.187s      [TOOL] log_network_analyst: returned findings (0.072s)
+   0.197s      [LLM 5] from cache, in 3,031 / out 71 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (Invoke-WebRequest downloading a zip file from packages.example via VS Code terminal) to MITRE ATT&CK tec...)
+   0.233s      > threat_intel_analyst started
+   0.241s          [LLM 6] from cache, in 2,213 / out 79 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up technique IDs for hints, check indicator history and host history. 3. Submit final assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.242s          [TOOL] record_plan: success (0.0s)
+   0.243s          [TOOL] get_specialist_findings: success (0.0s)
+   0.248s          [TOOL] get_alert_indicators: success (0.001s)
+   0.260s          [LLM 7] from cache, in 3,285 / out 112 tokens
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "packages.example"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.30"})
+                      action:  check_host_history({"host": "WS-ENG-30"})
+   0.261s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.262s          [TOOL] check_indicator_history: success (0.001s)
+   0.263s          [TOOL] check_indicator_history: success (0.001s)
+   0.264s          [TOOL] check_host_history: success (0.001s)
+   0.273s          [LLM 8] from cache, in 3,674 / out 314 tokens
+                      action:  set_model_response("{\"gaps\": [\"Context on whether packages.example is an official corporate repository or an unauthorized external domain.\", \"Verification of the exact conten...)
+   0.275s          [TOOL] set_model_response: returned findings (0.0s)
+   0.276s      < threat_intel_analyst finished
+   0.277s      [TOOL] threat_intel_analyst: returned findings (0.079s)
+   0.287s      [LLM 9] from cache, in 3,990 / out 535 tokens
+                  action:  set_model_response("{\"alert_id\": \"EVAL-15\", \"history\": [{\"evidence_ids\": [\"TI-1\"], \"description\": \"No prior alert history for domain packages.example, IP 203.0.113.30...)
+   0.289s      [TOOL] set_model_response: None (0.0s)
+   0.290s  < supervisor finished
+   0.327s  [ROUTE] check_findings -> OK
+   0.362s  > report_writer started
+   5.804s      [WAIT] 5.43s to stay under the requests-per-minute limit
+   9.572s      [LLM 10] 3.768s, in 1,917 / out 509 tokens
+                  text:    { "alert_id": "EVAL-15", "severity": "medium", "summary": "User CORP\\dev7 executed PowerShell via Visual Studio Code on host WS-ENG-30 to download and expand `jq-1.8.zip` from `packages.example` (`203.0.113.30`).", "cla...
+   9.575s  < report_writer finished
+   9.621s  [CHECK] check_report: 0 issue(s)
+   9.657s  > critic started
+  11.030s      [WAIT] 1.36s to stay under the requests-per-minute limit
+  12.731s      [LLM 11] 1.701s, in 1,686 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  12.732s  < critic finished
+  12.769s  [ROUTE] route_after_critic -> FINAL
+  12.807s  [NODE] finalize done

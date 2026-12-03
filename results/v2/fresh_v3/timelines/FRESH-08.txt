@@ -1,0 +1,94 @@
+   0.071s  [NODE] intake done
+   0.106s  > supervisor started
+   0.178s      [WAIT] 0.06s to stay under the requests-per-minute limit
+   2.480s      [LLM 1] 2.302s, in 1,950 / out 169 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and potential credential dumping activity via comsvcs.dll on SRV-DC-01.\\...)
+                  action:  log_network_analyst({"request": "Analyze process events and command lines on SRV-DC-01 related to rundll32 and comsvcs.dll MiniDump invocation. Check for LSASS access or credential...)
+   2.482s      [TOOL] record_plan: success (0.0s)
+   2.523s      > log_network_analyst started
+   8.489s          [WAIT] 5.95s to stay under the requests-per-minute limit
+  10.307s          [LLM 2] 1.818s, in 1,555 / out 134 tokens
+                      plan:    1. Run activity overview, process tree, network summary, beaconing, and DNS analysis. 2. Look up specific processes related to rundll32 and comsvcs.dll. 3. Analyze process execution and command lines for LSASS dumping activity. 4. Set model response with findings.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+  10.310s          [TOOL] record_plan: success (0.001s)
+  10.311s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+  10.313s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.001s)
+  10.314s          [TOOL] summarize_network: no_connections (0.001s)
+  10.315s          [TOOL] check_beaconing: no_connections (0.0s)
+  10.315s          [TOOL] analyze_dns: no_dns (0.0s)
+  10.760s          [LLM 3] 0.432s, in 2,338 / out 17 tokens
+                      action:  lookup_process({"pid": 4810})
+  10.763s          [TOOL] lookup_process: success -> evidence LN-4 (0.001s)
+  19.937s          [WAIT] 9.16s to stay under the requests-per-minute limit
+  21.627s          [LLM 4] 1.689s, in 2,536 / out 285 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"findings\": [{\"description\": \"Execution of cmd.exe running a script (C:\\\\Windows\\\\Temp\\\\m.cmd) which invoked ru...)
+  21.629s          [TOOL] set_model_response: returned findings (0.001s)
+  21.632s      < log_network_analyst finished
+  21.632s      [TOOL] log_network_analyst: returned findings (19.15s)
+  22.043s      [WAIT] 0.38s to stay under the requests-per-minute limit
+  22.963s      [LLM 5] 0.92s, in 2,859 / out 55 tokens
+                  action:  threat_intel_analyst({"request": "Map findings to MITRE ATT&CK techniques based on comsvcs.dll MiniDump execution via rundll32 targeting LSASS on a Domain Controller, and check past...)
+  23.015s      > threat_intel_analyst started
+  31.673s          [WAIT] 8.64s to stay under the requests-per-minute limit
+  33.317s          [LLM 6] 1.643s, in 2,197 / out 78 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator/host history. 3. Submit the assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  33.319s          [TOOL] record_plan: success (0.0s)
+  33.320s          [TOOL] get_specialist_findings: success (0.001s)
+  33.321s          [TOOL] get_alert_indicators: success (0.001s)
+  38.191s          [WAIT] 4.85s to stay under the requests-per-minute limit
+  38.960s          [LLM 7] 0.769s, in 3,094 / out 80 tokens
+                      action:  get_technique({"technique_id": "T1003.001"})
+                      action:  get_technique({"technique_id": "T1218.011"})
+                      action:  check_host_history({"host": "SRV-DC-01"})
+  38.962s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  38.963s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  38.964s          [TOOL] check_host_history: success (0.001s)
+  39.651s          [WAIT] 0.67s to stay under the requests-per-minute limit
+  41.020s          [LLM 8] 1.368s, in 3,598 / out 340 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"summary\": \"Analysis of the alert on SRV-DC-01 indicates that an adversary or unauthorized process executed cmd.exe in...)
+  41.022s          [TOOL] set_model_response: returned findings (0.001s)
+  41.025s      < threat_intel_analyst finished
+  41.026s      [TOOL] threat_intel_analyst: returned findings (18.061s)
+  50.712s      [LLM 9] 9.671s, in 3,774 / out 521 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"alert_id\": \"FRESH-08\", \"techniques\": [{\"name\": \"LSASS Memory\", \"tactic\": \"Credential Access\", \"confidence\": \"high\", \"te...)
+  50.714s      [TOOL] set_model_response: None (0.0s)
+  50.717s  < supervisor finished
+  50.763s  [ROUTE] check_findings -> OK
+  50.798s  > report_writer started
+  53.468s      [LLM 10] 2.668s, in 1,804 / out 626 tokens
+                  text:    { "alert_id": "FRESH-08", "severity": "critical", "summary": "Active credential theft via LSASS memory dumping using comsvcs.dll and rundll32.exe was detected on the Domain Controller SRV-DC-01 under user account CORP\\s...
+  53.470s  < report_writer finished
+  53.520s  [CHECK] check_report: 1 issue(s) (wrong_tactic)
+  53.556s  > critic started
+  55.331s      [LLM 11] 1.773s, in 1,743 / out 80 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1218.011 'Rundll32' belongs to stealth (Stealth) in ATT&CK v20.1, not 'Defense Evasion'." } ] }
+  55.333s  < critic finished
+  55.384s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  55.421s  > report_writer started
+  57.086s      [LLM 12] 1.664s, in 2,540 / out 615 tokens
+                  text:    { "alert_id": "FRESH-08", "severity": "critical", "summary": "Active credential theft via LSASS memory dumping using comsvcs.dll and rundll32.exe was detected on the Domain Controller SRV-DC-01 under user account CORP\\s...
+  57.089s  < report_writer finished
+  57.137s  [CHECK] check_report: 0 issue(s)
+  57.174s  > critic started
+  57.977s      [LLM 13] 0.802s, in 1,699 / out 77 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "Technique T1218.011 has tactic 'stealth', which is invalid in ATT&CK; the correct tactic is Defense Evasion." } ] }
+  57.979s  < critic finished
+  58.026s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  58.061s  > report_writer started
+  59.840s      [LLM 14] 1.777s, in 2,489 / out 622 tokens
+                  text:    { "alert_id": "FRESH-08", "severity": "critical", "summary": "Active credential theft via LSASS memory dumping using comsvcs.dll and rundll32.exe was detected on the Domain Controller SRV-DC-01 under user account CORP\\s...
+  59.842s  < report_writer finished
+  59.888s  [CHECK] check_report: 1 issue(s) (wrong_tactic)
+  59.924s  > critic started
+  60.230s      [WAIT] 0.3s to stay under the requests-per-minute limit
+  67.762s      [LLM 15] 7.532s, in 1,749 / out 76 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1218.011 'Rundll32' belongs to stealth in ATT&CK v20.1, not 'Defense Evasion'." } ] }
+  67.764s  < critic finished
+  67.800s  [ROUTE] route_after_critic -> FINAL
+  67.836s  [NODE] finalize done

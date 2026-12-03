@@ -1,0 +1,71 @@
+   0.210s  [NODE] intake done
+   0.332s  > supervisor started
+   0.386s      [LLM 1] from cache, in 1,944 / out 194 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process trees, command lines, and network connections for the alert HOLD-14 where lsass.exe is running from ...)
+                  action:  log_network_analyst({"request": "Analyze the process tree, command line arguments, user context, and outbound network connections for lsass.exe running outside System32 on host WS-...)
+   0.389s      [TOOL] record_plan: success (0.001s)
+   0.479s      > log_network_analyst started
+   0.540s          [LLM 2] from cache, in 1,566 / out 128 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Inspect processes related to lsass.exe running outside System32 on host WS-FIN-12. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.544s          [TOOL] record_plan: success (0.001s)
+   0.552s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.555s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.558s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.560s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.562s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.608s          [LLM 3] from cache, in 2,374 / out 34 tokens
+                      action:  lookup_process({"pid": 5800})
+                      action:  lookup_process({"pid": 2000})
+   0.612s          [TOOL] lookup_process: success -> evidence LN-6 (0.002s)
+   0.614s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   0.653s          [LLM 4] from cache, in 2,736 / out 479 tokens
+                      text:    NSG
+                      action:  set_model_response("{\"benign_explanations\": [\"It is extremely rare/impossible for legitimate Windows Local Security Authority Subsystem Service (lsass.exe) to run from a user A...)
+   0.656s          [TOOL] set_model_response: returned findings (0.001s)
+   0.660s      < log_network_analyst finished
+   0.660s      [TOOL] log_network_analyst: returned findings (0.271s)
+   0.699s      [LLM 5] from cache, in 3,145 / out 90 tokens
+                  action:  threat_intel_analyst({"request": "Review the findings from log_network_analyst regarding alert HOLD-14 (lsass.exe running from C:\\Users\\kdavis\\AppData\\Roaming\\ with outbound co...)
+   0.780s      > threat_intel_analyst started
+   0.817s          [LLM 6] from cache, in 2,232 / out 86 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints via get_technique, check indicator history, and check host history. 3. Submit the final threat intel assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.820s          [TOOL] record_plan: success (0.001s)
+   0.821s          [TOOL] get_specialist_findings: success (0.001s)
+   0.823s          [TOOL] get_alert_indicators: success (0.001s)
+   0.869s          [LLM 7] from cache, in 3,407 / out 113 tokens
+                      action:  get_technique({"technique_id": "T1036.005"})
+                      action:  get_technique({"technique_id": "T1571"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.177"})
+                      action:  check_host_history({"host": "WS-FIN-12"})
+   0.872s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.873s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.875s          [TOOL] check_indicator_history: success (0.002s)
+   0.878s          [TOOL] check_host_history: success (0.001s)
+   0.918s          [LLM 8] from cache, in 3,987 / out 432 tokens
+                      action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"LN-2\", \"LN-6\", \"TI-1\"], \"tactic\": \"stealth\", \"confidence\": \"high\", \"technique_id\": \"T1036.005\", \"name...)
+   0.921s          [TOOL] set_model_response: returned findings (0.001s)
+   0.924s      < threat_intel_analyst finished
+   0.925s      [TOOL] threat_intel_analyst: returned findings (0.224s)
+   0.963s      [LLM 9] from cache, in 4,270 / out 689 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"signal\": \"strong\", \"description\": \"A process named lsass.exe (PID 5800) is executing from C:\\\\Users\\\\kdavis\\\\AppData\\\\Roam...)
+   0.966s      [TOOL] set_model_response: None (0.001s)
+   0.970s  < supervisor finished
+   1.050s  [ROUTE] check_findings -> OK
+   1.127s  > report_writer started
+   5.568s      [LLM 10] 4.438s, in 2,119 / out 720 tokens
+                  text:    { "alert_id": "HOLD-14", "severity": "high", "summary": "EDR reported an alert for lsass.exe running from a user profile on host WS-FIN-12. Verification confirms that a process named lsass.exe (PID 5800) is executing fro...
+   5.571s  < report_writer finished
+   5.682s  [CHECK] check_report: 0 issue(s)
+   5.762s  > critic started
+   8.396s      [LLM 11] 2.631s, in 1,918 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   8.398s  < critic finished
+   8.479s  [ROUTE] route_after_critic -> FINAL
+   8.570s  [NODE] finalize done

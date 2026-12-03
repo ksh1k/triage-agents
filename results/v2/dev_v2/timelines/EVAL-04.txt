@@ -1,0 +1,107 @@
+   0.166s  [NODE] intake done
+   0.249s  > supervisor started
+   0.270s      [LLM 1] from cache, in 1,939 / out 157 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and potential defense evasion or recovery manipulation on SRV-FS-02.\\n2....)
+                  action:  log_network_analyst({"request": "Analyze process events and command lines on SRV-FS-02 for EVAL-04. Look for defense evasion, backup deletion, shadow copy deletion, or security too...)
+   0.272s      [TOOL] record_plan: success (0.001s)
+   0.365s      > log_network_analyst started
+   0.381s          [LLM 2] from cache, in 1,552 / out 113 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Look up specific suspicious processes if identified. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.385s          [TOOL] record_plan: success (0.001s)
+   0.386s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.389s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3, LN-4 (0.002s)
+   0.391s          [TOOL] summarize_network: no_connections (0.001s)
+   0.392s          [TOOL] check_beaconing: no_connections (0.001s)
+   0.394s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.412s          [LLM 3] from cache, in 2,407 / out 34 tokens
+                      action:  lookup_process({"pid": 5200})
+                      action:  lookup_process({"pid": 5240})
+   0.417s          [TOOL] lookup_process: success -> evidence LN-5 (0.003s)
+   0.419s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.437s          [LLM 4] from cache, in 2,912 / out 522 tokens
+                      action:  set_model_response("{\"gaps\": [\"No network activity or DNS queries were recorded in this alert, suggesting either local execution via PsExec without callback or missing network ...)
+   0.440s          [TOOL] set_model_response: returned findings (0.001s)
+   0.444s      < log_network_analyst finished
+   0.445s      [TOOL] log_network_analyst: returned findings (0.171s)
+   0.466s      [LLM 5] from cache, in 3,088 / out 63 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (PsExec execution, shadow copy deletion, log clearing, Defender disabling, recovery disabling) to ATT&CK ...)
+   0.556s      > threat_intel_analyst started
+   0.577s          [LLM 6] from cache, in 2,205 / out 74 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check ATT&CK techniques and indicator histories. 3. Submit final assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.580s          [TOOL] record_plan: success (0.001s)
+   0.581s          [TOOL] get_specialist_findings: success (0.001s)
+   0.583s          [TOOL] get_alert_indicators: success (0.001s)
+   0.643s          [LLM 7] from cache, in 3,361 / out 132 tokens
+                      action:  get_technique({"technique_id": "T1569.002"})
+                      action:  get_technique({"technique_id": "T1490"})
+                      action:  get_technique({"technique_id": "T1070.001"})
+                      action:  get_technique({"technique_id": "T1562.001"})
+                      action:  check_host_history({"host": "SRV-FS-02"})
+   0.646s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.648s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.649s          [TOOL] get_technique: revoked (0.001s)
+   0.650s          [TOOL] get_technique: revoked (0.0s)
+   0.704s          [TOOL] check_host_history: success (0.054s)
+   0.732s          [LLM 8] from cache, in 4,068 / out 52 tokens
+                      action:  get_technique({"technique_id": "T1685.005"})
+                      action:  get_technique({"technique_id": "T1685"})
+   0.737s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.738s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.768s          [LLM 9] from cache, in 4,524 / out 112 tokens
+                      action:  check_technique_history({"technique_id": "T1569.002"})
+                      action:  check_technique_history({"technique_id": "T1490"})
+                      action:  check_technique_history({"technique_id": "T1685.005"})
+                      action:  check_technique_history({"technique_id": "T1685"})
+   0.775s          [TOOL] check_technique_history: success (0.004s)
+   0.778s          [TOOL] check_technique_history: success -> evidence TI-5 (0.002s)
+   0.782s          [TOOL] check_technique_history: success -> evidence TI-6 (0.002s)
+   0.784s          [TOOL] check_technique_history: success (0.002s)
+   0.816s          [LLM 10] from cache, in 4,972 / out 599 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of host SRV-FS-02 confirms malicious post-exploitation/ransomware preparation activity via PsExec execution (T1569.002), volume shadow...)
+   0.819s          [TOOL] set_model_response: returned findings (0.001s)
+   0.823s      < threat_intel_analyst finished
+   0.824s      [TOOL] threat_intel_analyst: returned findings (0.355s)
+   0.851s      [LLM 11] from cache, in 4,420 / out 864 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert exhibits classic ransomware precursor behavior. Within two minutes on host SRV-FS-02, commands were executed via PsExec (L...)
+   0.854s      [TOOL] set_model_response: None (0.001s)
+   0.859s  < supervisor finished
+   0.976s  [ROUTE] check_findings -> OK
+   1.107s  > report_writer started
+   6.399s      [LLM 12] 5.289s, in 2,464 / out 1,026 tokens
+                  text:    { "alert_id": "EVAL-04", "severity": "critical", "summary": "Alert EVAL-04 reports multiple defense evasion and system recovery impairment commands executed within two minutes on host SRV-FS-02. The alerting tool flagged...
+   6.402s  < report_writer finished
+   6.489s  [CHECK] check_report: 0 issue(s)
+   6.574s  > critic started
+   9.433s      [LLM 13] 2.856s, in 2,277 / out 66 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "invalid_technique_id", "detail": "Technique T1685.005 is not a valid MITRE ATT&CK technique ID." } ] }
+   9.435s  < critic finished
+   9.521s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   9.605s  > report_writer started
+  12.082s      [LLM 14] 2.474s, in 3,542 / out 1,018 tokens
+                  text:    { "alert_id": "EVAL-04", "severity": "critical", "summary": "Alert EVAL-04 reports multiple defense evasion and system recovery impairment commands executed within two minutes on host SRV-FS-02. The alerting tool flagged...
+  12.085s  < report_writer finished
+  12.180s  [CHECK] check_report: 2 issue(s) (invalid_technique_id)
+  12.265s  > critic started
+  13.194s      [LLM 15] 0.926s, in 2,359 / out 135 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "invalid_technique_id", "detail": "T1070.001 was revoked in ATT&CK v20.1; the replacement is T1685.005." }, { "kind": "invalid_technique_id", "detail": "T1562.001 was revoked ...
+  13.196s  < critic finished
+  13.283s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  13.369s  > report_writer started
+  17.321s      [WAIT] 3.93s to stay under the requests-per-minute limit
+  27.634s      [LLM 16] 10.312s, in 3,676 / out 1,017 tokens
+                  text:    { "alert_id": "EVAL-04", "severity": "critical", "summary": "Alert EVAL-04 reports multiple defense evasion and system recovery impairment commands executed within two minutes on host SRV-FS-02. The alerting tool flagged...
+  27.637s  < report_writer finished
+  27.722s  [CHECK] check_report: 0 issue(s)
+  27.806s  > critic started
+  27.824s      [LLM 17] from cache, in 2,277 / out 66 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "invalid_technique_id", "detail": "Technique T1685.005 is not a valid MITRE ATT&CK technique ID." } ] }
+  27.826s  < critic finished
+  27.910s  [ROUTE] route_after_critic -> FINAL
+  27.997s  [NODE] finalize done

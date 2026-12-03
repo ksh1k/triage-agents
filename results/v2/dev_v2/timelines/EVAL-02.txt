@@ -1,0 +1,88 @@
+   0.175s  [NODE] intake done
+   0.260s  > supervisor started
+   0.279s      [LLM 1] from cache, in 2,003 / out 193 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and DNS activity for rundll32.exe and upd.dll on WS-...)
+                  action:  log_network_analyst({"request": "Investigate process execution and network connections associated with rundll32.exe loading upd.dll on host WS-FIN-11. Look for command lines, proce...)
+   0.282s      [TOOL] record_plan: success (0.001s)
+   0.363s      > log_network_analyst started
+   0.384s          [LLM 2] from cache, in 1,563 / out 135 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS for WS-FIN-11. 2. Lookup specific processes related to rundll32.exe and upd.dll to examine command lines and details. 3. Formulate findings and call set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.387s          [TOOL] record_plan: success (0.001s)
+   0.390s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.002s)
+   0.394s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.003s)
+   0.398s          [TOOL] summarize_network: success -> evidence LN-4 (0.002s)
+   0.402s          [TOOL] check_beaconing: success -> evidence LN-5 (0.004s)
+   0.405s          [TOOL] analyze_dns: success -> evidence LN-6 (0.002s)
+   0.426s          [LLM 3] from cache, in 2,752 / out 17 tokens
+                      action:  lookup_process({"pid": 6120})
+   0.431s          [TOOL] lookup_process: success -> evidence LN-7 (0.003s)
+   0.451s          [LLM 4] from cache, in 3,079 / out 535 tokens
+                      action:  set_model_response("{\"findings\": [{\"evidence_ids\": [\"LN-2\", \"LN-7\"], \"technique_hints\": [\"T1218.011\"], \"description\": \"rundll32.exe executed from explorer.exe (PID ...)
+   0.455s          [TOOL] set_model_response: returned findings (0.002s)
+   0.459s      < log_network_analyst finished
+   0.460s      [TOOL] log_network_analyst: returned findings (0.177s)
+   0.493s      [LLM 5] from cache, in 3,337 / out 102 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Map the findings from log_network_analyst (rundll32 loading DLL from user-writable AppData folder, command-line discovery commands like whoami/...)
+   0.594s      > threat_intel_analyst started
+   0.624s          [LLM 6] from cache, in 2,244 / out 90 tokens
+                      plan:    1. Retrieve specialist findings and alert indicators. 2. Look up technique IDs via get_technique for the hints, check indicator history, and check host history. 3. Map techniques and format final response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.628s          [TOOL] record_plan: success (0.001s)
+   0.630s          [TOOL] get_specialist_findings: success (0.001s)
+   0.633s          [TOOL] get_alert_indicators: success (0.002s)
+   0.667s          [LLM 7] from cache, in 3,667 / out 302 tokens
+                      action:  get_technique({"technique_id": "T1218.011"})
+                      action:  get_technique({"technique_id": "T1033"})
+                      action:  get_technique({"technique_id": "T1087"})
+                      action:  get_technique({"technique_id": "T1482"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "cdn-sync.badupdate.example"})
+                      action:  check_indicator_history({"value": "198.51.100.23", "indicator_type": "ip"})
+                      action:  check_indicator_history({"value": "bca1dfbfc7a96add27f609bb1db0f350094ebf938b0be6d890216855e6fff803", "indicator_type": "sha256"})
+                      action:  check_host_history({"host": "WS-FIN-11"})
+   0.672s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.673s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.675s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.697s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.699s          [TOOL] get_technique: success -> evidence TI-5 (0.001s)
+   0.702s          [TOOL] check_indicator_history: success -> evidence TI-6 (0.002s)
+   0.705s          [TOOL] check_indicator_history: success -> evidence TI-7 (0.002s)
+   0.710s          [TOOL] check_indicator_history: success (0.002s)
+   0.712s          [TOOL] check_host_history: success (0.002s)
+   0.744s          [LLM 8] from cache, in 5,340 / out 699 tokens
+                      action:  set_model_response("{\"history\": [{\"description\": \"Indicator domain cdn-sync.badupdate.example matched a past true_positive alert (PA-2026-0901) involving rundll32 loading a D...)
+   0.749s          [TOOL] set_model_response: returned findings (0.002s)
+   0.754s      < threat_intel_analyst finished
+   0.755s      [TOOL] threat_intel_analyst: returned findings (0.26s)
+   0.790s      [LLM 9] from cache, in 5,065 / out 1,111 tokens
+                  action:  set_model_response("{\"techniques\": [{\"name\": \"Rundll32\", \"evidence_ids\": [\"LN-2\", \"LN-7\", \"TI-1\"], \"tactic\": \"defense-evasion\", \"confidence\": \"high\", \"techn...)
+   0.793s      [TOOL] set_model_response: None (0.001s)
+   0.798s  < supervisor finished
+   0.890s  [ROUTE] check_findings -> OK
+   0.986s  > report_writer started
+   6.480s      [LLM 10] 5.491s, in 2,980 / out 1,151 tokens
+                  text:    { "alert_id": "EVAL-02", "severity": "critical", "summary": "Alert EVAL-02 on host WS-FIN-11 shows an active compromise involving rundll32.exe executing a DLL from a user-writable AppData folder, followed by local discov...
+   6.483s  < report_writer finished
+   6.568s  [CHECK] check_report: 1 issue(s) (wrong_tactic)
+   6.651s  > critic started
+   9.582s      [LLM 11] 2.928s, in 2,683 / out 84 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1218.011 'Rundll32' belongs to stealth (Stealth) in ATT&CK v20.1, not 'defense-evasion'." } ] }
+   9.584s  < critic finished
+   9.671s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   9.757s  > report_writer started
+  19.055s      [LLM 12] 9.295s, in 4,243 / out 1,139 tokens
+                  text:    { "alert_id": "EVAL-02", "severity": "critical", "summary": "Alert EVAL-02 on host WS-FIN-11 shows an active compromise involving rundll32.exe executing a DLL from a user-writable AppData folder, followed by local discov...
+  19.058s  < report_writer finished
+  19.141s  [CHECK] check_report: 0 issue(s)
+  19.225s  > critic started
+  19.772s      [LLM 13] 0.544s, in 2,637 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  19.775s  < critic finished
+  19.863s  [ROUTE] route_after_critic -> FINAL
+  19.950s  [NODE] finalize done

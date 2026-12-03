@@ -1,0 +1,85 @@
+   0.246s  [NODE] intake done
+   0.333s  > supervisor started
+   0.398s      [LLM 1] from cache, in 1,942 / out 158 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and activity logs since there are process and network logs b...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, and network connections for host WS-OPS-22 regarding bitsadmin downloading an executable to ProgramData, foll...)
+   0.401s      [TOOL] record_plan: success (0.001s)
+   0.503s      > log_network_analyst started
+   0.537s          [LLM 2] from cache, in 1,555 / out 143 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to locate bitsadmin and the scheduled task creation.\\n2. Summarize network, check beaconing, an...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.540s          [TOOL] record_plan: success (0.001s)
+   0.542s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.544s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.002s)
+   0.546s          [TOOL] summarize_network: success -> evidence LN-4 (0.001s)
+   0.548s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.549s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.586s          [LLM 3] from cache, in 2,522 / out 51 tokens
+                      action:  lookup_process({"pid": 7310})
+                      action:  lookup_process({"pid": 7320})
+                      action:  lookup_process({"pid": 7330})
+   0.590s          [TOOL] lookup_process: success -> evidence LN-6 (0.002s)
+   0.592s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   0.594s          [TOOL] lookup_process: success -> evidence LN-8 (0.001s)
+   0.643s          [LLM 4] from cache, in 3,073 / out 377 tokens
+                      action:  set_model_response("{\"gaps\": [\"No further outbound network connections or C2 activity captured beyond the initial download.\"], \"benign_explanations\": [\"Software deployment ...)
+   0.646s          [TOOL] set_model_response: returned findings (0.001s)
+   0.649s      < log_network_analyst finished
+   0.650s      [TOOL] log_network_analyst: returned findings (0.247s)
+   0.687s      [LLM 5] from cache, in 3,156 / out 45 tokens
+                  action:  threat_intel_analyst({"request": "Review findings for alert HOLD-05, map techniques using ATT&CK v20.1, and check past alert history."})
+   0.774s      > threat_intel_analyst started
+   0.820s          [LLM 6] from cache, in 2,187 / out 77 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity, indicator history, and host history. 3. Submit final structured assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.823s          [TOOL] record_plan: success (0.001s)
+   0.824s          [TOOL] get_specialist_findings: success (0.001s)
+   0.826s          [TOOL] get_alert_indicators: success (0.001s)
+   0.866s          [LLM 7] from cache, in 3,410 / out 141 tokens
+                      action:  get_technique({"technique_id": "T1197"})
+                      action:  get_technique({"technique_id": "T1053.005"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.140"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "up.exe"})
+                      action:  check_host_history({"host": "WS-OPS-22"})
+   0.870s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.871s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.873s          [TOOL] check_indicator_history: success (0.002s)
+   0.875s          [TOOL] check_indicator_history: success (0.001s)
+   0.877s          [TOOL] check_host_history: success (0.001s)
+   0.915s          [LLM 8] from cache, in 4,031 / out 435 tokens
+                      action:  set_model_response("{\"history\": [{\"description\": \"External IP 203.0.113.140 had no prior history in alert records.\", \"evidence_ids\": [\"TI-1\"], \"signal\": \"benign\"}, {...)
+   0.918s          [TOOL] set_model_response: returned findings (0.001s)
+   0.922s      < threat_intel_analyst finished
+   0.922s      [TOOL] threat_intel_analyst: returned findings (0.233s)
+   0.961s      [LLM 9] from cache, in 4,385 / out 678 tokens
+                  action:  set_model_response("{\"history\": [{\"description\": \"External IP 203.0.113.140 had no prior history in alert records.\", \"evidence_ids\": [\"TI-1\"], \"signal\": \"benign\"}, {...)
+   0.964s      [TOOL] set_model_response: None (0.001s)
+   0.968s  < supervisor finished
+   1.058s  [ROUTE] check_findings -> OK
+   1.146s  > report_writer started
+   5.525s      [LLM 10] 4.377s, in 2,320 / out 665 tokens
+                  text:    { "alert_id": "HOLD-05", "severity": "high", "summary": "Host WS-OPS-22 experienced malicious post-exploitation activity involving the use of bitsadmin.exe to download an executable from an external IP address into C:\\P...
+   5.528s  < report_writer finished
+   5.614s  [CHECK] check_report: 1 issue(s) (wrong_tactic)
+   5.699s  > critic started
+   8.855s      [LLM 11] 3.153s, in 2,053 / out 86 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1197 'BITS Jobs' uses tactic 'defense-evasion' in the draft, but in ATT&CK v20.1 it belongs to stealth, persistence, or execution (TI-1)." } ] }
+   8.857s  < critic finished
+   8.943s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   9.029s  > report_writer started
+  10.712s      [LLM 12] 1.681s, in 3,103 / out 647 tokens
+                  text:    { "alert_id": "HOLD-05", "severity": "high", "summary": "Host WS-OPS-22 experienced post-exploitation activity involving bitsadmin.exe downloading an executable from an external IP address into C:\\ProgramData\\up.exe. T...
+  10.715s  < report_writer finished
+  10.803s  [CHECK] check_report: 0 issue(s)
+  10.888s  > critic started
+  15.618s      [WAIT] 4.73s to stay under the requests-per-minute limit
+  16.271s      [LLM 13] 0.653s, in 2,000 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  16.274s  < critic finished
+  16.360s  [ROUTE] route_after_critic -> FINAL
+  16.447s  [NODE] finalize done

@@ -1,0 +1,77 @@
+   0.156s  [NODE] intake done
+   0.232s  > supervisor started
+   3.421s      [LLM 1] 3.172s, in 1,937 / out 151 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and beaconing behavior for WS-OPS-40 related to alert HOLD-1...)
+                  action:  log_network_analyst({"request": "Analyze the process events, network connections (specifically HTTPS polling/beaconing at regular intervals), and DNS queries associated with host W...)
+   3.424s      [TOOL] record_plan: success (0.001s)
+   3.545s      > log_network_analyst started
+   6.579s          [LLM 2] 3.019s, in 1,552 / out 102 tokens
+                      plan:    1. Get activity overview and analyze process tree for host WS-OPS-40. 2. Summarize network, check beaconing, and analyze DNS queries. 3. Lookup any suspicious PIDs identified. 4. Submit final structured response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+   6.582s          [TOOL] record_plan: success (0.001s)
+   6.583s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   6.585s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   6.587s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   7.139s          [WAIT] 0.52s to stay under the requests-per-minute limit
+   7.691s          [LLM 3] 0.551s, in 2,119 / out 21 tokens
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   7.695s          [TOOL] check_beaconing: success -> evidence LN-4 (0.002s)
+   7.696s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   9.425s          [WAIT] 1.71s to stay under the requests-per-minute limit
+   9.877s          [LLM 4] 0.451s, in 2,357 / out 17 tokens
+                      action:  lookup_process({"pid": 1200})
+   9.880s          [TOOL] lookup_process: success -> evidence LN-6 (0.002s)
+  12.008s          [WAIT] 2.1s to stay under the requests-per-minute limit
+  13.273s          [LLM 5] 1.264s, in 2,528 / out 347 tokens
+                      action:  set_model_response("{\"gaps\": [\"Process memory analysis or inspection of the service configuration associated with svchost.exe (-k netsvcs) to confirm which exact service DLL is...)
+  13.275s          [TOOL] set_model_response: returned findings (0.001s)
+  13.279s      < log_network_analyst finished
+  13.280s      [TOOL] log_network_analyst: returned findings (9.855s)
+  13.864s      [WAIT] 0.55s to stay under the requests-per-minute limit
+  14.634s      [LLM 6] 0.77s, in 2,894 / out 64 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (svchost.exe regular HTTPS polling / potential beaconing to update.os-vendor.example) to MITRE ATT&CK tec...)
+  14.714s      > threat_intel_analyst started
+  15.622s          [WAIT] 0.88s to stay under the requests-per-minute limit
+  18.298s          [LLM 7] 2.676s, in 2,206 / out 78 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator/host history. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  18.301s          [TOOL] record_plan: success (0.001s)
+  18.303s          [TOOL] get_specialist_findings: success (0.001s)
+  18.305s          [TOOL] get_alert_indicators: success (0.001s)
+  19.145s          [LLM 8] 0.82s, in 3,173 / out 118 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  check_indicator_history({"value": "update.os-vendor.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "192.0.2.10"})
+                      action:  check_host_history({"host": "WS-OPS-40"})
+  19.148s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  19.151s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.002s)
+  19.153s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.002s)
+  19.155s          [TOOL] check_host_history: success (0.001s)
+  19.404s          [WAIT] 0.21s to stay under the requests-per-minute limit
+  21.306s          [LLM 9] 1.902s, in 3,787 / out 399 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of the alert on host WS-OPS-40 shows regular HTTPS polling from svchost.exe (PID 1200) to update.os-vendor.example (192.0.2.10:443) ev...)
+  21.309s          [TOOL] set_model_response: returned findings (0.001s)
+  21.313s      < threat_intel_analyst finished
+  21.314s      [TOOL] threat_intel_analyst: returned findings (6.678s)
+  21.619s      [WAIT] 0.28s to stay under the requests-per-minute limit
+  23.546s      [LLM 10] 1.926s, in 3,961 / out 657 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"signal\": \"moderate\", \"evidence_ids\": [\"LN-1\", \"LN-3\", \"LN-4\", \"LN-6\"], \"description\": \"Host WS-OPS-40 exhibited periodic...)
+  23.549s      [TOOL] set_model_response: None (0.001s)
+  23.554s  < supervisor finished
+  23.637s  [ROUTE] check_findings -> OK
+  23.719s  > report_writer started
+  25.003s      [WAIT] 1.28s to stay under the requests-per-minute limit
+  28.995s      [LLM 11] 3.991s, in 1,919 / out 623 tokens
+                  text:    { "alert_id": "HOLD-10", "severity": "informational", "summary": "Alert HOLD-10 on host WS-OPS-40 flagged periodic HTTPS connections resembling beaconing. Investigation confirms the activity originates from legitimate OS...
+  28.998s  < report_writer finished
+  29.077s  [CHECK] check_report: 0 issue(s)
+  29.156s  > critic started
+  31.902s      [LLM 12] 2.743s, in 1,626 / out 6 tokens
+                  text:    {"verdict":"approve"}
+  31.904s  < critic finished
+  31.987s  [ROUTE] route_after_critic -> FINAL
+  32.067s  [NODE] finalize done

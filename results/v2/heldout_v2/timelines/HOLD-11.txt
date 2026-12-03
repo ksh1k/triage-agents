@@ -1,0 +1,86 @@
+   0.161s  [NODE] intake done
+   0.272s  > supervisor started
+   0.324s      [LLM 1] from cache, in 1,998 / out 143 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees and command lines for vendor_updater.exe.\\n2. Skip static_analyst because there is no file s...)
+                  action:  log_network_analyst({"request": "Examine process trees and command lines for vendor_updater.exe on WS-ENG-07. Focus on parent-child relationships and execution context."})
+   0.327s      [TOOL] record_plan: success (0.001s)
+   0.440s      > log_network_analyst started
+   0.498s          [LLM 2] from cache, in 1,546 / out 131 tokens
+                      plan:    1. Get activity overview and analyze process tree for WS-ENG-07. 2. Summarize network, check beaconing, and analyze DNS. 3. Lookup process details for vendor_updater.exe and any related suspicious PIDs. 4. Set final structured model response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.504s          [TOOL] record_plan: success (0.002s)
+   0.506s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.509s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.514s          [TOOL] summarize_network: no_connections (0.001s)
+   0.516s          [TOOL] check_beaconing: no_connections (0.001s)
+   0.518s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.581s          [LLM 3] from cache, in 2,040 / out 17 tokens
+                      action:  lookup_process({"pid": 3300})
+   0.585s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+   0.628s          [LLM 4] from cache, in 2,215 / out 246 tokens
+                      action:  set_model_response("{\"gaps\": [\"No network or DNS logs associated with this alert to verify outbound update check activity.\"], \"summary\": \"Process analysis of WS-ENG-07 show...)
+   0.632s          [TOOL] set_model_response: returned findings (0.001s)
+   0.636s      < log_network_analyst finished
+   0.637s      [TOOL] log_network_analyst: returned findings (0.309s)
+   0.678s      [LLM 5] from cache, in 2,683 / out 39 tokens
+                  action:  threat_intel_analyst({"request": "Review findings for alert HOLD-11. Check historical alerts and confirm ATT&CK techniques if any."})
+   0.773s      > threat_intel_analyst started
+   0.816s          [LLM 6] from cache, in 2,181 / out 80 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique definitions and indicator/host histories. 3. Map techniques with proper evidence and submit final assessment via set_model_response.
+   0.820s          [TOOL] get_specialist_findings: success (0.001s)
+   0.823s          [TOOL] get_alert_indicators: success (0.001s)
+   0.824s          [TOOL] record_plan: success (0.001s)
+   0.871s          [LLM 7] from cache, in 2,930 / out 145 tokens
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "6666666666666666666666666666666666666666666666666666666666666666"})
+                      action:  check_indicator_history({"value": "vendor_updater.exe", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "WS-ENG-07"})
+   0.875s          [TOOL] check_indicator_history: success -> evidence TI-1 (0.002s)
+   0.877s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.002s)
+   0.879s          [TOOL] check_host_history: success (0.001s)
+   0.917s          [LLM 8] from cache, in 3,459 / out 201 tokens
+                      action:  set_model_response("{\"gaps\": [\"No network connection logs or DNS queries to verify update check traffic, though process execution is entirely standard.\"], \"agent\": \"threat_...)
+   0.920s          [TOOL] set_model_response: returned findings (0.001s)
+   0.924s      < threat_intel_analyst finished
+   0.924s      [TOOL] threat_intel_analyst: returned findings (0.244s)
+   0.962s      [LLM 9] from cache, in 3,377 / out 546 tokens
+                  action:  set_model_response("{\"history\": [{\"signal\": \"benign\", \"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\"], \"description\": \"Process analysis of WS-ENG-07 shows vendor_updater...)
+   0.965s      [TOOL] set_model_response: None (0.001s)
+   0.971s  < supervisor finished
+   1.056s  [ROUTE] check_findings -> OK
+   1.137s  > report_writer started
+   5.332s      [LLM 10] 4.192s, in 1,849 / out 406 tokens
+                  text:    { "alert_id": "HOLD-11", "severity": "informational", "summary": "Alert HOLD-11 on host WS-ENG-07 reported an updater executable with a high-entropy resource section, as reported by EDR (AL-1). Log and threat intelligenc...
+   5.335s  < report_writer finished
+   5.426s  [CHECK] check_report: 0 issue(s)
+   5.509s  > critic started
+   8.924s      [LLM 11] 3.412s, in 1,477 / out 190 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to informational, but the severity policy specifies that signed system files or past false positives with no strong new evidenc...
+   8.927s  < critic finished
+   9.007s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   9.088s  > report_writer started
+  10.420s      [LLM 12] 1.329s, in 2,439 / out 403 tokens
+                  text:    { "alert_id": "HOLD-11", "severity": "informational", "summary": "Alert HOLD-11 on host WS-ENG-07 reported an updater executable with a high-entropy resource section, as reported by EDR (AL-1). Log and threat intelligenc...
+  10.423s  < report_writer finished
+  10.504s  [CHECK] check_report: 0 issue(s)
+  10.583s  > critic started
+  10.614s      [LLM 13] from cache, in 1,477 / out 190 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to informational, but the severity policy specifies that signed system files or past false positives with no strong new evidenc...
+  10.616s  < critic finished
+  10.694s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  10.773s  > report_writer started
+  10.795s      [LLM 14] from cache, in 2,439 / out 403 tokens
+                  text:    { "alert_id": "HOLD-11", "severity": "informational", "summary": "Alert HOLD-11 on host WS-ENG-07 reported an updater executable with a high-entropy resource section, as reported by EDR (AL-1). Log and threat intelligenc...
+  10.797s  < report_writer finished
+  10.875s  [CHECK] check_report: 0 issue(s)
+  10.953s  > critic started
+  10.957s      [LLM 15] from cache, in 1,477 / out 190 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to informational, but the severity policy specifies that signed system files or past false positives with no strong new evidenc...
+  10.959s  < critic finished
+  11.037s  [ROUTE] route_after_critic -> FINAL
+  11.120s  [NODE] finalize done

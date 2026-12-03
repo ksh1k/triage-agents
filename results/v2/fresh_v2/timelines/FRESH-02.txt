@@ -1,0 +1,90 @@
+   0.174s  [NODE] intake done
+   0.314s  > supervisor started
+   0.358s      [LLM 1] from cache, in 1,947 / out 165 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, beaconing, and DNS anomalies for FRESH-02. Skip static_analy...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, network connections, beaconing intervals, and DNS queries for alert FRESH-02 on host SRV-BKP-02 regarding...)
+   0.362s      [TOOL] record_plan: success (0.001s)
+   0.495s      > log_network_analyst started
+   0.549s          [LLM 2] from cache, in 1,565 / out 121 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific suspicious processes involved in external network activity or multi-megabyte uploads. 3. Formulate structured findings and set model response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.555s          [TOOL] record_plan: success (0.002s)
+   0.557s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.562s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.004s)
+   0.564s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.002s)
+   0.566s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.571s          [TOOL] analyze_dns: success -> evidence LN-6 (0.003s)
+   0.627s          [LLM 3] from cache, in 2,481 / out 17 tokens
+                      action:  lookup_process({"pid": 2500})
+   0.630s          [TOOL] lookup_process: success -> evidence LN-7 (0.002s)
+   0.666s          [LLM 4] from cache, in 2,673 / out 463 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"gaps\": [\"Lack of visibility into endpoint file access or exact payload contents, though path and executable name stron...)
+   0.674s          [TOOL] set_model_response: returned findings (0.001s)
+   0.678s      < log_network_analyst finished
+   0.679s      [TOOL] log_network_analyst: returned findings (0.316s)
+   0.732s      [LLM 5] from cache, in 3,110 / out 73 tokens
+                  action:  threat_intel_analyst({"request": "Review the findings from log_network_analyst for alert FRESH-02 on SRV-BKP-02 (backupagent.exe uploading to backup.corp-vendor.example). Check past...)
+   0.836s      > threat_intel_analyst started
+   0.886s          [LLM 6] from cache, in 2,215 / out 86 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and technique history. 3. Confirm ATT&CK techniques via get_technique. 4. Submit final response via set_model_response.
+   0.891s          [TOOL] get_specialist_findings: success (0.001s)
+   0.894s          [TOOL] get_alert_indicators: success (0.002s)
+   0.895s          [TOOL] record_plan: success (0.001s)
+   0.948s          [LLM 7] from cache, in 3,394 / out 146 tokens
+                      action:  check_indicator_history({"value": "backup.corp-vendor.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"value": "203.0.113.80", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "SRV-BKP-02"})
+                      action:  get_technique({"technique_id": "T1041"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+   0.953s          [TOOL] check_indicator_history: success -> evidence TI-1 (0.002s)
+   0.956s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.002s)
+   0.958s          [TOOL] check_host_history: success (0.001s)
+   0.959s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.960s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   1.005s          [LLM 8] from cache, in 4,192 / out 403 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"techniques\": [], \"history\": [{\"signal\": \"benign\", \"description\": \"Domain backup.corp-vendor.example seen in p...)
+   1.008s          [TOOL] set_model_response: returned findings (0.001s)
+   1.014s      < threat_intel_analyst finished
+   1.014s      [TOOL] threat_intel_analyst: returned findings (0.276s)
+   1.056s      [LLM 9] from cache, in 4,310 / out 748 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"informational\", \"key_findings\": [{\"signal\": \"benign\", \"evidence_ids\": [\"LN-2\", \"LN-7\"], \"description\": \"Process ba...)
+   1.059s      [TOOL] set_model_response: None (0.001s)
+   1.063s  < supervisor finished
+   1.265s  [ROUTE] check_findings -> OK
+   1.358s  > report_writer started
+   5.616s      [LLM 10] 4.255s, in 2,307 / out 562 tokens
+                  text:    { "alert_id": "FRESH-02", "severity": "informational", "summary": "Alert FRESH-02 flagged fixed-interval multi-megabyte uploads to an external host from host SRV-BKP-02. Log and network analysis confirmed this activity o...
+   5.619s  < report_writer finished
+   5.709s  [CHECK] check_report: 0 issue(s)
+   5.798s  > critic started
+   9.752s      [LLM 11] 3.952s, in 1,869 / out 421 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The severity is set to informational, but the evidence shows multi-megabyte data uploads and beaconing patterns characteristic of backup operat...
+   9.755s  < critic finished
+   9.842s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   9.930s  > report_writer started
+  11.585s      [LLM 12] 1.652s, in 3,267 / out 577 tokens
+                  text:    { "alert_id": "FRESH-02", "severity": "informational", "summary": "Alert FRESH-02 flagged fixed-interval multi-megabyte uploads to an external host from host SRV-BKP-02. Log and network analysis confirmed this activity o...
+  11.588s  < report_writer finished
+  11.678s  [CHECK] check_report: 0 issue(s)
+  11.763s  > critic started
+  13.703s      [LLM 13] 1.937s, in 1,877 / out 487 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to informational, but the severity policy and evidence indicate authorized benign activity fits informational. However, the pol...
+  13.706s  < critic finished
+  13.792s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  13.876s  > report_writer started
+  15.538s      [LLM 14] 1.659s, in 3,341 / out 568 tokens
+                  text:    { "alert_id": "FRESH-02", "severity": "informational", "summary": "Alert FRESH-02 flagged fixed-interval multi-megabyte uploads to an external host from host SRV-BKP-02. Log and network analysis confirmed this activity o...
+  15.541s  < report_writer finished
+  15.627s  [CHECK] check_report: 0 issue(s)
+  15.710s  > critic started
+  16.457s      [LLM 15] 0.743s, in 1,876 / out 74 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to informational, but evidence shows multi-megabyte data exfiltration over the network and the severity policy permits up to cr...
+  16.459s  < critic finished
+  16.547s  [ROUTE] route_after_critic -> FINAL
+  16.634s  [NODE] finalize done

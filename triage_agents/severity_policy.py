@@ -49,7 +49,7 @@ with a past confirmed incident raises CONFIDENCE, not severity.
 
 
 POLICY_VERSIONS = {"v1", "v2", "v3"}
-DEFAULT_POLICY = "v2"
+DEFAULT_POLICY = "v3"  # chosen 2026-12-03 from the fresh-set comparison (results/v2/README.md)
 
 
 def policy_version() -> str:

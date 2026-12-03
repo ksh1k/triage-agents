@@ -1,0 +1,95 @@
+   0.171s  [NODE] intake done
+   0.293s  > supervisor started
+   0.320s      [LLM 1] from cache, in 1,949 / out 175 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, and network connections related to alert EVAL-08 on host WS-LEG-04.\\n2. Skip...)
+                  action:  log_network_analyst({"request": "Analyze the process events (count 3) and outbound network connection (count 1) for host WS-LEG-04 during the large outbound transfer of ~850 MB at ...)
+   0.325s      [TOOL] record_plan: success (0.001s)
+   0.414s      > log_network_analyst started
+   0.430s          [LLM 2] from cache, in 1,584 / out 121 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up the relevant PIDs involved in the large outbound transfer. 3. Analyze findings and submit structured response via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.434s          [TOOL] record_plan: success (0.001s)
+   0.436s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.438s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.440s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.441s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.442s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.468s          [LLM 3] from cache, in 2,378 / out 34 tokens
+                      action:  lookup_process({"pid": 4300})
+                      action:  lookup_process({"pid": 4310})
+   0.472s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.474s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   0.496s          [LLM 4] from cache, in 2,770 / out 436 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"summary\": \"On host WS-LEG-04, user LEG\\\\akhan initiated a sequence where 7-Zip was used to password-protect and arch...)
+   0.499s          [TOOL] set_model_response: returned findings (0.001s)
+   0.503s      < log_network_analyst finished
+   0.504s      [TOOL] log_network_analyst: returned findings (0.178s)
+   0.529s      [LLM 5] from cache, in 3,129 / out 105 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Review the findings from log_network_analyst (staging financial files with 7-Zip into C:\\\\Users\\\\Public\\\\q3.7z and exfiltrating ~850 MB v...)
+   0.616s      > threat_intel_analyst started
+   0.634s          [LLM 6] from cache, in 2,247 / out 70 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check techniques and indicator history. 3. Set model response with mapped techniques and findings.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.637s          [TOOL] record_plan: success (0.001s)
+   0.638s          [TOOL] get_specialist_findings: success (0.001s)
+   0.640s          [TOOL] get_alert_indicators: success (0.001s)
+   0.663s          [LLM 7] from cache, in 3,405 / out 114 tokens
+                      action:  get_technique({"technique_id": "T1560.001"})
+                      action:  get_technique({"technique_id": "T1041"})
+                      action:  check_indicator_history({"value": "198.51.100.200", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-LEG-04"})
+   0.666s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.667s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.669s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.002s)
+   0.672s          [TOOL] check_host_history: success (0.001s)
+   0.693s          [LLM 8] from cache, in 4,009 / out 28 tokens
+                      action:  search_attack({"query": "exfiltration over web service", "tactic": "exfiltration"})
+   0.696s          [TOOL] search_attack: success (0.001s)
+   0.717s          [LLM 9] from cache, in 4,614 / out 24 tokens
+                      action:  get_technique({"technique_id": "T1567"})
+   0.719s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.742s          [LLM 10] from cache, in 4,818 / out 25 tokens
+                      action:  search_attack({"tactic": "exfiltration", "query": "alternative protocol"})
+   0.745s          [TOOL] search_attack: success (0.001s)
+   0.766s          [LLM 11] from cache, in 5,429 / out 28 tokens
+                      action:  get_technique({"technique_id": "T1048.003"})
+   0.769s          [TOOL] get_technique: success -> evidence TI-5 (0.001s)
+   0.791s          [LLM 12] from cache, in 5,670 / out 418 tokens
+                      action:  set_model_response("{\"gaps\": [\"The precise origin/nature of user authentication or credential usage for LEG\\\\akhan (interactive session vs compromised account) is not capture...)
+   0.794s          [TOOL] set_model_response: error (0.001s)
+   0.815s          [LLM 13] from cache, in 6,209 / out 434 tokens
+                      action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"TI-3\"], \"signal\": \"strong\", \"description\": \"IP 198.51.100.200 seen in past true positive alert PA-2026-1110 ('Larg...)
+   0.820s          [TOOL] set_model_response: returned findings (0.001s)
+   0.824s      < threat_intel_analyst finished
+   0.824s      [TOOL] threat_intel_analyst: returned findings (0.293s)
+   0.847s      [LLM 14] from cache, in 4,455 / out 939 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"critical\", \"conflicts\": [], \"delegations\": [{\"called\": true, \"brief\": \"Analyze the process events (count 3) and outbound...)
+   0.850s      [TOOL] set_model_response: None (0.001s)
+   0.854s  < supervisor finished
+   0.933s  [ROUTE] check_findings -> OK
+   1.010s  > report_writer started
+   5.664s      [LLM 15] 4.652s, in 2,578 / out 699 tokens
+                  text:    { "alert_id": "EVAL-08", "severity": "critical", "summary": "Alert EVAL-08 indicates an active data exfiltration incident on host WS-LEG-04 at 02:13 local time. User LEG\\akhan used 7-Zip to archive financial shares into...
+   5.667s  < report_writer finished
+   5.714s  [CHECK] check_report: 0 issue(s)
+   5.756s  > critic started
+   8.192s      [LLM 16] 2.435s, in 2,058 / out 238 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 cites LN-3, LN-4, and LN-7, but none of these evidence sources state that port 443 implies unencrypted protocol usage or specify the ex...
+   8.194s  < critic finished
+   8.242s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   8.277s  > report_writer started
+  10.086s      [LLM 17] 1.807s, in 3,471 / out 675 tokens
+                  text:    { "alert_id": "EVAL-08", "severity": "critical", "summary": "Alert EVAL-08 indicates an active data exfiltration incident on host WS-LEG-04 at 02:13 local time, where user LEG\\akhan compressed financial files into C:\\U...
+  10.088s  < report_writer finished
+  10.124s  [CHECK] check_report: 0 issue(s)
+  10.160s  > critic started
+  10.714s      [LLM 18] 0.553s, in 2,034 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  10.717s  < critic finished
+  10.764s  [ROUTE] route_after_critic -> FINAL
+  10.802s  [NODE] finalize done

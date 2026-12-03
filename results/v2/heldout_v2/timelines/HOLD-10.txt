@@ -1,0 +1,71 @@
+   0.154s  [NODE] intake done
+   0.243s  > supervisor started
+   0.280s      [LLM 1] from cache, in 1,937 / out 151 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and beaconing behavior for WS-OPS-40 related to alert HOLD-1...)
+                  action:  log_network_analyst({"request": "Analyze the process events, network connections (specifically HTTPS polling/beaconing at regular intervals), and DNS queries associated with host W...)
+   0.285s      [TOOL] record_plan: success (0.001s)
+   0.367s      > log_network_analyst started
+   0.400s          [LLM 2] from cache, in 1,552 / out 102 tokens
+                      plan:    1. Get activity overview and analyze process tree for host WS-OPS-40. 2. Summarize network, check beaconing, and analyze DNS queries. 3. Lookup any suspicious PIDs identified. 4. Submit final structured response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+   0.408s          [TOOL] record_plan: success (0.006s)
+   0.410s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.412s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.414s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   0.448s          [LLM 3] from cache, in 2,119 / out 21 tokens
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.453s          [TOOL] check_beaconing: success -> evidence LN-4 (0.002s)
+   0.455s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   0.501s          [LLM 4] from cache, in 2,357 / out 17 tokens
+                      action:  lookup_process({"pid": 1200})
+   0.506s          [TOOL] lookup_process: success -> evidence LN-6 (0.002s)
+   0.548s          [LLM 5] from cache, in 2,528 / out 347 tokens
+                      action:  set_model_response("{\"gaps\": [\"Process memory analysis or inspection of the service configuration associated with svchost.exe (-k netsvcs) to confirm which exact service DLL is...)
+   0.551s          [TOOL] set_model_response: returned findings (0.001s)
+   0.578s      < log_network_analyst finished
+   0.579s      [TOOL] log_network_analyst: returned findings (0.293s)
+   0.624s      [LLM 6] from cache, in 2,894 / out 64 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (svchost.exe regular HTTPS polling / potential beaconing to update.os-vendor.example) to MITRE ATT&CK tec...)
+   0.723s      > threat_intel_analyst started
+   0.772s          [LLM 7] from cache, in 2,206 / out 78 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator/host history. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.778s          [TOOL] record_plan: success (0.001s)
+   0.779s          [TOOL] get_specialist_findings: success (0.001s)
+   0.781s          [TOOL] get_alert_indicators: success (0.001s)
+   0.839s          [LLM 8] from cache, in 3,173 / out 118 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  check_indicator_history({"value": "update.os-vendor.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "192.0.2.10"})
+                      action:  check_host_history({"host": "WS-OPS-40"})
+   0.843s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.846s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.002s)
+   0.849s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.002s)
+   0.851s          [TOOL] check_host_history: success (0.002s)
+   0.904s          [LLM 9] from cache, in 3,787 / out 399 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of the alert on host WS-OPS-40 shows regular HTTPS polling from svchost.exe (PID 1200) to update.os-vendor.example (192.0.2.10:443) ev...)
+   0.909s          [TOOL] set_model_response: returned findings (0.002s)
+   0.913s      < threat_intel_analyst finished
+   0.914s      [TOOL] threat_intel_analyst: returned findings (0.288s)
+   0.974s      [LLM 10] from cache, in 3,961 / out 657 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"signal\": \"moderate\", \"evidence_ids\": [\"LN-1\", \"LN-3\", \"LN-4\", \"LN-6\"], \"description\": \"Host WS-OPS-40 exhibited periodic...)
+   0.977s      [TOOL] set_model_response: None (0.001s)
+   0.981s  < supervisor finished
+   1.091s  [ROUTE] check_findings -> OK
+   1.214s  > report_writer started
+   4.040s      [WAIT] 2.82s to stay under the requests-per-minute limit
+   8.128s      [LLM 11] 4.088s, in 2,124 / out 602 tokens
+                  text:    { "alert_id": "HOLD-10", "severity": "informational", "summary": "Alert HOLD-10 on host WS-OPS-40 flagged regular HTTPS polling resembling C2 beaconing. Historical threat intelligence confirms this traffic to update.os-v...
+   8.131s  < report_writer finished
+   8.217s  [CHECK] check_report: 0 issue(s)
+   8.296s  > critic started
+   8.669s      [WAIT] 0.36s to stay under the requests-per-minute limit
+  11.591s      [LLM 12] 2.922s, in 1,814 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  11.594s  < critic finished
+  11.673s  [ROUTE] route_after_critic -> FINAL
+  11.753s  [NODE] finalize done

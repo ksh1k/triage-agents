@@ -1,0 +1,70 @@
+   0.222s  [NODE] intake done
+   0.321s  > supervisor started
+   0.370s      [LLM 1] from cache, in 1,954 / out 165 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and data transfer associated with HOLD-13 on WS-HR-02.\\n2. ...)
+                  action:  log_network_analyst({"request": "Investigate process events, command lines, and network connections for alert HOLD-13 on host WS-HR-02 involving renamed rclone uploading 2.1 GB ove...)
+   0.373s      [TOOL] record_plan: success (0.001s)
+   0.458s      > log_network_analyst started
+   0.492s          [LLM 2] from cache, in 1,553 / out 113 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific suspicious processes if identified. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.496s          [TOOL] record_plan: success (0.001s)
+   0.497s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.499s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.501s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.503s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.505s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.541s          [LLM 3] from cache, in 2,276 / out 17 tokens
+                      action:  lookup_process({"pid": 7700})
+   0.544s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.587s          [LLM 4] from cache, in 2,464 / out 344 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"gaps\": [\"Destination cloud service identity (e.g., MEGA, Google Drive, AWS S3) is not resolved via DNS since direct IP...)
+   0.590s          [TOOL] set_model_response: returned findings (0.001s)
+   0.593s      < log_network_analyst finished
+   0.594s      [TOOL] log_network_analyst: returned findings (0.22s)
+   0.631s      [LLM 5] from cache, in 2,924 / out 83 tokens
+                  action:  threat_intel_analyst({"request": "Map findings for HOLD-13 (renamed rclone uploading 2.1 GB of HR data from C:\\Users\\Public\\rc.exe to 198.51.100.210:443) to MITRE ATT&CK techniqu...)
+   0.731s      > threat_intel_analyst started
+   0.781s          [LLM 6] from cache, in 2,225 / out 70 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique IDs and indicator history. 3. Map techniques and provide final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.783s          [TOOL] record_plan: success (0.001s)
+   0.785s          [TOOL] get_specialist_findings: success (0.001s)
+   0.787s          [TOOL] get_alert_indicators: success (0.001s)
+   0.829s          [LLM 7] from cache, in 3,191 / out 138 tokens
+                      action:  get_technique({"technique_id": "T1567.002"})
+                      action:  get_technique({"technique_id": "T1041"})
+                      action:  get_technique({"technique_id": "T1078"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.210"})
+                      action:  check_host_history({"host": "WS-HR-02"})
+   0.833s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.834s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.835s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.837s          [TOOL] check_indicator_history: success (0.002s)
+   0.839s          [TOOL] check_host_history: success (0.001s)
+   0.886s          [LLM 8] from cache, in 3,929 / out 418 tokens
+                      action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"TI-1\"], \"description\": \"IP indicator 198.51.100.210 checked with no prior alert history.\", \"signal\": \"benign\"}, {...)
+   0.889s          [TOOL] set_model_response: returned findings (0.001s)
+   0.892s      < threat_intel_analyst finished
+   0.893s      [TOOL] threat_intel_analyst: returned findings (0.26s)
+   0.935s      [LLM 9] from cache, in 4,002 / out 709 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"critical\", \"history\": [{\"description\": \"IP indicator 198.51.100.210 checked with no prior alert history.\", \"signal\": \"be...)
+   0.937s      [TOOL] set_model_response: None (0.001s)
+   0.941s  < supervisor finished
+   1.020s  [ROUTE] check_findings -> OK
+   1.101s  > report_writer started
+   5.315s      [LLM 10] 4.211s, in 2,157 / out 693 tokens
+                  text:    { "alert_id": "HOLD-13", "severity": "critical", "summary": "Active data exfiltration was detected on host WS-HR-02 where a renamed rclone utility uploaded approximately 2.0 GB of HR data to an external destination over ...
+   5.318s  < report_writer finished
+   5.405s  [CHECK] check_report: 0 issue(s)
+   5.484s  > critic started
+   8.289s      [LLM 11] 2.802s, in 1,868 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+   8.291s  < critic finished
+   8.370s  [ROUTE] route_after_critic -> FINAL
+   8.451s  [NODE] finalize done

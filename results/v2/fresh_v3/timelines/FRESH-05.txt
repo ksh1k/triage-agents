@@ -1,0 +1,79 @@
+   0.072s  [NODE] intake done
+   0.110s  > supervisor started
+   2.095s      [LLM 1] 1.976s, in 1,941 / out 155 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, network connections, and DNS activity for alert FRESH-05. Skip static_analyst...)
+                  action:  log_network_analyst({"request": "Analyze the process tree, command lines, and network connections for alert FRESH-05 on host WS-SAL-27 involving hidden PowerShell with an encoded c...)
+   2.096s      [TOOL] record_plan: success (0.0s)
+   2.134s      > log_network_analyst started
+   4.292s          [LLM 2] 2.15s, in 1,552 / out 119 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Lookup specific suspicious processes identified in the process tree. 3. Analyze findings and submit structured response via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.294s          [TOOL] record_plan: success (0.001s)
+   4.297s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.002s)
+   4.303s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3, LN-4, LN-5 (0.006s)
+   4.305s          [TOOL] summarize_network: success -> evidence LN-6 (0.001s)
+   4.306s          [TOOL] check_beaconing: success -> evidence LN-7 (0.001s)
+   4.307s          [TOOL] analyze_dns: no_dns (0.0s)
+   4.807s          [WAIT] 0.47s to stay under the requests-per-minute limit
+   5.291s          [LLM 3] 0.484s, in 3,168 / out 17 tokens
+                      action:  lookup_process({"pid": 6300})
+   5.293s          [TOOL] lookup_process: success -> evidence LN-8 (0.001s)
+   6.970s          [WAIT] 1.65s to stay under the requests-per-minute limit
+   8.908s          [LLM 4] 1.938s, in 3,483 / out 472 tokens
+                      action:  set_model_response("{\"gaps\": [\"The final payload (s.ps1) contents and subsequent actions executed by the script after download are not captured in the immediate telemetry.\"], ...)
+   8.910s          [TOOL] set_model_response: returned findings (0.0s)
+   8.912s      < log_network_analyst finished
+   8.912s      [TOOL] log_network_analyst: returned findings (6.816s)
+   9.236s      [WAIT] 0.3s to stay under the requests-per-minute limit
+  10.855s      [LLM 5] 1.618s, in 3,516 / out 78 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (hidden window, base64-encoded command line, PowerShell download cradle via Net.WebClient, outbound netwo...)
+  10.891s      > threat_intel_analyst started
+  11.287s          [WAIT] 0.39s to stay under the requests-per-minute limit
+  13.162s          [LLM 6] 1.874s, in 2,220 / out 82 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for provided hints and check indicator/host history. 3. Map techniques with proper evidence and submit via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  13.164s          [TOOL] record_plan: success (0.001s)
+  13.165s          [TOOL] get_specialist_findings: success (0.001s)
+  13.166s          [TOOL] get_alert_indicators: success (0.001s)
+  13.367s          [WAIT] 0.17s to stay under the requests-per-minute limit
+  14.358s          [LLM 7] 0.99s, in 3,829 / out 170 tokens
+                      action:  get_technique({"technique_id": "T1059.001"})
+                      action:  get_technique({"technique_id": "T1027.010"})
+                      action:  get_technique({"technique_id": "T1564.003"})
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.250"})
+                      action:  check_host_history({"host": "WS-SAL-27"})
+  14.359s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  14.360s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  14.361s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  14.361s          [TOOL] get_technique: success -> evidence TI-4 (0.0s)
+  14.362s          [TOOL] check_indicator_history: success (0.001s)
+  14.363s          [TOOL] check_host_history: success (0.001s)
+  15.261s          [WAIT] 0.87s to stay under the requests-per-minute limit
+  17.033s          [LLM 8] 1.771s, in 4,730 / out 507 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"signal\": \"benign\", \"description\": \"IP 198.51.100.250 has no prior history in past alerts.\", \"evi...)
+  17.034s          [TOOL] set_model_response: returned findings (0.0s)
+  17.036s      < threat_intel_analyst finished
+  17.037s      [TOOL] threat_intel_analyst: returned findings (6.181s)
+  17.244s      [WAIT] 0.19s to stay under the requests-per-minute limit
+  21.952s      [LLM 9] 4.707s, in 5,202 / out 881 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"technique_hints\": [\"T1059.001\", \"T1027.010\", \"T1564.003\"], \"signal\": \"strong\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-8\...)
+  21.954s      [TOOL] set_model_response: None (0.0s)
+  21.957s  < supervisor finished
+  22.002s  [ROUTE] check_findings -> OK
+  22.038s  > report_writer started
+  25.749s      [LLM 10] 3.71s, in 2,798 / out 963 tokens
+                  text:    { "alert_id": "FRESH-05", "severity": "high", "summary": "Alert FRESH-05 was reported by EDR on host WS-SAL-27 as a hidden PowerShell process with an encoded command making a web request. Analysis confirms that explorer....
+  25.752s  < report_writer finished
+  25.800s  [CHECK] check_report: 0 issue(s)
+  25.836s  > critic started
+  27.782s      [LLM 11] 1.945s, in 2,570 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  27.784s  < critic finished
+  27.831s  [ROUTE] route_after_critic -> FINAL
+  27.868s  [NODE] finalize done

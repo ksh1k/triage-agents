@@ -1,0 +1,386 @@
+{
+ "alert_id": "HOLD-04",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: inhibit_recovery, log_clearing"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-04",
+  "severity": "critical",
+  "summary": "Alert HOLD-04 on host SRV-APP-03 involves critical ransomware precursor activity, including command execution from a user-writable folder via a service account, deletion of volume shadow copies and backup catalogs to inhibit system recovery, and clearing of the Windows System event log.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that backup catalogs and shadow copies were deleted and the system log was cleared on host SRV-APP-03.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Command interpreter cmd.exe executed C:\\Windows\\Temp\\c.bat under service account CORP\\svc-backup via services.exe on host SRV-APP-03.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Volume shadow copies were deleted using wmic.exe.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "Backup catalogs were deleted using wbadmin.exe.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The Windows System event log was cleared using wevtutil.exe.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.003",
+    "name": "Windows Command Shell",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-4",
+     "TI-3"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-APP-03 immediately from the network to prevent further unauthorized activity or ransomware deployment.",
+   "Collect and preserve forensic artifacts from host SRV-APP-03, including memory dumps and disk images.",
+   "Review the account activity and permissions for CORP\\svc-backup to identify potential credential compromise.",
+   "Hunt across other enterprise endpoints for similar execution of scripts from C:\\Windows\\Temp\\ and related deletion commands.",
+   "Tune detection rules to alert on executions of wmic shadowcopy delete, wbadmin delete catalog, and wevtutil cl System."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-APP-03: 'Backup catalog and shadow copies deleted; System log cleared'. Description: 'Three recovery-related commands within a minute.'",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user CORP\\svc-backup; command line 'cmd.exe /c C:\\\\Windows\\\\Temp\\\\c.bat'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6110 wmic.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wmic shadowcopy delete'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6120 wbadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wbadmin delete catalog -quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6130 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl System'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.003 'Windows Command Shell' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-04",
+  "severity": "critical",
+  "summary": "Alert HOLD-04 on host SRV-APP-03 involves critical ransomware precursor activity, including command execution from a user-writable folder via a service account, deletion of volume shadow copies and backup catalogs to inhibit system recovery, and clearing of the Windows System event log.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that backup catalogs and shadow copies were deleted and the system log was cleared on host SRV-APP-03.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Command interpreter cmd.exe executed C:\\Windows\\Temp\\c.bat under service account CORP\\svc-backup via services.exe on host SRV-APP-03.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Volume shadow copies were deleted using wmic.exe.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "Backup catalogs were deleted using wbadmin.exe.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The Windows System event log was cleared using wevtutil.exe.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.003",
+    "name": "Windows Command Shell",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-4",
+     "TI-3"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-APP-03 immediately from the network to prevent further unauthorized activity or ransomware deployment.",
+   "Collect and preserve forensic artifacts from host SRV-APP-03, including memory dumps and disk images.",
+   "Review the account activity and permissions for CORP\\svc-backup to identify potential credential compromise.",
+   "Hunt across other enterprise endpoints for similar execution of scripts from C:\\Windows\\Temp\\ and related deletion commands.",
+   "Tune detection rules to alert on executions of wmic shadowcopy delete, wbadmin delete catalog, and wevtutil cl System."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-APP-03: 'Backup catalog and shadow copies deleted; System log cleared'. Description: 'Three recovery-related commands within a minute.'",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user CORP\\svc-backup; command line 'cmd.exe /c C:\\\\Windows\\\\Temp\\\\c.bat'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6110 wmic.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wmic shadowcopy delete'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6120 wbadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wbadmin delete catalog -quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6130 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl System'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.003 'Windows Command Shell' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 1
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped as no file was provided in the alert summary."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events and command lines for alert HOLD-04 on host SRV-APP-03, focusing on commands related to backup catalog deletion, shadow copies deletion, and system log clearing."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the techniques identified in the log analysis to MITRE ATT&CK v20.1 and check historical alerts."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 16,
+  "api_calls": 5,
+  "cached_calls": 11,
+  "tool_calls": 21,
+  "input_tokens": 41991,
+  "output_tokens": 4560,
+  "thinking_tokens": 0,
+  "total_tokens": 46551,
+  "estimated_cost_usd": 0.0239973,
+  "wall_time_s": 14.224,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 13072,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 4,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

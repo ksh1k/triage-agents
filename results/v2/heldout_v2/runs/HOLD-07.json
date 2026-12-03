@@ -1,0 +1,440 @@
+{
+ "alert_id": "HOLD-07",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: process_injection; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-07",
+  "severity": "high",
+  "summary": "Static analysis of the alerting file msvcp_upd.dll reveals an unsigned PE executable containing a high-entropy packed section and dangerous imports indicative of process hollowing and process injection.",
+  "claims": [
+   {
+    "text": "The alerting tool reports an unsigned DLL with a packed section and process-hollowing imports.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file msvcp_upd.dll is an unsigned PE32+ DLL with SHA-256 hash 423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The file imports APIs associated with process hollowing and process injection, including NtUnmapViewOfSection, SetThreadContext, WriteProcessMemory, VirtualAllocEx, and CreateProcess.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "SA-7"
+    ]
+   },
+   {
+    "text": "The file contains a non-standard .packed section with a high entropy of 7.95, indicating packed or encrypted data.",
+    "evidence_ids": [
+     "SA-8",
+     "SA-9"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1055.012",
+    "name": "Process Hollowing",
+    "tactic": "privilege-escalation",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "SA-7",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1055",
+    "name": "Process Injection",
+    "tactic": "privilege-escalation",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-19 to prevent potential execution of the suspicious DLL.",
+   "Collect and quarantine the file msvcp_upd.dll for deeper sandboxed dynamic analysis.",
+   "Search the environment for any instances or execution artifacts of hash 423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd.",
+   "Perform threat hunting for child processes spawned by or interacting with msvcp_upd.dll across all endpoints."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-19: 'Unsigned DLL with packed section and process-hollowing imports'. Description: 'Static metadata collected when the DLL was written to disk.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'msvcp_upd.dll': type PE32+ executable (DLL), 212992 bytes, signed=False, sha256=423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Import combination process_hollowing: NtUnmapViewOfSection, SetThreadContext, WriteProcessMemory (unmap + write + redirect a thread: process hollowing)",
+    "tags": [
+     "process_injection"
+    ]
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports VirtualAllocEx from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports WriteProcessMemory from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports NtUnmapViewOfSection from ntdll.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports SetThreadContext from KERNEL32.dll (process_injection, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-7",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): CreateProcess (process_creation)",
+    "tags": []
+   },
+   {
+    "id": "SA-8",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section .packed: entropy 7.95 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-9",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section .packed: section name '.packed' is not a standard compiler section",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055.012 'Process Hollowing' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055 'Process Injection' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 1,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-07",
+  "severity": "high",
+  "summary": "Static analysis of the alerting file msvcp_upd.dll reveals an unsigned PE executable containing a high-entropy packed section and dangerous imports indicative of process hollowing and process injection.",
+  "claims": [
+   {
+    "text": "The alerting tool reports an unsigned DLL with a packed section and process-hollowing imports.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file msvcp_upd.dll is an unsigned PE32+ DLL with SHA-256 hash 423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The file imports APIs associated with process hollowing and process injection, including NtUnmapViewOfSection, SetThreadContext, WriteProcessMemory, VirtualAllocEx, and CreateProcess.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "SA-7"
+    ]
+   },
+   {
+    "text": "The file contains a non-standard .packed section with a high entropy of 7.95, indicating packed or encrypted data.",
+    "evidence_ids": [
+     "SA-8",
+     "SA-9"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1055.012",
+    "name": "Process Hollowing",
+    "tactic": "Defense Evasion / Privilege Escalation",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "SA-7",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1055",
+    "name": "Process Injection",
+    "tactic": "Defense Evasion / Privilege Escalation",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-19 to prevent potential execution of the suspicious DLL.",
+   "Collect and quarantine the file msvcp_upd.dll for deeper sandboxed dynamic analysis.",
+   "Search the environment for any instances or execution artifacts of hash 423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd.",
+   "Perform threat hunting for child processes spawned by or interacting with msvcp_upd.dll across all endpoints."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-19: 'Unsigned DLL with packed section and process-hollowing imports'. Description: 'Static metadata collected when the DLL was written to disk.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'msvcp_upd.dll': type PE32+ executable (DLL), 212992 bytes, signed=False, sha256=423ba4e1120d9b0b76a5840ad19188faa9ce5523365d0326cbc3f4b231ccfcdd",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Import combination process_hollowing: NtUnmapViewOfSection, SetThreadContext, WriteProcessMemory (unmap + write + redirect a thread: process hollowing)",
+    "tags": [
+     "process_injection"
+    ]
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports VirtualAllocEx from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports WriteProcessMemory from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports NtUnmapViewOfSection from ntdll.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports SetThreadContext from KERNEL32.dll (process_injection, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-7",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): CreateProcess (process_creation)",
+    "tags": []
+   },
+   {
+    "id": "SA-8",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section .packed: entropy 7.95 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-9",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section .packed: section name '.packed' is not a standard compiler section",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055.012 'Process Hollowing' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055 'Process Injection' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [
+  {
+   "kind": "wrong_tactic",
+   "detail": "T1055.012 'Process Hollowing' belongs to stealth (Stealth), privilege-escalation (Privilege Escalation) in ATT&CK v20.1, not 'Defense Evasion / Privilege Escalation'."
+  },
+  {
+   "kind": "wrong_tactic",
+   "detail": "T1055 'Process Injection' belongs to stealth (Stealth), privilege-escalation (Privilege Escalation) in ATT&CK v20.1, not 'Defense Evasion / Privilege Escalation'."
+  }
+ ],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 2
+  },
+  {
+   "round": 1,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Analyze the static metadata and characteristics of msvcp_upd.dll (unsigned DLL, packed section, process-hollowing imports)."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Skipped because there are no process, network, or DNS logs in this alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings from static_analyst to MITRE ATT&CK techniques and check past-alert history. Findings include an unsigned DLL, a high-entropy packed section (.packed), and imports associated with process hollowing (VirtualAllocEx, WriteProcessMemory, NtUnmapViewOfSection, SetThreadContext, CreateProcess)."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-10",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "SA-6",
+  "SA-7",
+  "SA-8",
+  "SA-9",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 12,
+  "api_calls": 4,
+  "cached_calls": 8,
+  "tool_calls": 21,
+  "input_tokens": 33213,
+  "output_tokens": 4075,
+  "thinking_tokens": 0,
+  "total_tokens": 37288,
+  "estimated_cost_usd": 0.0201514,
+  "wall_time_s": 17.1,
+  "rate_limit_wait_s": 5.11,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 3,
+  "reflection_tokens": 8280,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 2,
+   "critic": 2
+  }
+ }
+}

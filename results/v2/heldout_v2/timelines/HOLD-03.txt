@@ -1,0 +1,78 @@
+   0.188s  [NODE] intake done
+   0.397s  > supervisor started
+   0.434s      [LLM 1] from cache, in 1,950 / out 155 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, and network connections/beaconing behavior.\\n2. Skip static_analyst as the a...)
+                  action:  log_network_analyst({"request": "Examine process trees, command lines, process execution (regsvr32 loading remote scriptlet), and network connections/beaconing behavior for host WS...)
+   0.437s      [TOOL] record_plan: success (0.001s)
+   0.521s      > log_network_analyst started
+   0.555s          [LLM 2] from cache, in 1,558 / out 119 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS. 2. Look up specific suspicious processes if needed based on initial results. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.558s          [TOOL] record_plan: success (0.001s)
+   0.560s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.564s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.003s)
+   0.566s          [TOOL] summarize_network: success -> evidence LN-4 (0.002s)
+   0.570s          [TOOL] check_beaconing: success -> evidence LN-5 (0.003s)
+   0.572s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.605s          [LLM 3] from cache, in 2,716 / out 34 tokens
+                      action:  lookup_process({"pid": 4700})
+                      action:  lookup_process({"pid": 4710})
+   0.609s          [TOOL] lookup_process: success -> evidence LN-6 (0.002s)
+   0.612s          [TOOL] lookup_process: success -> evidence LN-7 (0.002s)
+   0.651s          [LLM 4] from cache, in 3,263 / out 568 tokens
+                      action:  set_model_response("{\"gaps\": [\"Lack of DNS query logs or direct memory/payload inspection to identify the exact contents of x.sct and svcupd.exe.\"], \"agent\": \"log_network_a...)
+   0.655s          [TOOL] set_model_response: returned findings (0.001s)
+   0.658s      < log_network_analyst finished
+   0.659s      [TOOL] log_network_analyst: returned findings (0.221s)
+   0.698s      [LLM 5] from cache, in 3,361 / out 110 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Map the findings from log_network_analyst (regsvr32 remote scriptlet execution / Squiblydoo, discovery commands from user-writable folder C:\\\...)
+   0.781s      > threat_intel_analyst started
+   0.816s          [LLM 6] from cache, in 2,252 / out 78 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check techniques and indicator history for HOLD-03 and other indicators. 3. Submit final response with structured findings and mappings.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.819s          [TOOL] record_plan: success (0.001s)
+   0.821s          [TOOL] get_specialist_findings: success (0.001s)
+   0.825s          [TOOL] get_alert_indicators: success (0.004s)
+   0.863s          [LLM 7] from cache, in 3,708 / out 221 tokens
+                      action:  get_technique({"technique_id": "T1218.010"})
+                      action:  get_technique({"technique_id": "T1016"})
+                      action:  get_technique({"technique_id": "T1033"})
+                      action:  get_technique({"technique_id": "T1087"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.160"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "svcupd.exe"})
+                      action:  check_host_history({"host": "WS-MKT-15"})
+   0.867s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.868s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.869s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.870s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.872s          [TOOL] get_technique: success -> evidence TI-5 (0.001s)
+   0.874s          [TOOL] check_indicator_history: success (0.002s)
+   0.876s          [TOOL] check_indicator_history: success (0.001s)
+   0.878s          [TOOL] check_host_history: success (0.001s)
+   0.918s          [LLM 8] from cache, in 5,000 / out 649 tokens
+                      action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"LN-4\", \"LN-5\"], \"signal\": \"strong\", \"description\": \"IP 198.51.100.160 checked in indicator history: 0 matches fo...)
+   0.922s          [TOOL] set_model_response: returned findings (0.002s)
+   0.926s      < threat_intel_analyst finished
+   0.927s      [TOOL] threat_intel_analyst: returned findings (0.227s)
+   0.965s      [LLM 9] from cache, in 5,003 / out 878 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD-03\", \"conflicts\": [], \"delegations\": [{\"brief\": \"Examine process trees, command lines, process execution (regsvr32 loading remote...)
+   0.970s      [TOOL] set_model_response: None (0.001s)
+   0.974s  < supervisor finished
+   1.059s  [ROUTE] check_findings -> OK
+   1.142s  > report_writer started
+   6.497s      [LLM 10] 5.352s, in 2,657 / out 1,002 tokens
+                  text:    { "alert_id": "HOLD-03", "severity": "critical", "summary": "Host WS-MKT-15 experienced an intrusion involving Living-off-the-Land proxy execution via Regsvr32 loading a remote scriptlet from an external IP, followed by ...
+   6.500s  < report_writer finished
+   6.586s  [CHECK] check_report: 0 issue(s)
+   6.670s  > critic started
+   9.279s      [LLM 11] 2.606s, in 2,452 / out 12 tokens
+                  text:    { "verdict": "approve" }
+   9.281s  < critic finished
+   9.366s  [ROUTE] route_after_critic -> FINAL
+   9.453s  [NODE] finalize done

@@ -1,0 +1,95 @@
+   0.069s  [NODE] intake done
+   0.104s  > supervisor started
+   0.114s      [LLM 1] from cache, in 1,938 / out 134 tokens
+                  plan:    1. Call log_network_analyst to review process tree, command lines, and timing for EVAL-12. 2. Skip static_analyst as there is no file in the alert summary. 3. Call threat_intel_analyst after receiving log analysis. 4. Merge and finalize using set_model_response.
+                  action:  log_network_analyst({"request": "Analyze the process tree, command lines, and timing of the discovery commands executed on WS-IT-01 for alert EVAL-12."})
+   0.115s      [TOOL] record_plan: success (0.0s)
+   0.151s      > log_network_analyst started
+   0.160s          [LLM 2] from cache, in 1,544 / out 122 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific PIDs if needed for discovery commands on WS-IT-01. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.161s          [TOOL] record_plan: success (0.0s)
+   0.162s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.163s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.164s          [TOOL] summarize_network: no_connections (0.0s)
+   0.164s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.165s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.173s          [LLM 3] from cache, in 2,220 / out 68 tokens
+                      action:  lookup_process({"pid": 3500})
+                      action:  lookup_process({"pid": 3510})
+                      action:  lookup_process({"pid": 3520})
+                      action:  lookup_process({"pid": 3530})
+   0.175s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+   0.176s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.176s          [TOOL] lookup_process: success -> evidence LN-5 (0.0s)
+   0.177s          [TOOL] lookup_process: success -> evidence LN-6 (0.0s)
+   0.188s          [LLM 4] from cache, in 3,024 / out 356 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"IT administrators performing routine troubleshooting or auditing account permissions and domain controllers.\"], \"agent\": \"log_...)
+   0.189s          [TOOL] set_model_response: returned findings (0.0s)
+   0.190s      < log_network_analyst finished
+   0.191s      [TOOL] log_network_analyst: returned findings (0.075s)
+   0.203s      [LLM 5] from cache, in 2,996 / out 61 tokens
+                  action:  threat_intel_analyst({"request": "Map the log findings (discovery commands: whoami /all, net group /domain, nltest /dclist executed via PowerShell) to MITRE ATT&CK techniques, and c...)
+   0.252s      > threat_intel_analyst started
+   0.262s          [LLM 6] from cache, in 2,203 / out 82 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up ATT&CK techniques for discovery commands (whoami, net group, nltest). 3. Check indicator history and host history. 4. Set model response with mapped techniques and history analysis.
+                      action:  get_specialist_findings({})
+   0.264s          [TOOL] record_plan: success (0.0s)
+   0.265s          [TOOL] get_specialist_findings: success (0.0s)
+   0.281s          [LLM 7] from cache, in 3,251 / out 107 tokens
+                      action:  get_alert_indicators({})
+                      action:  get_technique({"technique_id": "T1033"})
+                      action:  get_technique({"technique_id": "T1087"})
+                      action:  get_technique({"technique_id": "T1482"})
+                      action:  check_host_history({"host": "WS-IT-01"})
+   0.283s          [TOOL] get_alert_indicators: success (0.0s)
+   0.284s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.284s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.285s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.286s          [TOOL] check_host_history: success -> evidence TI-4 (0.001s)
+   0.298s          [LLM 8] from cache, in 4,028 / out 78 tokens
+                      action:  check_technique_history({"technique_id": "T1033"})
+                      action:  check_technique_history({"technique_id": "T1087"})
+                      action:  check_technique_history({"technique_id": "T1482"})
+   0.300s          [TOOL] check_technique_history: success -> evidence TI-5 (0.001s)
+   0.301s          [TOOL] check_technique_history: success -> evidence TI-6 (0.001s)
+   0.303s          [TOOL] check_technique_history: success -> evidence TI-7 (0.001s)
+   0.320s          [LLM 9] from cache, in 4,525 / out 462 tokens
+                      action:  set_model_response("{\"rejected_hints\": [], \"agent\": \"threat_intel_analyst\", \"techniques\": [{\"evidence_ids\": [\"LN-2\", \"LN-4\", \"TI-1\"], \"tactic\": \"discovery\", \"...)
+   0.322s          [TOOL] set_model_response: returned findings (0.0s)
+   0.323s      < threat_intel_analyst finished
+   0.324s      [TOOL] threat_intel_analyst: returned findings (0.12s)
+   0.337s      [LLM 10] from cache, in 4,330 / out 730 tokens
+                  action:  set_model_response("{\"history\": [{\"description\": \"Past alert PA-2026-0922 on host WS-IT-01 involving discovery commands (whoami, nltest, net group) was resolved as benign_tru...)
+   0.342s      [TOOL] set_model_response: None (0.0s)
+   0.345s  < supervisor finished
+   0.408s  [ROUTE] check_findings -> OK
+   0.451s  > report_writer started
+   3.917s      [WAIT] 3.45s to stay under the requests-per-minute limit
+   7.195s      [LLM 11] 3.278s, in 2,376 / out 849 tokens
+                  text:    { "alert_id": "EVAL-12", "severity": "low", "summary": "Alert EVAL-12 reported by EDR indicates a burst of discovery commands executed via PowerShell on host WS-IT-01 under user CORP\\it-admin. The executed commands incl...
+   7.198s  < report_writer finished
+   7.243s  [CHECK] check_report: 0 issue(s)
+   7.278s  > critic started
+   8.417s      [WAIT] 1.13s to stay under the requests-per-minute limit
+  10.203s      [LLM 12] 1.785s, in 2,226 / out 72 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The severity is set to low, but the evidence only shows discovery commands which fits the medium severity level according to the severity polic...
+  10.205s  < critic finished
+  10.251s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  10.286s  > report_writer started
+  13.409s      [WAIT] 3.11s to stay under the requests-per-minute limit
+  15.924s      [LLM 13] 2.515s, in 3,284 / out 840 tokens
+                  text:    { "alert_id": "EVAL-12", "severity": "medium", "summary": "Alert EVAL-12 reported by EDR indicates a burst of discovery commands executed via PowerShell on host WS-IT-01 under user CORP\\it-admin. The executed commands i...
+  15.927s  < report_writer finished
+  15.972s  [CHECK] check_report: 0 issue(s)
+  16.017s  > critic started
+  17.085s      [WAIT] 1.06s to stay under the requests-per-minute limit
+  17.798s      [LLM 14] 0.712s, in 2,226 / out 6 tokens
+                  text:    {"verdict":"approve"}
+  17.799s  < critic finished
+  17.844s  [ROUTE] route_after_critic -> FINAL
+  17.886s  [NODE] finalize done

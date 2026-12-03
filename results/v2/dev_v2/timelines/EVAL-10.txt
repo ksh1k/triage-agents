@@ -1,0 +1,71 @@
+   0.070s  [NODE] intake done
+   0.106s  > supervisor started
+   0.114s      [LLM 1] from cache, in 1,947 / out 180 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and network connections for the alert since there are no files involved.\...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, and network connections for WS-HR-08 related to svchost.exe running from an unusual folder. Look for pare...)
+   0.115s      [TOOL] record_plan: success (0.0s)
+   0.151s      > log_network_analyst started
+   0.158s          [LLM 2] from cache, in 1,574 / out 143 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to check for svchost.exe running from unusual folders and parent-child relationships.\\n2. Summa...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.160s          [TOOL] record_plan: success (0.0s)
+   0.161s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.162s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.163s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.164s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   0.165s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.173s          [LLM 3] from cache, in 2,527 / out 17 tokens
+                      action:  lookup_process({"pid": 6600})
+   0.175s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.183s          [LLM 4] from cache, in 2,712 / out 448 tokens
+                      action:  set_model_response("{\"summary\": \"Investigation of host WS-HR-08 revealed malicious masquerading where a renamed or copied svchost.exe binary executing from C:\\\\Users\\\\Publi...)
+   0.185s          [TOOL] set_model_response: returned findings (0.001s)
+   0.186s      < log_network_analyst finished
+   0.187s      [TOOL] log_network_analyst: returned findings (0.071s)
+   0.199s      [LLM 5] from cache, in 3,098 / out 115 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Map the findings from log_network_analyst (masquerading as svchost.exe from C:\\\\Users\\\\Public, outbound network connections on port 8443, a...)
+   0.234s      > threat_intel_analyst started
+   0.243s          [LLM 6] from cache, in 2,257 / out 87 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up technique hints from specialist findings and check indicator/host history. 3. Confirm techniques via get_technique and submit final response via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.244s          [TOOL] record_plan: success (0.0s)
+   0.245s          [TOOL] get_specialist_findings: success (0.0s)
+   0.247s          [TOOL] get_alert_indicators: success (0.002s)
+   0.256s          [LLM 7] from cache, in 3,408 / out 140 tokens
+                      action:  get_technique({"technique_id": "T1036.005"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1571"})
+                      action:  check_indicator_history({"value": "203.0.113.99", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-HR-08"})
+   0.258s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.258s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.259s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.260s          [TOOL] check_indicator_history: success (0.001s)
+   0.261s          [TOOL] check_host_history: success (0.001s)
+   0.271s          [LLM 8] from cache, in 4,197 / out 484 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"gaps\": [\"No previous alerts found for IP 203.0.113.99 or host WS-HR-08; file hash for C:\\\\Users\\\\Public\\\\svchos...)
+   0.273s          [TOOL] set_model_response: returned findings (0.001s)
+   0.274s      < threat_intel_analyst finished
+   0.275s      [TOOL] threat_intel_analyst: returned findings (0.075s)
+   0.285s      [LLM 9] from cache, in 4,338 / out 819 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"high\", \"delegations\": [{\"brief\": \"Investigate process trees, command lines, and network connections for WS-HR-08 related to ...)
+   0.286s      [TOOL] set_model_response: None (0.0s)
+   0.292s  < supervisor finished
+   0.331s  [ROUTE] check_findings -> OK
+   0.369s  > report_writer started
+   3.818s      [LLM 10] 3.447s, in 2,386 / out 754 tokens
+                  text:    { "alert_id": "EVAL-10", "severity": "high", "summary": "Host WS-HR-08 executed an unauthorized instance of svchost.exe from the user-writable C:\\Users\\Public directory, exhibiting consistent command-and-control beacon...
+   3.821s  < report_writer finished
+   3.868s  [CHECK] check_report: 0 issue(s)
+   3.903s  > critic started
+   6.604s      [WAIT] 2.69s to stay under the requests-per-minute limit
+   8.169s      [LLM 11] 1.564s, in 2,005 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   8.171s  < critic finished
+   8.218s  [ROUTE] route_after_critic -> FINAL
+   8.254s  [NODE] finalize done

@@ -1,0 +1,305 @@
+{
+ "alert_id": "FRESH-02",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: exfiltration"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "FRESH-02",
+  "severity": "informational",
+  "summary": "Alert FRESH-02 flagged fixed-interval multi-megabyte uploads from host SRV-BKP-02 to an external host (AL-1). Investigation confirmed this activity is authorized and benign, originating from the legitimate CorpBackup software running as a Windows service under NT AUTHORITY\\SYSTEM and communicating with backup.corp-vendor.example (LN-2, LN-7). This behavior matches past confirmed false positives for scheduled vendor backups.",
+  "claims": [
+   {
+    "text": "The alerting tool reported fixed-interval multi-megabyte uploads from host SRV-BKP-02 to an external host.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process backupagent.exe (PID 2500) was started by services.exe as NT AUTHORITY\\SYSTEM with command line 'C:\\Program Files\\CorpBackup\\backupagent.exe --service'.",
+    "evidence_ids": [
+     "LN-7"
+    ]
+   },
+   {
+    "text": "Process backupagent.exe established 12 outbound HTTPS connections sending 52.2 MB of data to external destination backup.corp-vendor.example (203.0.113.80:443).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "The connections followed a fixed-interval beaconing pattern averaging every 299.81 seconds with an interval coefficient of variation of 0.002.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Threat intelligence history links the domain backup.corp-vendor.example and IP 203.0.113.80 to past alert PA-2026-0915, which was resolved as a false positive for authorized backup agent periodic uploads.",
+    "evidence_ids": [
+     "TI-1",
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify that the CorpBackup service schedule and configuration match the observed 300-second interval.",
+   "Add the indicator pair backup.corp-vendor.example and 203.0.113.80 to the SOC allowlist or suppression rules based on past alert PA-2026-0915.",
+   "Close alert FRESH-02 as a false positive."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host SRV-BKP-02: 'Fixed-interval uploads to an external host'. Description: 'Same external destination contacted every few minutes with multi-megabyte uploads.'",
+    "tags": []
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2500 C:\\Program Files\\CorpBackup\\backupagent.exe started by C:\\Windows\\System32\\services.exe (pid 800) as user NT AUTHORITY\\SYSTEM; command line '\"C:\\\\Program Files\\\\CorpBackup\\\\backupagent.exe\" --service'; 12 connections to 203.0.113.80:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "52.2 MB sent to an external host: 203.0.113.80:443 (backup.corp-vendor.example)",
+    "tags": [
+     "exfiltration"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 203.0.113.80:443 (backup.corp-vendor.example) x12 from pid [2500]",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 203.0.113.80:443 (backup.corp-vendor.example) every 299.81 s on average, interval CV 0.002, bytes-sent CV 0.17",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'backup.corp-vendor.example' seen in 1 past alert(s): PA-2026-0915 (false_positive, low): Backup agent periodic upload flagged as beaconing",
+    "tags": [
+     "past_false_positive"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "ip '203.0.113.80' seen in 1 past alert(s): PA-2026-0915 (false_positive, low): Backup agent periodic upload flagged as beaconing",
+    "tags": [
+     "past_false_positive"
+    ]
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "FRESH-02",
+  "severity": "informational",
+  "summary": "Alert FRESH-02 flagged fixed-interval multi-megabyte uploads from host SRV-BKP-02 to an external host (AL-1). Investigation confirmed this activity is authorized and benign, originating from the legitimate CorpBackup software running as a Windows service under NT AUTHORITY\\SYSTEM and communicating with backup.corp-vendor.example (LN-2, LN-7). This behavior matches past confirmed false positives for scheduled vendor backups.",
+  "claims": [
+   {
+    "text": "The alerting tool reported fixed-interval multi-megabyte uploads from host SRV-BKP-02 to an external host.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process backupagent.exe (PID 2500) was started by services.exe as NT AUTHORITY\\SYSTEM with command line 'C:\\Program Files\\CorpBackup\\backupagent.exe --service'.",
+    "evidence_ids": [
+     "LN-7"
+    ]
+   },
+   {
+    "text": "Process backupagent.exe established 12 outbound HTTPS connections sending 52.2 MB of data to external destination backup.corp-vendor.example (203.0.113.80:443).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "The connections followed a fixed-interval beaconing pattern averaging every 299.81 seconds with an interval coefficient of variation of 0.002.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "Threat intelligence history links the domain backup.corp-vendor.example and IP 203.0.113.80 to past alert PA-2026-0915, which was resolved as a false positive for authorized backup agent periodic uploads.",
+    "evidence_ids": [
+     "TI-1",
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify that the CorpBackup service schedule and configuration match the observed 300-second interval.",
+   "Add the indicator pair backup.corp-vendor.example and 203.0.113.80 to the SOC allowlist or suppression rules based on past alert PA-2026-0915.",
+   "Close alert FRESH-02 as a false positive."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host SRV-BKP-02: 'Fixed-interval uploads to an external host'. Description: 'Same external destination contacted every few minutes with multi-megabyte uploads.'",
+    "tags": []
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2500 C:\\Program Files\\CorpBackup\\backupagent.exe started by C:\\Windows\\System32\\services.exe (pid 800) as user NT AUTHORITY\\SYSTEM; command line '\"C:\\\\Program Files\\\\CorpBackup\\\\backupagent.exe\" --service'; 12 connections to 203.0.113.80:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "52.2 MB sent to an external host: 203.0.113.80:443 (backup.corp-vendor.example)",
+    "tags": [
+     "exfiltration"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 203.0.113.80:443 (backup.corp-vendor.example) x12 from pid [2500]",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 203.0.113.80:443 (backup.corp-vendor.example) every 299.81 s on average, interval CV 0.002, bytes-sent CV 0.17",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'backup.corp-vendor.example' seen in 1 past alert(s): PA-2026-0915 (false_positive, low): Backup agent periodic upload flagged as beaconing",
+    "tags": [
+     "past_false_positive"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "ip '203.0.113.80' seen in 1 past alert(s): PA-2026-0915 (false_positive, low): Backup agent periodic upload flagged as beaconing",
+    "tags": [
+     "past_false_positive"
+    ]
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because no file is included in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process trees, command lines, network connections, beaconing intervals, and DNS queries for alert FRESH-02 on host SRV-BKP-02 regarding fixed-interval uploads to an external host with multi-megabyte uploads."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review findings from log_network_analyst, check past alert history, and confirm ATT&CK techniques or false positive status."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 11,
+  "cached_calls": 0,
+  "tool_calls": 21,
+  "input_tokens": 30017,
+  "output_tokens": 2863,
+  "thinking_tokens": 0,
+  "total_tokens": 32880,
+  "estimated_cost_usd": 0.0161626,
+  "wall_time_s": 57.671,
+  "rate_limit_wait_s": 37.39,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1883,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

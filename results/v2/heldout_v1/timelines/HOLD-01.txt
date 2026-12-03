@@ -1,0 +1,72 @@
+   0.135s  [NODE] intake done
+   0.191s  > supervisor started
+   2.703s      [LLM 1] 2.369s, in 1,944 / out 152 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and network activity associated with the alert.\\n2. Skip st...)
+                  action:  log_network_analyst({"request": "Investigate process tree where OUTLOOK.EXE spawned mshta.exe. Check full command lines, parent-child relationships, and network connections made by...)
+   2.705s      [TOOL] record_plan: success (0.001s)
+   2.747s      > log_network_analyst started
+   4.673s          [LLM 2] 1.911s, in 1,555 / out 130 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific PIDs for OUTLOOK.EXE and mshta.exe to check command lines and child/parent relationships. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.677s          [TOOL] record_plan: success (0.001s)
+   4.678s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   4.680s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.002s)
+   4.682s          [TOOL] summarize_network: success -> evidence LN-4 (0.001s)
+   4.683s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   4.684s          [TOOL] analyze_dns: no_dns (0.001s)
+   5.290s          [LLM 3] 0.594s, in 2,472 / out 34 tokens
+                      action:  lookup_process({"pid": 3200})
+                      action:  lookup_process({"pid": 3260})
+   5.293s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   5.294s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   6.906s          [LLM 4] 1.6s, in 2,903 / out 386 tokens
+                      action:  set_model_response("{\"findings\": [{\"signal\": \"strong\", \"technique_hints\": [\"T1204.002\", \"T1059\", \"T1218.005\"], \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-6\", \"LN-...)
+   6.909s          [TOOL] set_model_response: returned findings (0.001s)
+   6.912s      < log_network_analyst finished
+   6.912s      [TOOL] log_network_analyst: returned findings (4.205s)
+   7.704s      [LLM 5] 0.777s, in 3,094 / out 60 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (Outlook spawning mshta with a remote HTA URL and connecting to an external IP) to MITRE ATT&CK technique...)
+   7.755s      > threat_intel_analyst started
+   9.440s          [LLM 6] 1.669s, in 2,202 / out 66 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique IDs and indicator history. 3. Submit final response.
+   9.443s          [TOOL] get_specialist_findings: success (0.001s)
+   9.444s          [TOOL] get_alert_indicators: success (0.001s)
+   9.445s          [TOOL] record_plan: success (0.0s)
+  10.248s          [LLM 7] 0.79s, in 3,362 / out 143 tokens
+                      action:  get_technique({"technique_id": "T1218.005"})
+                      action:  get_technique({"technique_id": "T1059"})
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  check_indicator_history({"value": "198.51.100.150", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-PRC-07"})
+  10.292s          [TOOL] get_technique: success -> evidence TI-1 (0.042s)
+  10.293s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  10.293s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  10.297s          [TOOL] check_indicator_history: success (0.003s)
+  10.308s          [TOOL] check_host_history: success (0.001s)
+  12.125s          [LLM 8] 1.806s, in 4,131 / out 602 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"description\": \"External IP address 198.51.100.150 checked against alert history. No prior alerts found...)
+  12.127s          [TOOL] set_model_response: returned findings (0.001s)
+  12.130s      < threat_intel_analyst finished
+  12.131s      [TOOL] threat_intel_analyst: returned findings (4.425s)
+  14.298s      [LLM 9] 2.153s, in 4,472 / out 819 tokens
+                  action:  set_model_response("{\"techniques\": [{\"technique_id\": \"T1218.005\", \"confidence\": \"high\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-7\", \"TI-1\"], \"name\": \"Mshta\", ...)
+  14.300s      [TOOL] set_model_response: None (0.0s)
+  14.304s  < supervisor finished
+  14.356s  [ROUTE] check_findings -> OK
+  14.395s  > report_writer started
+  17.459s      [LLM 10] 3.063s, in 2,233 / out 784 tokens
+                  text:    { "alert_id": "HOLD-01", "severity": "high", "summary": "An Office application, OUTLOOK.EXE, spawned mshta.exe on host WS-PRC-07 to execute a remote HTA script from an external IP address (198.51.100.150).", "claims": [ ...
+  17.462s  < report_writer finished
+  17.513s  [CHECK] check_report: 0 issue(s)
+  17.554s  > critic started
+  19.185s      [LLM 11] 1.629s, in 1,894 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  19.187s  < critic finished
+  19.237s  [ROUTE] route_after_critic -> FINAL
+  19.282s  [NODE] finalize done

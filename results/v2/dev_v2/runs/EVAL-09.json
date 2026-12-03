@@ -1,0 +1,512 @@
+{
+ "alert_id": "EVAL-09",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: process_injection; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "EVAL-09",
+  "severity": "high",
+  "summary": "Alert EVAL-09 on host WS-ENG-02 reports an unsigned executable, injector.exe, launched from the user Downloads directory by Windows Explorer. Static analysis reveals high entropy and UPX packing sections, imports of classic remote process injection APIs (VirtualAllocEx, WriteProcessMemory, CreateRemoteThread), and historical intelligence linking the exact sample hash to a past true-positive alert involving process injection.",
+  "claims": [
+   {
+    "text": "The alerting tool reported an unsigned executable with packed sections launched from Downloads.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file injector.exe is an unsigned PE32+ console executable with SHA-256 hash 9999999999999999999999999999999999999999999999999999999999999999.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The executable imports KERNEL32.dll functions VirtualAllocEx, WriteProcessMemory, and CreateRemoteThread, supporting remote process injection.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5"
+    ]
+   },
+   {
+    "text": "The executable contains UPX-named sections where UPX0 reserves memory with zero bytes on disk and UPX1 exhibits high entropy of 7.94, indicating packing or encryption.",
+    "evidence_ids": [
+     "SA-7",
+     "SA-8",
+     "SA-9",
+     "SA-10"
+    ]
+   },
+   {
+    "text": "Process injector.exe (PID 7700) was executed from C:\\Users\\dev3\\Downloads\\ by explorer.exe (PID 2000) under user CORP\\dev3 with no outbound network connections in the observed window.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "Historical threat intelligence confirms the sample hash and host WS-ENG-02 were associated with past true-positive alert PA-2026-1114.",
+    "evidence_ids": [
+     "TI-3",
+     "TI-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1055",
+    "name": "Process Injection",
+    "tactic": "privilege-escalation",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-7",
+     "SA-8",
+     "SA-9",
+     "SA-10",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-02 immediately to prevent potential process injection or lateral movement.",
+   "Collect memory and disk artifacts from host WS-ENG-02 for forensic analysis.",
+   "Perform a threat hunt across other endpoints for the SHA-256 file hash 9999999999999999999999999999999999999999999999999999999999999999.",
+   "Block the file hash and any associated indicators at the endpoint and perimeter security controls.",
+   "Tune EDR detection rules to flag executions of UPX-packed binaries from user Downloads directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ENG-02: 'Unsigned executable with packed sections launched from Downloads'. Description: 'Static metadata collected at execution time.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'injector.exe': type PE32+ executable (console), 167936 bytes, signed=False, sha256=9999999999999999999999999999999999999999999999999999999999999999",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Import combination remote_process_injection: CreateRemoteThread, VirtualAllocEx, WriteProcessMemory (allocate + write + start a thread in another process: classic remote injection)",
+    "tags": [
+     "process_injection"
+    ]
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports VirtualAllocEx from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports WriteProcessMemory from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports CreateRemoteThread from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-7",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-8",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-9",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.94 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-10",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 7700 C:\\Users\\dev3\\Downloads\\injector.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\dev3; command line 'C:\\\\Users\\\\dev3\\\\Downloads\\\\injector.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "sha256 '9999999999999999999999999999999999999999999999999999999999999999' seen in 1 past alert(s): PA-2026-1114 (true_positive, high): Remote thread injected into explorer.exe",
+    "tags": [
+     "past_true_positive"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host WS-ENG-02 had 1 past alert(s): PA-2026-1114 (true_positive, high): Remote thread injected into explorer.exe",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055 'Process Injection' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027 'Obfuscated Files or Information' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "EVAL-09",
+  "severity": "high",
+  "summary": "Alert EVAL-09 on host WS-ENG-02 reports an unsigned executable, injector.exe, launched from the user Downloads directory by Windows Explorer. Static analysis reveals high entropy and UPX packing sections, imports of classic remote process injection APIs (VirtualAllocEx, WriteProcessMemory, CreateRemoteThread), and historical intelligence linking the exact sample hash to a past true-positive alert involving process injection.",
+  "claims": [
+   {
+    "text": "The alerting tool reported an unsigned executable with packed sections launched from Downloads.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file injector.exe is an unsigned PE32+ console executable with SHA-256 hash 9999999999999999999999999999999999999999999999999999999999999999.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The executable imports KERNEL32.dll functions VirtualAllocEx, WriteProcessMemory, and CreateRemoteThread, supporting remote process injection.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5"
+    ]
+   },
+   {
+    "text": "The executable contains UPX-named sections where UPX0 reserves memory with zero bytes on disk and UPX1 exhibits high entropy of 7.94, indicating packing or encryption.",
+    "evidence_ids": [
+     "SA-7",
+     "SA-8",
+     "SA-9",
+     "SA-10"
+    ]
+   },
+   {
+    "text": "Process injector.exe (PID 7700) was executed from C:\\Users\\dev3\\Downloads\\ by explorer.exe (PID 2000) under user CORP\\dev3 with no outbound network connections in the observed window.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "Historical threat intelligence confirms the sample hash and host WS-ENG-02 were associated with past true-positive alert PA-2026-1114.",
+    "evidence_ids": [
+     "TI-3",
+     "TI-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1055",
+    "name": "Process Injection",
+    "tactic": "privilege-escalation",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-7",
+     "SA-8",
+     "SA-9",
+     "SA-10",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-02 immediately to prevent potential process injection or lateral movement.",
+   "Collect memory and disk artifacts from host WS-ENG-02 for forensic analysis.",
+   "Perform a threat hunt across other endpoints for the SHA-256 file hash 9999999999999999999999999999999999999999999999999999999999999999.",
+   "Block the file hash and any associated indicators at the endpoint and perimeter security controls.",
+   "Tune EDR detection rules to flag executions of UPX-packed binaries from user Downloads directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ENG-02: 'Unsigned executable with packed sections launched from Downloads'. Description: 'Static metadata collected at execution time.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'injector.exe': type PE32+ executable (console), 167936 bytes, signed=False, sha256=9999999999999999999999999999999999999999999999999999999999999999",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Import combination remote_process_injection: CreateRemoteThread, VirtualAllocEx, WriteProcessMemory (allocate + write + start a thread in another process: classic remote injection)",
+    "tags": [
+     "process_injection"
+    ]
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports VirtualAllocEx from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports WriteProcessMemory from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports CreateRemoteThread from KERNEL32.dll (process_injection, weight 3)",
+    "tags": []
+   },
+   {
+    "id": "SA-7",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-8",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-9",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.94 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-10",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 7700 C:\\Users\\dev3\\Downloads\\injector.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\dev3; command line 'C:\\\\Users\\\\dev3\\\\Downloads\\\\injector.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "sha256 '9999999999999999999999999999999999999999999999999999999999999999' seen in 1 past alert(s): PA-2026-1114 (true_positive, high): Remote thread injected into explorer.exe",
+    "tags": [
+     "past_true_positive"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host WS-ENG-02 had 1 past alert(s): PA-2026-1114 (true_positive, high): Remote thread injected into explorer.exe",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1055 'Process Injection' (tactics: stealth, privilege-escalation)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027 'Obfuscated Files or Information' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Analyze static metadata and available information for injector.exe launched from Downloads, section characteristics, imported functions, and string counts."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Review process execution events for WS-ENG-02 involving injector.exe, including parent-child process tree and command-line arguments."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from static analysis and process execution to MITRE ATT&CK techniques, and check history for ALERT EVAL-09 or related indicators."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "SA-1",
+  "SA-10",
+  "SA-11",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "SA-6",
+  "SA-7",
+  "SA-8",
+  "SA-9",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4"
+ ],
+ "totals": {
+  "model_calls": 13,
+  "api_calls": 7,
+  "cached_calls": 6,
+  "tool_calls": 28,
+  "input_tokens": 38277,
+  "output_tokens": 3677,
+  "thinking_tokens": 0,
+  "total_tokens": 41954,
+  "estimated_cost_usd": 0.0206756,
+  "wall_time_s": 33.804,
+  "rate_limit_wait_s": 19.42,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 2535,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

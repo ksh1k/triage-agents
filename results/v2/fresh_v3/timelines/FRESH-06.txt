@@ -1,0 +1,97 @@
+   0.072s  [NODE] intake done
+   0.108s  > supervisor started
+   2.194s      [LLM 1] 2.078s, in 1,938 / out 153 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and DNS queries associated with the alert FRESH-06. Skip static_analyst a...)
+                  action:  log_network_analyst({"request": "Investigate the process events and DNS queries for alert FRESH-06 on host WS-ENG-61. Look for process trees, command lines, and the repeated failed...)
+   2.196s      [TOOL] record_plan: success (0.0s)
+   2.238s      > log_network_analyst started
+   4.207s          [LLM 2] 1.962s, in 1,557 / out 118 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS queries. 2. Look up specific suspicious processes if needed based on initial analysis. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.209s          [TOOL] record_plan: success (0.001s)
+   4.210s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   4.212s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   4.213s          [TOOL] summarize_network: no_connections (0.001s)
+   4.214s          [TOOL] check_beaconing: no_connections (0.001s)
+   4.217s          [TOOL] analyze_dns: success -> evidence LN-10, LN-3, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.003s)
+  29.717s          [WAIT] 25.47s to stay under the requests-per-minute limit
+  30.434s          [LLM 3] 0.716s, in 2,853 / out 17 tokens
+                      action:  lookup_process({"pid": 5100})
+  30.435s          [TOOL] lookup_process: success -> evidence LN-11 (0.001s)
+  32.016s          [WAIT] 1.56s to stay under the requests-per-minute limit
+  33.529s          [LLM 4] 1.512s, in 3,035 / out 369 tokens
+                      action:  set_model_response("{\"findings\": [{\"evidence_ids\": [\"LN-2\", \"LN-11\"], \"technique_hints\": [\"T1204.002\"], \"description\": \"Suspicious executable tmp4F2.exe running fro...)
+  33.531s          [TOOL] set_model_response: returned findings (0.001s)
+  33.534s      < log_network_analyst finished
+  33.534s      [TOOL] log_network_analyst: returned findings (31.338s)
+  34.042s      [WAIT] 0.48s to stay under the requests-per-minute limit
+  34.645s      [LLM 5] 0.603s, in 3,252 / out 58 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (executable running from AppData Local Temp and DGA DNS lookups) to MITRE ATT&CK techniques, and check pa...)
+  34.693s      > threat_intel_analyst started
+  36.693s          [WAIT] 1.99s to stay under the requests-per-minute limit
+  38.350s          [LLM 6] 1.657s, in 2,200 / out 76 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up ATT&CK techniques based on findings and check indicator/host history. 3. Submit final structured assessment.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  38.352s          [TOOL] record_plan: success (0.0s)
+  38.353s          [TOOL] get_specialist_findings: success (0.001s)
+  38.354s          [TOOL] get_alert_indicators: success (0.001s)
+  38.859s          [WAIT] 0.49s to stay under the requests-per-minute limit
+  39.679s          [LLM 7] 0.819s, in 3,647 / out 148 tokens
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"value": "tmp4F2.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "5fd8jwaptr50zh0l.example"})
+                      action:  check_host_history({"host": "WS-ENG-61"})
+  39.681s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  39.682s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  39.684s          [TOOL] check_indicator_history: success (0.001s)
+  39.685s          [TOOL] check_indicator_history: success (0.001s)
+  39.687s          [TOOL] check_host_history: success (0.001s)
+  41.132s          [WAIT] 1.42s to stay under the requests-per-minute limit
+  42.451s          [LLM 8] 1.318s, in 4,318 / out 426 tokens
+                      action:  set_model_response("{\"summary\": \"Threat Intelligence analysis confirmed two MITRE ATT&CK techniques based on findings from the log/network analyst: User Execution (Malicious Fi...)
+  42.453s          [TOOL] set_model_response: returned findings (0.001s)
+  42.456s      < threat_intel_analyst finished
+  42.456s      [TOOL] threat_intel_analyst: returned findings (7.809s)
+  43.189s      [WAIT] 0.7s to stay under the requests-per-minute limit
+  45.550s      [LLM 9] 2.36s, in 4,607 / out 631 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": true, \"agent\": \"log_network_analyst\", \"brief\": \"Investigate the process events and DNS queries for alert FRESH-06 on hos...)
+  45.552s      [TOOL] set_model_response: None (0.0s)
+  45.555s  < supervisor finished
+  45.602s  [ROUTE] check_findings -> OK
+  45.638s  > report_writer started
+  56.083s      [LLM 10] 10.444s, in 2,239 / out 802 tokens
+                  text:    { "alert_id": "FRESH-06", "severity": "high", "summary": "Alert FRESH-06 on host WS-ENG-61 indicates an unauthorized executable (tmp4F2.exe) running from the user temporary directory, followed by a burst of high-entropy ...
+  56.085s  < report_writer finished
+  56.132s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  56.169s  > critic started
+  58.198s      [LLM 11] 2.028s, in 2,218 / out 72 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious without a strong behavior: DGA-like lookups al...
+  58.200s  < critic finished
+  58.247s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  58.283s  > report_writer started
+  66.506s      [LLM 12] 8.221s, in 3,153 / out 802 tokens
+                  text:    { "alert_id": "FRESH-06", "severity": "medium", "summary": "Alert FRESH-06 on host WS-ENG-61 indicates an unauthorized executable (tmp4F2.exe) running from the user temporary directory, followed by a burst of high-entrop...
+  66.508s  < report_writer finished
+  66.554s  [CHECK] check_report: 0 issue(s)
+  66.591s  > critic started
+  67.538s      [LLM 13] 0.946s, in 2,175 / out 81 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The severity is set to medium, but the evidence shows an unauthorized executable running from a user temporary directory combined with DGA comm...
+  67.540s  < critic finished
+  67.591s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  67.628s  > report_writer started
+  77.327s      [LLM 14] 9.697s, in 3,119 / out 802 tokens
+                  text:    { "alert_id": "FRESH-06", "severity": "high", "summary": "Alert FRESH-06 on host WS-ENG-61 indicates an unauthorized executable (tmp4F2.exe) running from the user temporary directory, followed by a burst of high-entropy ...
+  77.328s  < report_writer finished
+  77.377s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  77.414s  > critic started
+  77.448s      [LLM 15] from cache, in 2,218 / out 72 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious without a strong behavior: DGA-like lookups al...
+  77.449s  < critic finished
+  77.492s  [ROUTE] route_after_critic -> FINAL
+  77.530s  [NODE] finalize done

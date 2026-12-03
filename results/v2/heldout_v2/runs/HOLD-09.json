@@ -1,0 +1,266 @@
+{
+ "alert_id": "HOLD-09",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "medium",
+  "reason": "suspicious but no strong behavior: obfuscation"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD-09",
+  "severity": "medium",
+  "summary": "Alert HOLD-09 on host WS-ACC-31 involves the endpoint management agent executing a PowerShell script from an internal network file share using an execution policy bypass, representing suspicious execution behavior that warrants verification.",
+  "claims": [
+   {
+    "text": "Alert HOLD-09 on host WS-ACC-31 observed process events between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:00+00:00 without network connections or DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The endpoint management agent (CcmExec.exe) started powershell.exe with an execution policy bypass to run an inventory script from an IT file share as NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The alerting tool (AL-1) reported PowerShell execution-policy bypass from a management agent running a script from an IT file share.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.001",
+    "name": "PowerShell",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify if the IT inventory script execution maps to a scheduled maintenance window or change ticket.",
+   "Confirm with the systems management team that the inventory script path is legitimate.",
+   "Monitor host WS-ACC-31 for any subsequent unauthorized child processes spawned from the management agent."
+  ],
+  "evidence": [
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD-09 on host WS-ACC-31: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:00+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 2610 powershell.exe: PowerShell execution policy bypass; command line 'powershell.exe -ExecutionPolicy Bypass -File \\\\\\\\fs01\\\\it$\\\\inventory\\\\inventory.ps1'",
+    "tags": [
+     "obfuscation"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2610 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\CCM\\CcmExec.exe (pid 2600) as user NT AUTHORITY\\SYSTEM; command line 'powershell.exe -ExecutionPolicy Bypass -File \\\\\\\\fs01\\\\it$\\\\inventory\\\\inventory.ps1'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ACC-31: 'PowerShell with execution-policy bypass from a management agent'. Description: 'Script run from an IT file share by the endpoint management agent.'",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.001 'PowerShell' (tactics: execution)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD-09",
+  "severity": "low",
+  "summary": "Alert HOLD-09 on host WS-ACC-31 involves the endpoint management agent executing a PowerShell script from an internal network file share using an execution policy bypass. Based on the context, this represents authorized administrative or IT inventory activity.",
+  "claims": [
+   {
+    "text": "Alert HOLD-09 on host WS-ACC-31 observed process events between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:00+00:00 without network connections or DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The endpoint management agent (CcmExec.exe) started powershell.exe with an execution policy bypass to run an inventory script from an IT file share as NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The alerting tool (AL-1) reported PowerShell execution-policy bypass from a management agent running a script from an IT file share.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1059.001",
+    "name": "PowerShell",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify if the IT inventory script execution maps to a scheduled maintenance window or change ticket.",
+   "Confirm with the systems management team that the inventory script path is legitimate.",
+   "Monitor host WS-ACC-31 for any subsequent unauthorized child processes spawned from the management agent."
+  ],
+  "evidence": [
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD-09 on host WS-ACC-31: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:00+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 2610 powershell.exe: PowerShell execution policy bypass; command line 'powershell.exe -ExecutionPolicy Bypass -File \\\\\\\\fs01\\\\it$\\\\inventory\\\\inventory.ps1'",
+    "tags": [
+     "obfuscation"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2610 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\Windows\\CCM\\CcmExec.exe (pid 2600) as user NT AUTHORITY\\SYSTEM; command line 'powershell.exe -ExecutionPolicy Bypass -File \\\\\\\\fs01\\\\it$\\\\inventory\\\\inventory.ps1'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ACC-31: 'PowerShell with execution-policy bypass from a management agent'. Description: 'Script run from an IT file share by the endpoint management agent.'",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1059.001 'PowerShell' (tactics: execution)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine process events for HOLD-09 on host WS-ACC-31, focusing on PowerShell execution-policy bypass, the IT file share script execution, and endpoint management agent involvement."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map techniques for HOLD-09 based on the log analysis findings (PowerShell execution-policy bypass spawned by endpoint management agent running a script from an IT file share). Check past alerts."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because the alert does not include a file."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 6,
+  "cached_calls": 9,
+  "tool_calls": 17,
+  "input_tokens": 33589,
+  "output_tokens": 3228,
+  "thinking_tokens": 0,
+  "total_tokens": 36817,
+  "estimated_cost_usd": 0.018146699999999998,
+  "wall_time_s": 25.838,
+  "rate_limit_wait_s": 12.29,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 10299,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

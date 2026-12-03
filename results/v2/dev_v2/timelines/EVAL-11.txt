@@ -1,0 +1,95 @@
+   0.069s  [NODE] intake done
+   0.104s  > supervisor started
+   0.112s      [LLM 1] from cache, in 2,000 / out 101 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect loader_demo.exe (which has a sample binary available).\\n2. Skip log_network_analyst because process_event_count...)
+   0.114s      [TOOL] record_plan: success (0.0s)
+   0.124s      [LLM 2] from cache, in 2,133 / out 61 tokens
+                  action:  static_analyst({"request": "Analyze loader_demo.exe from Downloads folder. Focus on PE structure, imports, sections, strings, and signature given that imported_function_count,...)
+   0.159s      > static_analyst started
+   0.166s          [LLM 3] from cache, in 1,763 / out 115 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings. 2. Check specific APIs if needed. 3. Formulate findings and return structured response via set_model_response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.168s          [TOOL] record_plan: success (0.0s)
+   0.168s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   0.292s          [TOOL] parse_sample_binary: success -> evidence SA-2 (0.123s)
+   0.293s          [TOOL] analyze_imports: success -> evidence SA-3 (0.001s)
+   0.303s          [TOOL] analyze_sections: success -> evidence SA-4 (0.009s)
+   0.311s          [TOOL] analyze_strings: success -> evidence SA-5, SA-6, SA-7, SA-8 (0.007s)
+   0.320s          [LLM 4] from cache, in 3,148 / out 411 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"The dynamic loading functions (LoadLibrary, GetProcAddress) are commonly used by legitimate software and packers/plugins to resolv...)
+   0.321s          [TOOL] set_model_response: returned findings (0.0s)
+   0.323s      < static_analyst finished
+   0.323s      [TOOL] static_analyst: returned findings (0.198s)
+   0.332s      [LLM 5] from cache, in 3,150 / out 74 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from static analysis (unsigned executable from user Downloads folder, dynamic API resolution, registry run key for persistence, pr...)
+   0.369s      > threat_intel_analyst started
+   0.378s          [LLM 6] from cache, in 2,216 / out 84 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and host history, and look up ATT&CK techniques based on specialist hints. 3. Submit final response via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.379s          [TOOL] record_plan: success (0.0s)
+   0.380s          [TOOL] get_specialist_findings: success (0.0s)
+   0.380s          [TOOL] get_alert_indicators: success (0.0s)
+   0.390s          [LLM 7] from cache, in 3,425 / out 160 tokens
+                      action:  get_technique({"technique_id": "T1547.001"})
+                      action:  get_technique({"technique_id": "T1027.007"})
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "f56275f597c07ec56b5d594724bdcbdcee1944341eda5e8d8629afcee3c75e3e"})
+                      action:  check_host_history({"host": "WS-DEV-04"})
+   0.392s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.392s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.393s          [TOOL] check_indicator_history: success (0.001s)
+   0.394s          [TOOL] check_host_history: success (0.001s)
+   0.404s          [LLM 8] from cache, in 4,013 / out 392 tokens
+                      action:  set_model_response("{\"summary\": \"Static analysis of loader_demo.exe (sha256 f56275f597c07ec56b5d594724bdcbdcee1944341eda5e8d8629afcee3c75e3e) found an unsigned executable with ...)
+   0.405s          [TOOL] set_model_response: returned findings (0.0s)
+   0.406s      < threat_intel_analyst finished
+   0.407s      [TOOL] threat_intel_analyst: returned findings (0.073s)
+   0.417s      [LLM 9] from cache, in 4,276 / out 738 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"evidence_ids\": [\"AL-1\", \"SA-1\", \"SA-2\", \"SA-3\"], \"description\": \"An unsigned executable (loader_demo.exe) was collected from...)
+   0.418s      [TOOL] set_model_response: error (0.0s)
+   0.428s      [LLM 10] from cache, in 5,141 / out 738 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"key_findings\": [{\"description\": \"An unsigned executable (loader_demo.exe) was collected from a user's Downloads folder with a future ...)
+   0.430s      [TOOL] set_model_response: None (0.0s)
+   0.432s  < supervisor finished
+   0.467s  [ROUTE] check_findings -> OK
+   0.503s  > report_writer started
+   2.724s      [WAIT] 2.21s to stay under the requests-per-minute limit
+   6.132s      [LLM 11] 3.408s, in 2,285 / out 553 tokens
+                  text:    { "alert_id": "EVAL-11", "severity": "medium", "summary": "An unsigned executable named loader_demo.exe was found in a user's Downloads folder on host WS-DEV-04. The file contains weak indicators including dynamic API re...
+   6.134s  < report_writer finished
+   6.170s  [CHECK] check_report: 0 issue(s)
+   6.205s  > critic started
+   7.360s      [WAIT] 1.14s to stay under the requests-per-minute limit
+   9.216s      [LLM 12] 1.856s, in 1,804 / out 84 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_technique", "detail": "Technique T1547.001 is mapped using SA-6 and SA-7 which only show strings of registry run keys present in the file, not actual installation...
+   9.218s  < critic finished
+   9.265s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   9.301s  > report_writer started
+  12.096s      [WAIT] 2.79s to stay under the requests-per-minute limit
+  13.680s      [LLM 13] 1.584s, in 2,918 / out 455 tokens
+                  text:    { "alert_id": "EVAL-11", "severity": "medium", "summary": "An unsigned executable named loader_demo.exe was found in a user's Downloads folder on host WS-DEV-04. The file contains weak indicators including dynamic API re...
+  13.683s  < report_writer finished
+  13.728s  [CHECK] check_report: 0 issue(s)
+  13.763s  > critic started
+  14.617s      [WAIT] 0.85s to stay under the requests-per-minute limit
+  15.805s      [LLM 14] 1.188s, in 1,706 / out 173 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 states 'contains 7 sections with normal entropy', but evidence SA-2 and SA-4 do not mention normal entropy in relation to section count...
+  15.806s  < critic finished
+  15.843s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  15.883s  > report_writer started
+  16.511s      [WAIT] 0.61s to stay under the requests-per-minute limit
+  18.322s      [LLM 15] 1.811s, in 2,895 / out 532 tokens
+                  text:    { "alert_id": "EVAL-11", "severity": "medium", "summary": "An unsigned executable named loader_demo.exe was found in a user's Downloads folder on host WS-DEV-04. Static analysis reveals a future compile timestamp, dynami...
+  18.324s  < report_writer finished
+  18.372s  [CHECK] check_report: 0 issue(s)
+  18.407s  > critic started
+  24.745s      [WAIT] 6.34s to stay under the requests-per-minute limit
+  25.685s      [LLM 16] 0.94s, in 1,783 / out 78 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_technique", "detail": "Technique T1547.001 is not supported by the evidence. The evidence shows only registry path strings, not actual modification or persistence...
+  25.687s  < critic finished
+  25.732s  [ROUTE] route_after_critic -> FINAL
+  25.768s  [NODE] finalize done

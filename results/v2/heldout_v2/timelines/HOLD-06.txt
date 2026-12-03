@@ -1,0 +1,76 @@
+   0.236s  [NODE] intake done
+   0.339s  > supervisor started
+   0.388s      [LLM 1] from cache, in 1,943 / out 165 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process tree, command lines, and DNS query logs for alert HOLD-06. Skip static_analyst as there is no file.\...)
+                  action:  log_network_analyst({"request": "Review the process events (count 2) and DNS queries (count 12) for host WS-ENG-44 regarding alert HOLD-06. Look closely at process execution, comma...)
+   0.391s      [TOOL] record_plan: success (0.001s)
+   0.501s      > log_network_analyst started
+   0.534s          [LLM 2] from cache, in 1,568 / out 133 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree, network summary, beaconing, and DNS queries.\\n2. Lookup specific suspicious processes identifi...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.537s          [TOOL] record_plan: success (0.001s)
+   0.539s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.541s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.542s          [TOOL] summarize_network: no_connections (0.001s)
+   0.544s          [TOOL] check_beaconing: no_connections (0.001s)
+   0.551s          [TOOL] analyze_dns: success -> evidence LN-10, LN-11, LN-12, LN-13, LN-14, LN-15, LN-16, LN-17, LN-18, LN-19, LN-20, LN-21, LN-22, LN-23, LN-24, LN-25, LN-26, LN-3, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.007s)
+   0.589s          [LLM 3] from cache, in 5,465 / out 17 tokens
+                      action:  lookup_process({"pid": 8800})
+   0.592s          [TOOL] lookup_process: success -> evidence LN-27 (0.002s)
+   0.635s          [LLM 4] from cache, in 5,629 / out 495 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"Legitimate applications occasionally use subdomains for synchronization or telemetry, though hex-encoded subdomains of this length...)
+   0.639s          [TOOL] set_model_response: returned findings (0.002s)
+   0.643s      < log_network_analyst finished
+   0.643s      [TOOL] log_network_analyst: returned findings (0.251s)
+   0.681s      [LLM 5] from cache, in 5,333 / out 77 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (netsvc.exe running from user-writable directory C:\\Users\\Public\\ and DNS tunneling / hex-encoded subd...)
+   0.769s      > threat_intel_analyst started
+   0.818s          [LLM 6] from cache, in 2,219 / out 94 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for provided hints, check indicator history for telling indicators (IPs, domains, hashes), and check host history. 3. Submit the structured threat intel assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.821s          [TOOL] record_plan: success (0.001s)
+   0.823s          [TOOL] get_specialist_findings: success (0.001s)
+   0.825s          [TOOL] get_alert_indicators: success (0.001s)
+   0.865s          [LLM 7] from cache, in 6,283 / out 184 tokens
+                      action:  get_technique({"technique_id": "T1071.004"})
+                      action:  get_technique({"technique_id": "T1048"})
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1543"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "netsvc.exe"})
+                      action:  check_host_history({"host": "WS-ENG-44"})
+   0.868s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.870s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.871s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.872s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.873s          [TOOL] get_technique: success -> evidence TI-5 (0.001s)
+   0.876s          [TOOL] check_indicator_history: success (0.002s)
+   0.878s          [TOOL] check_host_history: success (0.001s)
+   0.916s          [LLM 8] from cache, in 7,534 / out 796 tokens
+                      action:  set_model_response("{\"summary\": \"Threat Intelligence analysis confirms that netsvc.exe running out of the user-writable directory C:\\\\Users\\\\Public\\\\ generating queries w...)
+   0.919s          [TOOL] set_model_response: returned findings (0.001s)
+   0.923s      < threat_intel_analyst finished
+   0.924s      [TOOL] threat_intel_analyst: returned findings (0.241s)
+   0.964s      [LLM 9] from cache, in 9,131 / out 983 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD-06\", \"delegations\": [{\"called\": false, \"agent\": \"static_analyst\", \"brief\": \"Skipped because no file is associated with the al...)
+   0.969s      [TOOL] set_model_response: None (0.003s)
+   0.973s  < supervisor finished
+   1.060s  [ROUTE] check_findings -> OK
+   1.147s  > report_writer started
+   3.979s      [WAIT] 2.82s to stay under the requests-per-minute limit
+   8.812s      [LLM 10] 4.833s, in 4,624 / out 1,126 tokens
+                  text:    { "alert_id": "HOLD-06", "severity": "high", "summary": "Host WS-ENG-44 executed netsvc.exe from the user-writable directory C:\\Users\\Public\\ spawned by explorer.exe, generating 12 DNS queries with long hex-encoded su...
+   8.815s  < report_writer finished
+   8.901s  [CHECK] check_report: 0 issue(s)
+   8.987s  > critic started
+   9.052s      [WAIT] 0.06s to stay under the requests-per-minute limit
+  11.817s      [LLM 11] 2.764s, in 4,481 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  11.819s  < critic finished
+  11.906s  [ROUTE] route_after_critic -> FINAL
+  11.996s  [NODE] finalize done

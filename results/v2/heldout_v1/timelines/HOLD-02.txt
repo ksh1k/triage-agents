@@ -1,0 +1,67 @@
+   0.076s  [NODE] intake done
+   0.115s  > supervisor started
+   2.097s      [LLM 1] 1.973s, in 1,945 / out 181 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate the process tree, command lines, and activity logs related to procdump and lsass.exe.\\n2. Skip static_...)
+                  action:  log_network_analyst({"request": "Investigate the process events for HOLD-02 on host WS-FIN-30 where procdump targeted lsass.exe and wrote the memory dump to a public folder. Look a...)
+   2.099s      [TOOL] record_plan: success (0.0s)
+   2.152s      > log_network_analyst started
+   4.006s          [LLM 2] 1.847s, in 1,566 / out 122 tokens
+                      plan:    1. Get activity overview and analyze process tree. 2. Summarize network connections, check beaconing, and analyze DNS. 3. Lookup process details for procdump and any related PIDs. 4. Set model response with findings.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.008s          [TOOL] record_plan: success (0.001s)
+   4.017s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.008s)
+   4.019s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   4.020s          [TOOL] summarize_network: no_connections (0.0s)
+   4.021s          [TOOL] check_beaconing: no_connections (0.0s)
+   4.021s          [TOOL] analyze_dns: no_dns (0.0s)
+   4.512s          [LLM 3] 0.479s, in 2,189 / out 17 tokens
+                      action:  lookup_process({"pid": 5510})
+   4.515s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+  40.800s          [WAIT] 36.26s to stay under the requests-per-minute limit
+  41.971s          [LLM 4] 1.171s, in 2,376 / out 262 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of host WS-FIN-30 revealed that explorer.exe launched cmd.exe, which subsequently executed ProcDump64 (procdump64.exe -accepteula -ma ...)
+  41.973s          [TOOL] set_model_response: returned findings (0.001s)
+  41.976s      < log_network_analyst finished
+  41.976s      [TOOL] log_network_analyst: returned findings (39.877s)
+  43.224s      [WAIT] 1.22s to stay under the requests-per-minute limit
+  43.874s      [LLM 5] 0.65s, in 2,739 / out 67 tokens
+                  action:  threat_intel_analyst({"request": "Review findings for alert HOLD-02 regarding ProcDump dumping lsass.exe memory to C:\\Users\\Public\\o.dmp. Map the techniques to ATT&CK v20.1 and c...)
+  43.924s      > threat_intel_analyst started
+  45.168s          [WAIT] 1.22s to stay under the requests-per-minute limit
+  46.778s          [LLM 6] 1.61s, in 2,209 / out 86 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity using get_technique for any hints, and check indicator history/host history. 3. Submit the final response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  46.781s          [TOOL] record_plan: success (0.001s)
+  46.782s          [TOOL] get_specialist_findings: success (0.001s)
+  46.783s          [TOOL] get_alert_indicators: success (0.001s)
+  47.498s          [LLM 7] 0.698s, in 2,965 / out 51 tokens
+                      action:  get_technique({"technique_id": "T1003.001"})
+                      action:  check_host_history({"host": "WS-FIN-30"})
+  47.500s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  47.502s          [TOOL] check_host_history: success (0.001s)
+  48.582s          [LLM 8] 1.067s, in 3,226 / out 230 tokens
+                      action:  set_model_response("{\"summary\": \"Review of alert HOLD-02 indicates that ProcDump64 was executed via cmd.exe on host WS-FIN-30 to dump the memory of lsass.exe to C:\\\\Users\\\\...)
+  48.584s          [TOOL] set_model_response: returned findings (0.001s)
+  48.587s      < threat_intel_analyst finished
+  48.587s      [TOOL] threat_intel_analyst: returned findings (4.712s)
+  50.165s      [LLM 9] 1.563s, in 3,408 / out 417 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD-02\", \"key_findings\": [{\"evidence_ids\": [\"LN-2\", \"LN-3\"], \"description\": \"ProcDump64 was executed via cmd.exe by user CORP\\\\...)
+  50.167s      [TOOL] set_model_response: None (0.0s)
+  50.170s  < supervisor finished
+  50.218s  [ROUTE] check_findings -> OK
+  50.258s  > report_writer started
+  52.800s      [LLM 10] 2.541s, in 1,397 / out 556 tokens
+                  text:    { "alert_id": "HOLD-02", "severity": "critical", "summary": "User CORP\\bjones executed ProcDump64.exe via cmd.exe on host WS-FIN-30 to create a full memory dump of lsass.exe, saving the output to C:\\Users\\Public\\o.dm...
+  52.802s  < report_writer finished
+  52.853s  [CHECK] check_report: 0 issue(s)
+  52.892s  > critic started
+  54.351s      [LLM 11] 1.458s, in 1,367 / out 7 tokens
+                  text:    {"verdict": "approve"}
+  54.353s  < critic finished
+  54.402s  [ROUTE] route_after_critic -> FINAL
+  54.441s  [NODE] finalize done

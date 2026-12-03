@@ -1,0 +1,66 @@
+   0.198s  [NODE] intake done
+   0.318s  > supervisor started
+   0.338s      [LLM 1] from cache, in 1,951 / out 167 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and potential beaconing/DNS for EVAL-03.\\n2. Skip static_an...)
+                  action:  log_network_analyst({"request": "Investigate process events and command lines for alert EVAL-03 on host SRV-DB-07 involving rundll32. Look closely at the process tree, command-line...)
+   0.341s      [TOOL] record_plan: success (0.001s)
+   0.440s      > log_network_analyst started
+   0.458s          [LLM 2] from cache, in 1,563 / out 117 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific PIDs if needed based on process tree analysis. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.461s          [TOOL] record_plan: success (0.001s)
+   0.464s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.469s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.471s          [TOOL] summarize_network: no_connections (0.001s)
+   0.472s          [TOOL] check_beaconing: no_connections (0.001s)
+   0.474s          [TOOL] analyze_dns: no_dns (0.001s)
+   0.494s          [LLM 3] from cache, in 2,207 / out 34 tokens
+                      action:  lookup_process({"pid": 4410})
+                      action:  lookup_process({"pid": 4420})
+   0.497s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+   0.499s          [TOOL] lookup_process: success -> evidence LN-4 (0.001s)
+   0.528s          [LLM 4] from cache, in 2,647 / out 273 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"benign_explanations\": [\"Authorized penetration test or security evaluation (EVAL-03)\"], \"gaps\": [\"Content of C:\\\...)
+   0.531s          [TOOL] set_model_response: returned findings (0.001s)
+   0.534s      < log_network_analyst finished
+   0.535s      [TOOL] log_network_analyst: returned findings (0.193s)
+   0.559s      [LLM 5] from cache, in 2,849 / out 87 tokens
+                  action:  threat_intel_analyst({"request": "Review findings from log_network_analyst regarding alert EVAL-03. Specifically, services.exe -> cmd.exe -> rundll32.exe C:\\Windows\\System32\\coms...)
+   0.643s      > threat_intel_analyst started
+   0.661s          [LLM 6] from cache, in 2,229 / out 77 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for comsvcs.dll MiniDump and indicator history. 3. Map techniques and format final response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.664s          [TOOL] record_plan: success (0.001s)
+   0.665s          [TOOL] get_specialist_findings: success (0.001s)
+   0.667s          [TOOL] get_alert_indicators: success (0.001s)
+   0.689s          [LLM 7] from cache, in 3,104 / out 58 tokens
+                      action:  get_technique({"technique_id": "T1003.001"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "comsvcs.dll"})
+   0.692s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.694s          [TOOL] check_indicator_history: success (0.001s)
+   0.714s          [LLM 8] from cache, in 3,377 / out 288 tokens
+                      action:  set_model_response("{\"gaps\": [\"Content of C:\\\\Windows\\\\Temp\\\\run.bat was not captured in the event logs\"], \"agent\": \"threat_intel_analyst\", \"summary\": \"Review of ...)
+   0.716s          [TOOL] set_model_response: returned findings (0.001s)
+   0.719s      < threat_intel_analyst finished
+   0.720s      [TOOL] threat_intel_analyst: returned findings (0.159s)
+   0.741s      [LLM 9] from cache, in 3,708 / out 507 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\", \"LN-4\"], \"signal\": \"strong\", \"description\": \"Execution of a batch script via cmd...)
+   0.743s      [TOOL] set_model_response: None (0.001s)
+   0.747s  < supervisor finished
+   0.830s  [ROUTE] check_findings -> OK
+   0.913s  > report_writer started
+   5.555s      [LLM 10] 4.639s, in 1,811 / out 663 tokens
+                  text:    { "alert_id": "EVAL-03", "severity": "critical", "summary": "An incident on host SRV-DB-07 involved credential theft via an LSASS memory dump using the built-in Windows utility rundll32.exe and comsvcs.dll, executed thro...
+   5.558s  < report_writer finished
+   5.646s  [CHECK] check_report: 0 issue(s)
+   5.730s  > critic started
+   8.525s      [LLM 11] 2.792s, in 1,773 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+   8.528s  < critic finished
+   8.610s  [ROUTE] route_after_critic -> FINAL
+   8.697s  [NODE] finalize done

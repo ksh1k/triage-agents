@@ -1,0 +1,74 @@
+   0.163s  [NODE] intake done
+   0.257s  > supervisor started
+   0.277s      [LLM 1] from cache, in 1,938 / out 207 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, network connections, and DNS query logs for host WS-ENG-21 related to the bur...)
+                  action:  log_network_analyst("{\"request\": \"Analyze the process trees, command lines, network connections, and DNS query logs for host WS-ENG-21. Investigate the burst of 9 failed DNS loo...)
+   0.280s      [TOOL] record_plan: success (0.001s)
+   0.372s      > log_network_analyst started
+   0.392s          [LLM 2] from cache, in 1,585 / out 112 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Lookup specific processes if needed. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.395s          [TOOL] record_plan: success (0.001s)
+   0.397s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.401s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.403s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   0.405s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   0.408s          [TOOL] analyze_dns: success -> evidence LN-5, LN-6, LN-7 (0.001s)
+   0.446s          [LLM 3] from cache, in 2,590 / out 17 tokens
+                      action:  lookup_process({"pid": 9100})
+   0.450s          [TOOL] lookup_process: success -> evidence LN-8 (0.002s)
+   0.480s          [LLM 4] from cache, in 2,785 / out 490 tokens
+                      action:  set_model_response("{\"gaps\": [\"Full memory dump or packet capture contents of the TLS session (destination 198.51.100.77:443) to confirm C2 protocol.\"], \"benign_explanations\...)
+   0.486s          [TOOL] set_model_response: returned findings (0.001s)
+   0.491s      < log_network_analyst finished
+   0.491s      [TOOL] log_network_analyst: returned findings (0.211s)
+   0.529s      [LLM 5] from cache, in 3,264 / out 91 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (updsvc.exe in AppData Temp executing DGA-like DNS queries and external C2 communication on 198.51.100.77...)
+   0.611s      > threat_intel_analyst started
+   0.636s          [LLM 6] from cache, in 2,233 / out 77 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for hints and check indicator/host history. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.639s          [TOOL] record_plan: success (0.001s)
+   0.641s          [TOOL] get_specialist_findings: success (0.001s)
+   0.647s          [TOOL] get_alert_indicators: success (0.005s)
+   0.673s          [LLM 7] from cache, in 3,688 / out 195 tokens
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1543"})
+                      action:  get_technique({"technique_id": "T1102"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "updsvc.exe"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.77"})
+                      action:  check_host_history({"host": "WS-ENG-21"})
+   0.677s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+   0.678s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.680s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+   0.682s          [TOOL] get_technique: success -> evidence TI-4 (0.001s)
+   0.684s          [TOOL] check_indicator_history: success (0.002s)
+   0.686s          [TOOL] check_indicator_history: success (0.002s)
+   0.689s          [TOOL] check_host_history: success (0.002s)
+   0.713s          [LLM 8] from cache, in 4,773 / out 604 tokens
+                      action:  set_model_response("{\"rejected_hints\": [{\"description\": \"T1102 (Web Service) is rejected because the connections are to an arbitrary external IP address (198.51.100.77) rathe...)
+   0.717s          [TOOL] set_model_response: returned findings (0.001s)
+   0.721s      < threat_intel_analyst finished
+   0.722s      [TOOL] threat_intel_analyst: returned findings (0.191s)
+   0.750s      [LLM 9] from cache, in 4,751 / out 1,003 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": true, \"agent\": \"log_network_analyst\", \"brief\": \"Analyze the process trees, command lines, network connections, and DNS q...)
+   0.752s      [TOOL] set_model_response: None (0.001s)
+   0.759s  < supervisor finished
+   0.841s  [ROUTE] check_findings -> OK
+   0.919s  > report_writer started
+   5.419s      [LLM 10] 4.497s, in 2,696 / out 784 tokens
+                  text:    { "alert_id": "EVAL-07", "severity": "medium", "summary": "Alert EVAL-07 on host WS-ENG-21 reports suspicious activity involving an executable running from the user AppData Temp directory alongside DGA-like DNS queries a...
+   5.422s  < report_writer finished
+   5.500s  [CHECK] check_report: 0 issue(s)
+   5.577s  > critic started
+   8.378s      [LLM 11] 2.798s, in 2,143 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   8.381s  < critic finished
+   8.459s  [ROUTE] route_after_critic -> FINAL
+   8.538s  [NODE] finalize done

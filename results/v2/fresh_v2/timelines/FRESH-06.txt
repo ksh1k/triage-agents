@@ -1,0 +1,90 @@
+   0.209s  [NODE] intake done
+   0.307s  > supervisor started
+   0.350s      [LLM 1] from cache, in 1,938 / out 153 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and DNS queries associated with the alert FRESH-06. Skip static_analyst a...)
+                  action:  log_network_analyst({"request": "Investigate the process events and DNS queries for alert FRESH-06 on host WS-ENG-61. Look for process trees, command lines, and the repeated failed...)
+   0.353s      [TOOL] record_plan: success (0.001s)
+   0.472s      > log_network_analyst started
+   0.520s          [LLM 2] from cache, in 1,557 / out 118 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS queries. 2. Look up specific suspicious processes if needed based on initial analysis. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.526s          [TOOL] record_plan: success (0.001s)
+   0.528s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.531s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.533s          [TOOL] summarize_network: no_connections (0.001s)
+   0.535s          [TOOL] check_beaconing: no_connections (0.001s)
+   0.538s          [TOOL] analyze_dns: success -> evidence LN-10, LN-3, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.002s)
+   0.577s          [LLM 3] from cache, in 2,853 / out 17 tokens
+                      action:  lookup_process({"pid": 5100})
+   0.583s          [TOOL] lookup_process: success -> evidence LN-11 (0.002s)
+   0.638s          [LLM 4] from cache, in 3,035 / out 369 tokens
+                      action:  set_model_response("{\"findings\": [{\"evidence_ids\": [\"LN-2\", \"LN-11\"], \"technique_hints\": [\"T1204.002\"], \"description\": \"Suspicious executable tmp4F2.exe running fro...)
+   0.642s          [TOOL] set_model_response: returned findings (0.001s)
+   0.647s      < log_network_analyst finished
+   0.648s      [TOOL] log_network_analyst: returned findings (0.294s)
+   0.694s      [LLM 5] from cache, in 3,252 / out 58 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (executable running from AppData Local Temp and DGA DNS lookups) to MITRE ATT&CK techniques, and check pa...)
+   0.812s      > threat_intel_analyst started
+   0.876s          [LLM 6] from cache, in 2,200 / out 76 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up ATT&CK techniques based on findings and check indicator/host history. 3. Submit final structured assessment.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.884s          [TOOL] record_plan: success (0.001s)
+   0.888s          [TOOL] get_specialist_findings: success (0.001s)
+   0.892s          [TOOL] get_alert_indicators: success (0.001s)
+   0.970s          [LLM 7] from cache, in 3,647 / out 148 tokens
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"value": "tmp4F2.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "5fd8jwaptr50zh0l.example"})
+                      action:  check_host_history({"host": "WS-ENG-61"})
+   0.978s          [TOOL] get_technique: success -> evidence TI-1 (0.003s)
+   0.980s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.989s          [TOOL] check_indicator_history: success (0.006s)
+   0.993s          [TOOL] check_indicator_history: success (0.004s)
+   0.997s          [TOOL] check_host_history: success (0.004s)
+   1.054s          [LLM 8] from cache, in 4,318 / out 426 tokens
+                      action:  set_model_response("{\"summary\": \"Threat Intelligence analysis confirmed two MITRE ATT&CK techniques based on findings from the log/network analyst: User Execution (Malicious Fi...)
+   1.062s          [TOOL] set_model_response: returned findings (0.003s)
+   1.070s      < threat_intel_analyst finished
+   1.072s      [TOOL] threat_intel_analyst: returned findings (0.373s)
+   1.156s      [LLM 9] from cache, in 4,607 / out 631 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": true, \"agent\": \"log_network_analyst\", \"brief\": \"Investigate the process events and DNS queries for alert FRESH-06 on hos...)
+   1.172s      [TOOL] set_model_response: None (0.001s)
+   1.204s  < supervisor finished
+   1.344s  [ROUTE] check_findings -> OK
+   1.429s  > report_writer started
+   6.245s      [LLM 10] 4.813s, in 2,292 / out 640 tokens
+                  text:    { "alert_id": "FRESH-06", "severity": "medium", "summary": "Alert FRESH-06 on host WS-ENG-61 indicates suspicious activity involving high-entropy, random-looking DNS queries indicative of Domain Generation Algorithms, al...
+   6.248s  < report_writer finished
+   6.337s  [CHECK] check_report: 0 issue(s)
+   6.422s  > critic started
+  11.064s      [LLM 11] 4.64s, in 2,075 / out 541 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The draft sets severity to medium, but under the policy DGA-like lookups alone (alongside an execution from temp folder which is insufficient t...
+  11.065s  < critic finished
+  11.093s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  11.120s  > report_writer started
+  12.755s      [LLM 12] 1.635s, in 3,451 / out 574 tokens
+                  text:    { "alert_id": "FRESH-06", "severity": "medium", "summary": "Alert FRESH-06 on host WS-ENG-61 indicates suspicious activity involving high-entropy, random-looking DNS queries indicative of Domain Generation Algorithms, al...
+  12.758s  < report_writer finished
+  12.815s  [CHECK] check_report: 0 issue(s)
+  12.859s  > critic started
+  14.154s      [LLM 13] 1.294s, in 2,009 / out 296 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 2 states the process was launched by explorer.exe, but evidence LN-11 states it was started by C:\\Windows\\explorer.exe (pid 2000) and L...
+  14.155s  < critic finished
+  14.182s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  14.208s  > report_writer started
+  15.833s      [LLM 14] 1.624s, in 3,144 / out 652 tokens
+                  text:    { "alert_id": "FRESH-06", "severity": "medium", "summary": "Alert FRESH-06 on host WS-ENG-61 indicates suspicious activity involving high-entropy, random-looking DNS queries indicative of Domain Generation Algorithms, al...
+  15.834s  < report_writer finished
+  15.861s  [CHECK] check_report: 0 issue(s)
+  15.890s  > critic started
+  16.756s      [LLM 15] 0.864s, in 2,087 / out 77 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is medium, but the evidence shows a payload executed from a user-writable temporary folder (LN-11), which according to the policy warr...
+  16.757s  < critic finished
+  16.786s  [ROUTE] route_after_critic -> FINAL
+  16.815s  [NODE] finalize done

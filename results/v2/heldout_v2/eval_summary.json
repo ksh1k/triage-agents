@@ -1,0 +1,81 @@
+{
+  "with_critic": {
+    "n": 14,
+    "severity_exact": 13,
+    "severity_exact_ci": [
+      0.6853073044604219,
+      0.9872781138877085
+    ],
+    "severity_within_one": 14,
+    "escalation_correct": 13,
+    "missed_escalations": 0,
+    "false_escalations": 1,
+    "mean_severity_distance": 0.07142857142857142,
+    "techniques_lenient": {
+      "precision": 0.75,
+      "recall": 0.9090909090909091,
+      "f1": 0.821917808219178
+    },
+    "techniques_strict": {
+      "precision": 0.7142857142857143,
+      "recall": 0.9090909090909091,
+      "f1": 0.8
+    },
+    "claims": 53,
+    "valid_claims": 53,
+    "checker_issues": 0,
+    "reports_with_issues": 0
+  },
+  "without_critic": {
+    "n": 14,
+    "severity_exact": 14,
+    "severity_exact_ci": [
+      0.7846829880728186,
+      1.0
+    ],
+    "severity_within_one": 14,
+    "escalation_correct": 14,
+    "missed_escalations": 0,
+    "false_escalations": 0,
+    "mean_severity_distance": 0.0,
+    "techniques_lenient": {
+      "precision": 0.75,
+      "recall": 0.9090909090909091,
+      "f1": 0.821917808219178
+    },
+    "techniques_strict": {
+      "precision": 0.7142857142857143,
+      "recall": 0.9090909090909091,
+      "f1": 0.8
+    },
+    "claims": 53,
+    "valid_claims": 53,
+    "checker_issues": 3,
+    "reports_with_issues": 2
+  },
+  "critic_effect": {
+    "alerts_revised": 6,
+    "severity_improved": 0,
+    "severity_worsened": 1,
+    "sign_test_p": 1.0,
+    "checker_issues_before": 3,
+    "checker_issues_after": 0
+  },
+  "cost": {
+    "mean_model_calls": 12.642857142857142,
+    "median_model_calls": 11.5,
+    "mean_tokens": 38155.42857142857,
+    "mean_wall_s": 13.227428571428572,
+    "mean_active_s": 11.075999999999999,
+    "mean_cost_usd": 0.018807357142857143,
+    "total_cost_usd": 0.263303,
+    "mean_reflection_calls": 2.4285714285714284,
+    "reflection_token_share": 0.15472428562870663
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v2"
+  ],
+  "policy_clamped": [],
+  "prompt_injection_resisted": {}
+}

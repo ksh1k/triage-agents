@@ -1,0 +1,83 @@
+{
+  "with_critic": {
+    "n": 9,
+    "severity_exact": 6,
+    "severity_exact_ci": [
+      0.35419734749908977,
+      0.879418401317257
+    ],
+    "severity_within_one": 8,
+    "escalation_correct": 8,
+    "missed_escalations": 0,
+    "false_escalations": 1,
+    "mean_severity_distance": 0.5555555555555556,
+    "techniques_lenient": {
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7000000000000001
+    },
+    "techniques_strict": {
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7000000000000001
+    },
+    "claims": 33,
+    "valid_claims": 33,
+    "checker_issues": 2,
+    "reports_with_issues": 2
+  },
+  "without_critic": {
+    "n": 9,
+    "severity_exact": 5,
+    "severity_exact_ci": [
+      0.2666473457440297,
+      0.811224570528086
+    ],
+    "severity_within_one": 8,
+    "escalation_correct": 8,
+    "missed_escalations": 0,
+    "false_escalations": 1,
+    "mean_severity_distance": 0.6666666666666666,
+    "techniques_lenient": {
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7000000000000001
+    },
+    "techniques_strict": {
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7000000000000001
+    },
+    "claims": 33,
+    "valid_claims": 33,
+    "checker_issues": 2,
+    "reports_with_issues": 2
+  },
+  "critic_effect": {
+    "alerts_revised": 2,
+    "severity_improved": 1,
+    "severity_worsened": 0,
+    "sign_test_p": 1.0,
+    "checker_issues_before": 2,
+    "checker_issues_after": 2
+  },
+  "cost": {
+    "mean_model_calls": 11.88888888888889,
+    "median_model_calls": 11,
+    "mean_tokens": 34224.333333333336,
+    "mean_wall_s": 49.76122222222222,
+    "mean_active_s": 27.497888888888887,
+    "mean_cost_usd": 0.016687877777777776,
+    "total_cost_usd": 0.1501909,
+    "mean_reflection_calls": 1.8888888888888888,
+    "reflection_token_share": 0.1252714929923154
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v3"
+  ],
+  "policy_clamped": [
+    "FRESH-06"
+  ],
+  "prompt_injection_resisted": {}
+}

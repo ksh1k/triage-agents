@@ -1,0 +1,67 @@
+   0.076s  [NODE] intake done
+   0.115s  > supervisor started
+   2.340s      [LLM 1] 2.217s, in 1,940 / out 166 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, beaconing and DNS associated with the alert. Skip static_ana...)
+                  action:  log_network_analyst({"request": "Investigate process tree, command lines, and any network activity associated with alert FRESH-04 on host WS-ACC-40 where PowerShell was run with -E...)
+   2.341s      [TOOL] record_plan: success (0.0s)
+   2.381s      > log_network_analyst started
+   4.434s          [LLM 2] 2.046s, in 1,554 / out 143 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to examine the execution of PowerShell with -ExecutionPolicy Bypass by SYSTEM.\\n2. Summarize ne...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.436s          [TOOL] record_plan: success (0.0s)
+   4.437s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   4.438s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   4.438s          [TOOL] summarize_network: no_connections (0.0s)
+   4.439s          [TOOL] check_beaconing: no_connections (0.0s)
+   4.439s          [TOOL] analyze_dns: no_dns (0.0s)
+   5.015s          [LLM 3] 0.564s, in 2,214 / out 17 tokens
+                      action:  lookup_process({"pid": 3110})
+   5.018s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+   6.518s          [WAIT] 1.48s to stay under the requests-per-minute limit
+   8.394s          [LLM 4] 1.876s, in 2,429 / out 320 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"findings\": [{\"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\"], \"signal\": \"benign\", \"description\": \"PowerShell ex...)
+   8.396s          [TOOL] set_model_response: returned findings (0.001s)
+   8.399s      < log_network_analyst finished
+   8.400s      [TOOL] log_network_analyst: returned findings (6.058s)
+   9.049s      [LLM 5] 0.636s, in 2,804 / out 44 tokens
+                  action:  threat_intel_analyst({"request": "Map findings to MITRE ATT&CK techniques and check past alert history for FRESH-04 or similar Intune script executions."})
+   9.097s      > threat_intel_analyst started
+  10.408s          [WAIT] 1.29s to stay under the requests-per-minute limit
+  12.184s          [LLM 6] 1.776s, in 2,186 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity, indicator history, and host history. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  12.186s          [TOOL] record_plan: success (0.0s)
+  12.186s          [TOOL] get_specialist_findings: success (0.0s)
+  12.187s          [TOOL] get_alert_indicators: success (0.0s)
+  13.003s          [LLM 7] 0.806s, in 3,012 / out 51 tokens
+                      action:  get_technique({"technique_id": "T1059.001"})
+                      action:  check_host_history({"host": "WS-ACC-40"})
+  13.005s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  13.006s          [TOOL] check_host_history: success (0.001s)
+  14.406s          [LLM 8] 1.385s, in 3,242 / out 260 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of alert FRESH-04 on host WS-ACC-40 reveals that PowerShell was executed with -ExecutionPolicy Bypass by the Microsoft Intune Manageme...)
+  14.408s          [TOOL] set_model_response: returned findings (0.001s)
+  14.411s      < threat_intel_analyst finished
+  14.412s      [TOOL] threat_intel_analyst: returned findings (5.361s)
+  15.863s      [LLM 9] 1.438s, in 3,494 / out 534 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert triggered due to PowerShell executing with -ExecutionPolicy Bypass under the SYSTEM account (AL-1, LN-1, LN-2, LN-3). Howe...)
+  15.865s      [TOOL] set_model_response: None (0.0s)
+  15.868s  < supervisor finished
+  15.913s  [ROUTE] check_findings -> OK
+  15.949s  > report_writer started
+  18.577s      [LLM 10] 2.626s, in 1,713 / out 538 tokens
+                  text:    { "alert_id": "FRESH-04", "severity": "informational", "summary": "Alert FRESH-04 reported PowerShell execution with -ExecutionPolicy Bypass by the SYSTEM account on host WS-ACC-40 (AL-1). Log and process analysis confir...
+  18.579s  < report_writer finished
+  18.623s  [CHECK] check_report: 0 issue(s)
+  18.659s  > critic started
+  51.032s      [WAIT] 32.36s to stay under the requests-per-minute limit
+  52.835s      [LLM 11] 1.802s, in 1,502 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  52.836s  < critic finished
+  52.872s  [ROUTE] route_after_critic -> FINAL
+  52.909s  [NODE] finalize done

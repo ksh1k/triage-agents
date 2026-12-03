@@ -1,0 +1,508 @@
+{
+ "alert_id": "EVAL-04",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v2",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: inhibit_recovery, log_clearing"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "EVAL-04",
+  "severity": "critical",
+  "summary": "Alert EVAL-04 reports multiple defense evasion and system recovery impairment commands executed within two minutes on host SRV-FS-02. The alerting tool flagged these activities, which include PsExec service execution spawning cmd.exe, volume shadow copy deletion, recovery disabling, event log clearing, and Microsoft Defender real-time monitoring disablement.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported multiple defense and recovery commands on file server SRV-FS-02.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:15+00:00, host SRV-FS-02 recorded 7 process events with no network connections or DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "PsExec (PSEXESVC.exe) spawned cmd.exe as user CORP\\adm-temp.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "vssadmin.exe deleted volume shadow copies via the command 'vssadmin.exe delete shadows /all /quiet'.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "bcdedit.exe disabled system recovery via the command 'bcdedit /set {default} recoveryenabled No'.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "wevtutil.exe cleared the Security event log via the command 'wevtutil cl Security'.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "PowerShell attempted to disable Microsoft Defender real-time monitoring via 'powershell.exe Set-MpPreference -DisableRealtimeMonitoring $true'.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1569.002",
+    "name": "Service Execution",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-2",
+     "TI-5"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-3",
+     "TI-3",
+     "TI-6"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1685",
+    "name": "Disable or Modify Tools",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-4",
+     "TI-4"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-FS-02 immediately from the network to prevent further compromise or potential ransomware deployment.",
+   "Collect memory and disk forensics from SRV-FS-02 to investigate the CORP\\adm-temp account and PSEXESVC.exe activity.",
+   "Review authentication logs for the CORP\\adm-temp account to identify the source of the PsExec connection.",
+   "Hunt across other file servers and critical systems for similar PsExec executions and shadow copy deletion patterns.",
+   "Verify Microsoft Defender real-time monitoring status and restore security agent configurations across affected endpoints."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-FS-02: 'Multiple defense and recovery commands on file server'. Description: 'Several administrative commands ran within two minutes.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert EVAL-04 on host SRV-FS-02: 7 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:15+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5200 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\PSEXESVC.exe (pid 5100) as user CORP\\adm-temp; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5210 vssadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'vssadmin.exe delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5240 C:\\Windows\\System32\\bcdedit.exe started by C:\\Windows\\System32\\cmd.exe (pid 5200) as user CORP\\adm-temp; command line 'bcdedit /set {default} recoveryenabled No'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5220 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Security'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5230 powershell.exe: attempt to disable or weaken Microsoft Defender; command line 'powershell.exe Set-MpPreference -DisableRealtimeMonitoring $true'",
+    "tags": [
+     "defense_tamper"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1569.002 'Service Execution' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   },
+   {
+    "id": "TI-5",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_technique_history",
+    "summary": "Past alerts with T1490: 1 true_positive",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   },
+   {
+    "id": "TI-6",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_technique_history",
+    "summary": "Past alerts with T1685.005: 1 true_positive",
+    "tags": []
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685 'Disable or Modify Tools' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "EVAL-04",
+  "severity": "critical",
+  "summary": "Alert EVAL-04 reports multiple defense evasion and system recovery impairment commands executed within two minutes on host SRV-FS-02. The alerting tool flagged these activities, which include PsExec service execution spawning cmd.exe, volume shadow copy deletion, recovery disabling, event log clearing, and Microsoft Defender real-time monitoring disablement.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported multiple defense and recovery commands on file server SRV-FS-02.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:15+00:00, host SRV-FS-02 recorded 7 process events with no network connections or DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "PsExec (PSEXESVC.exe) spawned cmd.exe as user CORP\\adm-temp.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   },
+   {
+    "text": "vssadmin.exe deleted volume shadow copies via the command 'vssadmin.exe delete shadows /all /quiet'.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "bcdedit.exe disabled system recovery via the command 'bcdedit /set {default} recoveryenabled No'.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "wevtutil.exe cleared the Security event log via the command 'wevtutil cl Security'.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "PowerShell attempted to disable Microsoft Defender real-time monitoring via 'powershell.exe Set-MpPreference -DisableRealtimeMonitoring $true'.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1569.002",
+    "name": "Service Execution",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-2",
+     "TI-5"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-3",
+     "TI-3",
+     "TI-6"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1685",
+    "name": "Disable or Modify Tools",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-4",
+     "TI-4"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-FS-02 immediately from the network to prevent further compromise or potential ransomware deployment.",
+   "Collect memory and disk forensics from SRV-FS-02 to investigate the CORP\\adm-temp account and PSEXESVC.exe activity.",
+   "Review authentication logs for the CORP\\adm-temp account to identify the source of the PsExec connection.",
+   "Hunt across other file servers and critical systems for similar PsExec executions and shadow copy deletion patterns.",
+   "Verify Microsoft Defender real-time monitoring status and restore security agent configurations across affected endpoints."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-FS-02: 'Multiple defense and recovery commands on file server'. Description: 'Several administrative commands ran within two minutes.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert EVAL-04 on host SRV-FS-02: 7 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:15+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5200 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\PSEXESVC.exe (pid 5100) as user CORP\\adm-temp; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5210 vssadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'vssadmin.exe delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5240 C:\\Windows\\System32\\bcdedit.exe started by C:\\Windows\\System32\\cmd.exe (pid 5200) as user CORP\\adm-temp; command line 'bcdedit /set {default} recoveryenabled No'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5220 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Security'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5230 powershell.exe: attempt to disable or weaken Microsoft Defender; command line 'powershell.exe Set-MpPreference -DisableRealtimeMonitoring $true'",
+    "tags": [
+     "defense_tamper"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1569.002 'Service Execution' (tactics: execution)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   },
+   {
+    "id": "TI-5",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_technique_history",
+    "summary": "Past alerts with T1490: 1 true_positive",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   },
+   {
+    "id": "TI-6",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_technique_history",
+    "summary": "Past alerts with T1685.005: 1 true_positive",
+    "tags": []
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685 'Disable or Modify Tools' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 2
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "No file associated with the alert; skipped."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process trees, command lines, connections, and defense/recovery command executions on SRV-FS-02."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to ATT&CK v20.1 techniques and check past alert history."
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4",
+  "TI-5",
+  "TI-6"
+ ],
+ "totals": {
+  "model_calls": 17,
+  "api_calls": 5,
+  "cached_calls": 12,
+  "tool_calls": 28,
+  "input_tokens": 52043,
+  "output_tokens": 6050,
+  "thinking_tokens": 0,
+  "total_tokens": 58093,
+  "estimated_cost_usd": 0.030737900000000002,
+  "wall_time_s": 27.997,
+  "rate_limit_wait_s": 3.93,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 16433,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 5,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

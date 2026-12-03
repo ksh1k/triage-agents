@@ -1,0 +1,65 @@
+   0.133s  [NODE] intake done
+   0.179s  > supervisor started
+   2.292s      [LLM 1] 1.972s, in 2,005 / out 152 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect the static metadata of C:\\\\Windows\\\\System32\\\\WerFault.exe mentioned in the alert. Skip log_network_analys...)
+                  action:  static_analyst({"request": "Analyze the static metadata and imports of C:\\\\Windows\\\\System32\\\\WerFault.exe as indicated by the alert summary."})
+   2.294s      [TOOL] record_plan: success (0.001s)
+   2.337s      > static_analyst started
+   4.335s          [LLM 2] 1.981s, in 1,744 / out 131 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings for C:\Windows\System32\WerFault.exe. 2. Review findings, check for suspicious indicators, and formulate structured response. 3. Call set_model_response with final findings.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   4.347s          [TOOL] record_plan: success (0.001s)
+   4.348s          [TOOL] get_file_overview: success -> evidence SA-1 (0.001s)
+   4.350s          [TOOL] parse_sample_binary: no_sample (0.001s)
+   4.351s          [TOOL] analyze_imports: success -> evidence SA-2, SA-3, SA-4, SA-5, SA-6 (0.001s)
+   4.352s          [TOOL] analyze_sections: success -> evidence SA-7 (0.001s)
+   4.353s          [TOOL] analyze_strings: success -> evidence SA-8 (0.001s)
+   5.690s          [LLM 3] 1.326s, in 2,702 / out 322 tokens
+                      action:  set_model_response("{\"gaps\": [\"No sample binary available for deep string/resource inspection (metadata summary indicates only 2 strings and 2 import DLLs).\"], \"agent\": \"st...)
+   5.693s          [TOOL] set_model_response: returned findings (0.001s)
+   5.696s      < static_analyst finished
+   5.696s      [TOOL] static_analyst: returned findings (3.4s)
+   6.507s      [LLM 4] 0.796s, in 2,920 / out 74 tokens
+                  action:  threat_intel_analyst({"request": "Review the static analysis findings for C:\\\\Windows\\\\System32\\\\WerFault.exe (a legitimate signed Windows system binary importing VirtualAlloc...)
+   6.560s      > threat_intel_analyst started
+   8.137s          [LLM 5] 1.56s, in 2,216 / out 86 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and host history, and look up ATT&CK techniques based on specialist hints. 3. Submit the final structured assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   8.139s          [TOOL] record_plan: success (0.001s)
+   8.140s          [TOOL] get_specialist_findings: success (0.001s)
+   8.141s          [TOOL] get_alert_indicators: success (0.001s)
+   9.169s          [LLM 6] 1.011s, in 3,207 / out 164 tokens
+                      action:  get_technique({"technique_id": "T1055"})
+                      action:  get_technique({"technique_id": "T1003.001"})
+                      action:  check_indicator_history({"value": "7b2f570cff14a9d58c546c56148479d32f429b8013ffd5c1a213288334270c79", "indicator_type": "sha256"})
+                      action:  check_host_history({"host": "WS-OPS-51"})
+   9.199s          [TOOL] get_technique: success -> evidence TI-1 (0.029s)
+   9.199s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   9.203s          [TOOL] check_indicator_history: success (0.003s)
+   9.204s          [TOOL] check_host_history: success (0.001s)
+  11.201s          [LLM 7] 1.987s, in 3,846 / out 486 tokens
+                      action:  set_model_response("{\"summary\": \"C:\\\\Windows\\\\System32\\\\WerFault.exe is a legitimate, Microsoft-signed Windows Error Reporting binary. While it imports powerful memory an...)
+  11.203s          [TOOL] set_model_response: returned findings (0.001s)
+  11.206s      < threat_intel_analyst finished
+  11.206s      [TOOL] threat_intel_analyst: returned findings (4.697s)
+  13.140s      [LLM 8] 1.919s, in 3,998 / out 594 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"preliminary_severity\": \"low\", \"severity_rationale\": \"The alert flags a static scan of C:\\\\Windows\\\\System32\\\\WerFault.exe (SA...)
+  13.142s      [TOOL] set_model_response: None (0.001s)
+  13.146s  < supervisor finished
+  13.200s  [ROUTE] check_findings -> OK
+  13.238s  > report_writer started
+  15.798s      [LLM 9] 2.559s, in 1,847 / out 474 tokens
+                  text:    { "alert_id": "FRESH-01", "severity": "low", "summary": "EDR generated an alert for a static scan of the signed Microsoft Windows system binary C:\\Windows\\System32\\WerFault.exe due to imports of process memory and man...
+  15.800s  < report_writer finished
+  15.851s  [CHECK] check_report: 0 issue(s)
+  15.888s  > critic started
+  17.410s      [LLM 10] 1.521s, in 1,506 / out 7 tokens
+                  text:    {"verdict": "approve"}
+  17.412s  < critic finished
+  17.461s  [ROUTE] route_after_critic -> FINAL
+  17.500s  [NODE] finalize done

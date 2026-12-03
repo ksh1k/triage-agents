@@ -1,0 +1,72 @@
+   0.114s  [NODE] intake done
+   0.161s  > supervisor started
+   2.220s      [LLM 1] 2.04s, in 1,939 / out 158 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and the logon-triggered scheduled task creation event on host WS-HR-33.\\...)
+                  action:  log_network_analyst({"request": "Investigate process events and scheduled task creation on host WS-HR-33 associated with alert FRESH-07. Look at command lines, process tree, and de...)
+   2.222s      [TOOL] record_plan: success (0.0s)
+   2.268s      > log_network_analyst started
+   4.656s          [LLM 2] 2.381s, in 1,562 / out 117 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up processes related to scheduled tasks or public folders if needed. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.658s          [TOOL] record_plan: success (0.001s)
+   4.659s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   4.661s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   4.662s          [TOOL] summarize_network: no_connections (0.001s)
+   4.663s          [TOOL] check_beaconing: no_connections (0.0s)
+   4.664s          [TOOL] analyze_dns: no_dns (0.0s)
+  11.914s          [WAIT] 7.22s to stay under the requests-per-minute limit
+  18.421s          [LLM 3] 6.507s, in 2,171 / out 34 tokens
+                      action:  lookup_process({"pid": 6800})
+                      action:  lookup_process({"pid": 6810})
+  18.423s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+  18.424s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+  19.878s          [LLM 4] 1.446s, in 2,593 / out 254 tokens
+                      action:  set_model_response("{\"summary\": \"Investigation of host WS-HR-33 reveals a scheduled task creation event initiated via PowerShell by user CORP\\\\gmartin. The task 'AdobeUpdater...)
+  19.880s          [TOOL] set_model_response: returned findings (0.001s)
+  19.883s      < log_network_analyst finished
+  19.883s      [TOOL] log_network_analyst: returned findings (17.661s)
+  20.797s      [LLM 5] 0.9s, in 2,772 / out 62 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (PowerShell creating a scheduled task pointing to C:\\Users\\Public\\au.exe on logon) to MITRE ATT&CK tec...)
+  20.847s      > threat_intel_analyst started
+  22.580s          [LLM 6] 1.725s, in 2,204 / out 82 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique for the PowerShell and scheduled task hints, check indicator history and host history. 3. Submit the assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  22.582s          [TOOL] record_plan: success (0.0s)
+  22.583s          [TOOL] get_specialist_findings: success (0.001s)
+  22.584s          [TOOL] get_alert_indicators: success (0.001s)
+  23.325s          [LLM 7] 0.728s, in 3,025 / out 79 tokens
+                      action:  get_technique({"technique_id": "T1053.005"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "au.exe"})
+                      action:  check_host_history({"host": "WS-HR-33"})
+  23.327s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  23.328s          [TOOL] check_indicator_history: success (0.001s)
+  23.330s          [TOOL] check_host_history: success (0.001s)
+  24.554s          [LLM 8] 1.211s, in 3,372 / out 241 tokens
+                      action:  set_model_response("{\"techniques\": [{\"technique_id\": \"T1053.005\", \"confidence\": \"high\", \"evidence_ids\": [\"LN-2\", \"LN-4\", \"TI-1\"], \"tactic\": \"persistence\", \"...)
+  24.557s          [TOOL] set_model_response: returned findings (0.001s)
+  24.559s      < threat_intel_analyst finished
+  24.560s      [TOOL] threat_intel_analyst: returned findings (3.761s)
+  25.384s      [WAIT] 0.8s to stay under the requests-per-minute limit
+  26.766s      [LLM 9] 1.381s, in 3,521 / out 441 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"key_findings\": [{\"technique_hints\": [\"T1053.005\"], \"signal\": \"strong\", \"description\": \"PowerShell spawned schtasks.exe to est...)
+  26.768s      [TOOL] set_model_response: None (0.0s)
+  26.771s  < supervisor finished
+  26.819s  [ROUTE] check_findings -> OK
+  26.856s  > report_writer started
+  27.826s      [WAIT] 0.96s to stay under the requests-per-minute limit
+  30.726s      [LLM 10] 2.9s, in 1,633 / out 502 tokens
+                  text:    { "alert_id": "FRESH-07", "severity": "high", "summary": "EDR reported a scheduled task creation on host WS-HR-33. Investigation shows PowerShell spawned schtasks.exe to establish persistence via a logon-triggered schedu...
+  30.729s  < report_writer finished
+  30.777s  [CHECK] check_report: 0 issue(s)
+  30.813s  > critic started
+  38.356s      [WAIT] 7.54s to stay under the requests-per-minute limit
+  39.922s      [LLM 11] 1.565s, in 1,509 / out 18 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  39.924s  < critic finished
+  39.974s  [ROUTE] route_after_critic -> FINAL
+  40.011s  [NODE] finalize done

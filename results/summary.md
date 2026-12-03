@@ -1,4 +1,4 @@
-# Evaluation results (15 labeled synthetic alerts, model `gemini-3.5-flash-lite`)
+# Evaluation results (15 labeled synthetic alerts, model `gemini-3.5-flash-lite`, severity policy v1)
 
 | Metric | Without Critic (first draft) | With Critic (final) |
 |---|---|---|
