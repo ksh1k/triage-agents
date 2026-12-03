@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD3-17",
+ "title": "Unsigned utility saved to a desktop",
+ "source": "EDR",
+ "host": "WS-ACC-12",
+ "description": "Static scan of C:\\Users\\ochen\\Desktop\\ledger_export.exe.",
+ "file": {
+  "file_name": "ledger_export.exe",
+  "sha256": "43839e75cd65d248269d1490e63f4c04933a4dd932827621e2d1314e6726c940",
+  "size_bytes": 57344,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "LoadLibraryW",
+    "GetProcAddress",
+    "IsDebuggerPresent",
+    "CreateFileW",
+    "WriteFile",
+    "ExitProcess"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 32768,
+    "raw_size": 32768,
+    "entropy": 6.1
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 12288,
+    "raw_size": 12288,
+    "entropy": 4.6
+   },
+   {
+    "name": ".data",
+    "virtual_size": 4096,
+    "raw_size": 4096,
+    "entropy": 2.0
+   }
+  ],
+  "strings": [
+   "https://203.0.113.60/api/v1/sync",
+   "HKCU\\Software\\LedgerExport",
+   "export.csv"
+  ]
+ }
+}

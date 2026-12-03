@@ -1,0 +1,189 @@
+{
+ "alert_id": "HOLD3-03",
+ "title": "Per-user app with steady outbound traffic started shell commands",
+ "source": "EDR",
+ "host": "WS-OPS-58",
+ "description": "A process in the user profile connects out on a schedule and later ran commands.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\gdavis"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:04Z",
+   "pid": 5100,
+   "ppid": 2000,
+   "image": "C:\\Users\\gdavis\\AppData\\Roaming\\MeetSync\\meetsyncd.exe",
+   "command_line": "C:\\Users\\gdavis\\AppData\\Roaming\\MeetSync\\meetsyncd.exe --tray",
+   "user": "CORP\\gdavis"
+  },
+  {
+   "timestamp": "2026-11-10T14:17:00Z",
+   "pid": 5110,
+   "ppid": 5100,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c whoami /groups",
+   "user": "CORP\\gdavis"
+  },
+  {
+   "timestamp": "2026-11-10T14:17:25Z",
+   "pid": 5120,
+   "ppid": 5100,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c net user /domain",
+   "user": "CORP\\gdavis"
+  },
+  {
+   "timestamp": "2026-11-10T14:18:00Z",
+   "pid": 5130,
+   "ppid": 5100,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c nltest /domain_trusts",
+   "user": "CORP\\gdavis"
+  },
+  {
+   "timestamp": "2026-11-10T14:18:30Z",
+   "pid": 5140,
+   "ppid": 5100,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c ipconfig /all",
+   "user": "CORP\\gdavis"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 469,
+   "bytes_in": 1145,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:43.902042Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 391,
+   "bytes_in": 1373,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:03:12.333627Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 395,
+   "bytes_in": 1143,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:44.018957Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 385,
+   "bytes_in": 1160,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:17.124383Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 527,
+   "bytes_in": 1001,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:07:49.092478Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 389,
+   "bytes_in": 1018,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:09:15.713771Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 562,
+   "bytes_in": 914,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:44.525077Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 407,
+   "bytes_in": 1107,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:12:11.935824Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 642,
+   "bytes_in": 878,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:13:45.845213Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 496,
+   "bytes_in": 1076,
+   "domain": "api.meetsync-cloud.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:15:15.997220Z",
+   "pid": 5100,
+   "src_ip": "10.20.5.58",
+   "dst_ip": "198.51.100.187",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 457,
+   "bytes_in": 1056,
+   "domain": "api.meetsync-cloud.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "query": "api.meetsync-cloud.example",
+   "response_ips": [
+    "198.51.100.187"
+   ]
+  }
+ ]
+}

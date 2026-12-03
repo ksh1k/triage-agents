@@ -232,8 +232,50 @@ fixed, then covered by a test.
 - **Gap found in passing:** host-history matches aren't tagged as authorized or false
   positive (only indicator matches are). HOLD2-16's authorization came through host
   history, so the checker fix doesn't cover it. The model still got it right.
+- **Follow-up:** bug 2's fix is policy v4, measured on a third held-out set (entry 17).
 
-## 17. Security posture for a tool that ingests attacker-controlled data
+## 17. Policy v4 (precedence + Critic round memory), pre-registered on a third held-out set
+
+- **What changed (v4 = v3 plus two things; v3 is byte-for-byte unchanged):**
+  - A precedence paragraph in the policy, for writer and Critic: history for the *same*
+    behavior decides (authorized → low, false positive → informational). History covers
+    only the behavior it describes, so a strong behavior the past alert didn't show is
+    judged normally. A past true positive never lowers severity.
+  - Round memory: from the second review on, the Critic's request lists its own earlier
+    reviews (draft severity, verdict, issues) and a rule to stay consistent unless it
+    names the evidence that shows it was wrong. Verified offline: before v4 each Critic
+    request held only the current round's message.
+  - Also recorded now for every policy: each draft's severity (`draft_severities`) and the
+    Critic's requests (`critic_history`), so flip-flops (a revision returning to a
+    severity an earlier draft had left) are counted in the eval.
+- **Demonstration, not a measurement:** HOLD2-17 under v4 (`results/v2/posthoc_v4`) was
+  low on the first draft and the Critic approved it (2 API calls with the cache). This is
+  the alert v4 was designed from, so it proves nothing about other alerts.
+- **Held-out set 3 (`eval/heldout3`, 20 alerts):** built after v4 was frozen, labels
+  committed before any model ran (`eval/heldout3/subsets.json` lists the subsets):
+  - 6 conflict cases (strong behavior that history for the same behavior explains);
+    two of them match only through host history, the path the code doesn't tag;
+  - 3 control cases where history must *not* lower severity (a past confirmed incident;
+    benign history for a different behavior, by host and by file name);
+  - 11 regular cases across all five levels.
+
+  The existing benign history entries had all been used by earlier sets, so six past
+  alerts were added to `data/past_alerts_seed.json` (PA-2026-1119..1125). This changes
+  history-tool output only for lookups that hit them; the earlier results were produced
+  with the 18-entry seed. A no-model sweep confirmed no alert's code ceiling sits below
+  its label.
+- **Pre-registered analysis (written before any run):**
+  - Primary, paired v3 vs v4 on the same 20 alerts: exact severity, missed and false
+    escalations, mean severity error, sign test on alerts where exactly one is right.
+  - Secondary: exact on the conflict subset, the control subset, and flip-flop counts.
+  - **Decision rule:** v4 becomes the default only if (1) missed escalations v4 ≤ v3,
+    (2) exact matches v4 ≥ v3, and (3) no control alert that v3 rated correctly is rated
+    below its label by v4. Otherwise v3 stays the default and v4 stays documented.
+  - With n = 20 and only 6 conflict cases, a difference of one or two alerts is
+    directional, not significant.
+- **Result:** pending (runs need the next day's free-tier quota).
+
+## 18. Security posture for a tool that ingests attacker-controlled data
 
 - **Untrusted data is labeled.** File strings, command lines and decoded payloads are marked
   UNTRUSTED DATA in tool results and in every prompt that carries them. Text addressed to "the

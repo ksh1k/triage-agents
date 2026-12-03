@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD3-10",
+ "title": "Updater process changed endpoint protection settings",
+ "source": "EDR",
+ "host": "WS-ENG-38",
+ "description": "A software updater started PowerShell, which changed Defender settings.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "pid": 4800,
+   "ppid": 900,
+   "image": "C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe",
+   "command_line": "\"C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe\" /apply",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:19Z",
+   "pid": 4810,
+   "ppid": 4800,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -NoP -c \"Set-MpPreference -DisableRealtimeMonitoring $true -DisableIOAVProtection $true\"",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

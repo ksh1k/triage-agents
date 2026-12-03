@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD3-13",
+ "title": "Scheduled task created for a program in ProgramData",
+ "source": "EDR",
+ "host": "WS-PT-02",
+ "description": "A logon task was registered from a command shell.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pt-operator"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:09Z",
+   "pid": 4400,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\pt-operator"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:16Z",
+   "pid": 4410,
+   "ppid": 4400,
+   "image": "C:\\Windows\\System32\\schtasks.exe",
+   "command_line": "schtasks /create /tn \"PT Persist Check\" /tr \"C:\\ProgramData\\PurpleTeam\\pt_persist.exe\" /sc onlogon /rl highest /f",
+   "user": "CORP\\pt-operator"
+  }
+ ]
+}

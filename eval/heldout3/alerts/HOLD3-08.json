@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD3-08",
+ "title": "rundll32 loaded a file from a temp folder",
+ "source": "EDR",
+ "host": "WS-LEG-20",
+ "description": "A shortcut on the desktop started cmd.exe, then rundll32.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\fali"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "pid": 6000,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c start rundll32 C:\\Users\\fali\\AppData\\Local\\Temp\\thumbs.dat,DllRegisterServer",
+   "user": "CORP\\fali"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "pid": 6010,
+   "ppid": 6000,
+   "image": "C:\\Windows\\System32\\rundll32.exe",
+   "command_line": "rundll32 C:\\Users\\fali\\AppData\\Local\\Temp\\thumbs.dat,DllRegisterServer",
+   "user": "CORP\\fali"
+  }
+ ]
+}

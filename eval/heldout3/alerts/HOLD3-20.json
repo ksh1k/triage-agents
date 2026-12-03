@@ -1,0 +1,50 @@
+{
+ "alert_id": "HOLD3-20",
+ "title": "Keyboard-hook imports in a system accessibility tool",
+ "source": "EDR",
+ "host": "WS-HR-33",
+ "description": "Static scan of C:\\Windows\\System32\\osk.exe after an integrity alert.",
+ "file": {
+  "file_name": "osk.exe",
+  "sha256": "bde7ed19ba152a0e4489a9230c17e09b1f5c7aa93612855e7a63f70e3b293c10",
+  "size_bytes": 690176,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": true,
+  "imports": {
+   "USER32.dll": [
+    "SetWindowsHookExW",
+    "GetAsyncKeyState",
+    "SendInput",
+    "CallNextHookEx"
+   ],
+   "KERNEL32.dll": [
+    "CreateFileW",
+    "GetModuleHandleW"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 401408,
+    "raw_size": 401408,
+    "entropy": 6.2
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 163840,
+    "raw_size": 163840,
+    "entropy": 5.1
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 118784,
+    "raw_size": 118784,
+    "entropy": 4.4
+   }
+  ],
+  "strings": [
+   "On-Screen Keyboard",
+   "Microsoft Corporation"
+  ]
+ }
+}

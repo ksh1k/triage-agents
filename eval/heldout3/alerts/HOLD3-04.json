@@ -1,0 +1,41 @@
+{
+ "alert_id": "HOLD3-04",
+ "title": "Event logs cleared on an IT workstation",
+ "source": "SIEM",
+ "host": "WS-IT-01",
+ "description": "Security and System logs were cleared at 02:40 local time.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\it-admin3"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "pid": 7200,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\it-admin3"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:31Z",
+   "pid": 7210,
+   "ppid": 7200,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl Security",
+   "user": "CORP\\it-admin3"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:33Z",
+   "pid": 7220,
+   "ppid": 7200,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl System",
+   "user": "CORP\\it-admin3"
+  }
+ ]
+}

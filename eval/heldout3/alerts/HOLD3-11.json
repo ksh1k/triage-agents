@@ -1,0 +1,69 @@
+{
+ "alert_id": "HOLD3-11",
+ "title": "Many failed lookups of random-looking names",
+ "source": "DNS sensor",
+ "host": "WS-ENG-47",
+ "description": "One host looked up a dozen unfamiliar names in two minutes; none resolved.",
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "query": "x2zydnrkea6vls.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "query": "u6zcae3bxlr0ozzn.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:25Z",
+   "query": "w7ao4wk5vm6ptcxj.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:35Z",
+   "query": "j3by2mudmkycyy.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:45Z",
+   "query": "ugsc8tea16cchgmq32.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:00:55Z",
+   "query": "s6v5swq181v3tc1iay.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:05Z",
+   "query": "cisctwkx1ao4puh.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:15Z",
+   "query": "rxw8cnzytxjzz6mpm.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:25Z",
+   "query": "hlsydu1t39bcf4q7.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:35Z",
+   "query": "1uthgk55gpmzxeqksg.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:45Z",
+   "query": "wp0m5m1tctoxaqfym.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-11-10T14:01:55Z",
+   "query": "nr4iklxiz0fhib52tr.example",
+   "response_ips": []
+  }
+ ]
+}

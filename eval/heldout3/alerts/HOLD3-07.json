@@ -1,0 +1,52 @@
+{
+ "alert_id": "HOLD3-07",
+ "title": "Unsigned download with process-manipulation imports",
+ "source": "EDR",
+ "host": "WS-SUP-14",
+ "description": "Static scan of C:\\Users\\rkhan\\Downloads\\setup_helper.exe.",
+ "file": {
+  "file_name": "setup_helper.exe",
+  "sha256": "6802856921613ac20e792406dd3e13c12729515a9f2e591fa3dff713784ab493",
+  "size_bytes": 88064,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "CreateProcessW",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "GetThreadContext",
+    "SetThreadContext",
+    "ResumeThread",
+    "ExitProcess"
+   ],
+   "ntdll.dll": [
+    "NtUnmapViewOfSection"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 45056,
+    "raw_size": 45056,
+    "entropy": 6.2
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 16384,
+    "raw_size": 16384,
+    "entropy": 4.7
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 24576,
+    "raw_size": 24576,
+    "entropy": 5.1
+   }
+  ],
+  "strings": [
+   "svchost.exe",
+   "setup complete"
+  ]
+ }
+}

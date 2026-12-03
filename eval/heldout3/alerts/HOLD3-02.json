@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD3-02",
+ "title": "Volume snapshot commands from an unknown service",
+ "source": "EDR",
+ "host": "SRV-APP-11",
+ "description": "A service binary outside Program Files ran snapshot commands.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 6400,
+   "ppid": 900,
+   "image": "C:\\ProgramData\\PerfLogs\\svcupd.exe",
+   "command_line": "C:\\ProgramData\\PerfLogs\\svcupd.exe -svc",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:02Z",
+   "pid": 6410,
+   "ppid": 6400,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c vssadmin delete shadows /all /quiet",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:03Z",
+   "pid": 6420,
+   "ppid": 6410,
+   "image": "C:\\Windows\\System32\\vssadmin.exe",
+   "command_line": "vssadmin delete shadows /all /quiet",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:10Z",
+   "pid": 6430,
+   "ppid": 6400,
+   "image": "C:\\Windows\\System32\\vssadmin.exe",
+   "command_line": "vssadmin resize shadowstorage /for=c: /on=c: /maxsize=401MB",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

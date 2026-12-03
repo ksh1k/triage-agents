@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD3-14",
+ "title": "Process memory dump through a system DLL",
+ "source": "EDR",
+ "host": "PEN-LAB-03",
+ "description": "rundll32 invoked a dump function of comsvcs.dll.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pentest-02"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 5900,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\pentest-02"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:24Z",
+   "pid": 5910,
+   "ppid": 5900,
+   "image": "C:\\Windows\\System32\\rundll32.exe",
+   "command_line": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 688 C:\\Users\\pentest-02\\AppData\\Local\\Temp\\m.dmp full",
+   "user": "CORP\\pentest-02"
+  }
+ ]
+}

@@ -82,7 +82,8 @@ def test_connection_is_read_only(db):
 
 def test_technique_history_counts_verdicts(db):
     h = db.technique_history("t1003.001")
-    assert h["verdict_counts"] == {"true_positive": 1, "benign_true_positive": 1}
+    # LAB-01 procdump and (added for held-out set 3) the PEN-LAB-03 pentest were both authorized.
+    assert h["verdict_counts"] == {"true_positive": 1, "benign_true_positive": 2}
     fp = db.technique_history("T1071.001")["verdict_counts"]
     assert fp["false_positive"] == 2 and fp["true_positive"] == 1
 

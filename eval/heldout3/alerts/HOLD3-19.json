@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD3-19",
+ "title": "Developer tool with process-memory imports",
+ "source": "EDR",
+ "host": "WS-DEV-09",
+ "description": "Static scan of C:\\Users\\ajones\\AppData\\Local\\DevTools\\hotreload-agent.exe.",
+ "file": {
+  "file_name": "hotreload-agent.exe",
+  "sha256": "4188e63022cf251d08c58ab07a02d3a4dddc036a406134334d64c6fe7516efba",
+  "size_bytes": 143360,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "OpenProcess",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread",
+    "ReadProcessMemory",
+    "CloseHandle"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 94208,
+    "raw_size": 94208,
+    "entropy": 6.3
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 36864,
+    "raw_size": 36864,
+    "entropy": 5.0
+   },
+   {
+    "name": ".data",
+    "virtual_size": 8192,
+    "raw_size": 4096,
+    "entropy": 2.4
+   }
+  ],
+  "strings": [
+   "HotReload agent 3.2",
+   "attach to debug build",
+   "symbols loaded"
+  ]
+ }
+}

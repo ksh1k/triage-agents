@@ -1,0 +1,41 @@
+{
+ "alert_id": "HOLD3-09",
+ "title": "Logon autostart entry added for a per-user program",
+ "source": "EDR",
+ "host": "WS-ACC-40",
+ "description": "A registry autostart value was created from a command shell.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pmartin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 5500,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\pmartin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:26Z",
+   "pid": 5510,
+   "ppid": 5500,
+   "image": "C:\\Windows\\System32\\reg.exe",
+   "command_line": "reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v OfficeUpdate /t REG_SZ /d \"C:\\Users\\pmartin\\AppData\\Roaming\\OffUpd\\offupd.exe\" /f",
+   "user": "CORP\\pmartin"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 5520,
+   "ppid": 2000,
+   "image": "C:\\Users\\pmartin\\AppData\\Roaming\\OffUpd\\offupd.exe",
+   "command_line": "C:\\Users\\pmartin\\AppData\\Roaming\\OffUpd\\offupd.exe",
+   "user": "CORP\\pmartin"
+  }
+ ]
+}

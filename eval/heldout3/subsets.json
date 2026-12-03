@@ -1,0 +1,15 @@
+{
+ "conflict": [
+  "HOLD3-13",
+  "HOLD3-14",
+  "HOLD3-15",
+  "HOLD3-16",
+  "HOLD3-18",
+  "HOLD3-19"
+ ],
+ "control": [
+  "HOLD3-04",
+  "HOLD3-09",
+  "HOLD3-10"
+ ]
+}

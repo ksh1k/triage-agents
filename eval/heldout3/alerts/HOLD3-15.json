@@ -1,0 +1,125 @@
+{
+ "alert_id": "HOLD3-15",
+ "title": "Long DNS queries under one parent domain",
+ "source": "DNS sensor",
+ "host": "WS-RT-07",
+ "description": "Repeated long subdomain lookups from one process.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\redteam-op3"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:03Z",
+   "pid": 6700,
+   "ppid": 2000,
+   "image": "C:\\Users\\redteam-op3\\AppData\\Local\\Temp\\rt_dnsprobe.exe",
+   "command_line": "C:\\Users\\redteam-op3\\AppData\\Local\\Temp\\rt_dnsprobe.exe --interval 2",
+   "user": "CORP\\redteam-op3"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "query": "czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2.q0.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:07Z",
+   "query": "hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea.q1.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:09Z",
+   "query": "wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp.q2.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:11Z",
+   "query": "4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4.q3.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:13Z",
+   "query": "n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc.q4.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "query": "6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap.q5.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:17Z",
+   "query": "ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal.q6.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:19Z",
+   "query": "chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j.q7.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:21Z",
+   "query": "ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v.q8.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:23Z",
+   "query": "xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu.q9.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:25Z",
+   "query": "njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk.q10.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:27Z",
+   "query": "ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f.q11.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:29Z",
+   "query": "megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn.q12.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  },
+  {
+   "timestamp": "2026-11-10T14:00:31Z",
+   "query": "qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx.q13.t.rt-dnslab.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  }
+ ]
+}

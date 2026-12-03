@@ -1,0 +1,63 @@
+{
+ "alert_id": "HOLD3-18",
+ "title": "Service process downloaded and ran an installer",
+ "source": "EDR",
+ "host": "WS-OPS-71",
+ "description": "PowerShell fetched a package and msiexec installed it.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 5300,
+   "ppid": 900,
+   "image": "C:\\ProgramData\\CorpDeploy\\pkgdeploy.exe",
+   "command_line": "\"C:\\ProgramData\\CorpDeploy\\pkgdeploy.exe\" --run-queue",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "pid": 5310,
+   "ppid": 5300,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -NoProfile -Command \"Invoke-WebRequest -Uri https://pkgs.corp-deploy.example/packages/7zip-24.08.msi -OutFile C:\\ProgramData\\CorpDeploy\\cache\\7zip-24.08.msi\"",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:41Z",
+   "pid": 5320,
+   "ppid": 5300,
+   "image": "C:\\Windows\\System32\\msiexec.exe",
+   "command_line": "msiexec.exe /i C:\\ProgramData\\CorpDeploy\\cache\\7zip-24.08.msi /qn",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:15Z",
+   "pid": 5310,
+   "src_ip": "10.20.4.71",
+   "dst_ip": "203.0.113.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 1100,
+   "bytes_in": 1640000,
+   "domain": "pkgs.corp-deploy.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "query": "pkgs.corp-deploy.example",
+   "response_ips": [
+    "203.0.113.140"
+   ]
+  }
+ ]
+}

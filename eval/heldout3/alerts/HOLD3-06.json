@@ -1,0 +1,25 @@
+{
+ "alert_id": "HOLD3-06",
+ "title": "System process name running from a user profile",
+ "source": "EDR",
+ "host": "WS-MKT-33",
+ "description": "A process named like a Windows component started at logon.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\ytan"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:09Z",
+   "pid": 3700,
+   "ppid": 2000,
+   "image": "C:\\Users\\ytan\\AppData\\Roaming\\Microsoft\\Windows\\csrss.exe",
+   "command_line": "C:\\Users\\ytan\\AppData\\Roaming\\Microsoft\\Windows\\csrss.exe",
+   "user": "CORP\\ytan"
+  }
+ ]
+}

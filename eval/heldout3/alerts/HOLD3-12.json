@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD3-12",
+ "title": "Hidden PowerShell with an encoded command",
+ "source": "EDR",
+ "host": "WS-SAL-29",
+ "description": "PowerShell started with a hidden window from a command shell.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\lmendes"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:11Z",
+   "pid": 3300,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\lmendes"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:18Z",
+   "pid": 3310,
+   "ppid": 3300,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -NoP -W Hidden -Enc RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIABOAGEAbQBlACwASQBkACAAfAAgAE8AdQB0AC0ARgBpAGwAZQAgACQAZQBuAHYAOgBUAEUATQBQAFwAcABsAC4AdAB4AHQA",
+   "user": "CORP\\lmendes"
+  }
+ ]
+}
