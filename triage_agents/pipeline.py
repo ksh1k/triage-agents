@@ -31,7 +31,13 @@ from .agents.supervisor import build_supervisor
 from .analysis.evidence import EvidenceLedger
 from .config import MAX_REVISION_ROUNDS
 from .report_check import cited_ids, find_issues
-from .severity_policy import categories_from_evidence, exceeds, policy_version, severity_ceiling
+from .severity_policy import (
+    categories_from_evidence,
+    enforces_ceiling,
+    exceeds,
+    severity_ceiling,
+    shows_ceiling,
+)
 from .schemas import AlertBundle, ReportDraft, TriageReport
 from .tools.common import ALERT_KEY, UNTRUSTED_NOTE
 from .tools.supervisor_tools import alert_brief
@@ -60,14 +66,16 @@ def _alert(state) -> AlertBundle:
 
 
 def _ceiling(state) -> tuple[str, str] | None:
-    """(highest allowed severity, reason) under policy v2, from the tools' evidence tags; None under v1."""
-    if policy_version() != "v2":
+    """(highest allowed severity, reason) from the tools' evidence tags under v2/v3; None under v1."""
+    if not enforces_ceiling():
         return None
     return severity_ceiling(categories_from_evidence(EvidenceLedger(state).all()))
 
 
 def _ceiling_text(state) -> str:
-    ceiling = _ceiling(state)
+    """The ceiling as a line in the writer/Critic requests. Only v2 shows it; v3 keeps it in code,
+    because stating the maximum anchored the writer toward it on benign alerts."""
+    ceiling = _ceiling(state) if shows_ceiling() else None
     return (f"Highest severity the evidence allows (severity policy, computed by code): {ceiling[0]} "
             f"({ceiling[1]}). This is a maximum, not a target.\n\n") if ceiling else ""
 

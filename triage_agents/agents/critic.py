@@ -56,6 +56,13 @@ INSTRUCTION_V2 = INSTRUCTION_V1.replace(SEVERITY_RUBRIC, "").replace(
     "   severity the evidence allows (computed by code); anything above it is always severity_mismatch.\n"
     "   That ceiling is a maximum, not a target. Judge whether a lower level fits better.") + SEVERITY_POLICY_V2
 
+# v3: same policy, no ceiling shown (it anchored reviews too); the automated checks report a
+# severity above what the evidence allows, and those check results are already facts here.
+INSTRUCTION_V3 = INSTRUCTION_V1.replace(SEVERITY_RUBRIC, "").replace(
+    "3. Severity: does it match the rubric below, given the evidence?",
+    "3. Severity: does it match the policy below, given the evidence? Judge it yourself; the automated\n"
+    "   checks separately flag any severity higher than the evidence allows.") + SEVERITY_POLICY_V2
+
 
 def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = None) -> Agent:
     policy = policy or policy_version()
@@ -63,7 +70,7 @@ def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = Non
         name=AGENT_NAME,
         model=make_model(model),
         description="Reviews a draft report against the evidence and rubric; approves or requests revision.",
-        instruction=INSTRUCTION_V2 if policy == "v2" else INSTRUCTION_V1,
+        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3}.get(policy, INSTRUCTION_V1),
         output_schema=Critique,
         output_key=OUTPUT_KEY,
     )

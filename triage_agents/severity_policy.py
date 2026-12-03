@@ -48,10 +48,29 @@ with a past confirmed incident raises CONFIDENCE, not severity.
   benign_true_positive for the same behavior, or a signed system file, with no strong new evidence."""
 
 
+POLICY_VERSIONS = {"v1", "v2", "v3"}
+DEFAULT_POLICY = "v2"
+
+
 def policy_version() -> str:
-    """'v2' (default) or 'v1' (the original rubric, kept for before/after comparison)."""
-    value = os.environ.get("TRIAGE_SEVERITY_POLICY", "v2").strip().lower()
-    return value if value in {"v1", "v2"} else "v2"
+    """Which severity policy is active (TRIAGE_SEVERITY_POLICY):
+
+    - v1: the original rubric and prompts, byte-for-byte (for before/after comparison).
+    - v2: written policy + ceiling, with the ceiling SHOWN to the writer and Critic.
+    - v3: same policy and enforcement, but the ceiling is NOT shown. Measured on 2026-12-03:
+      showing it anchored the writer on benign alerts (EVAL-12 informational -> medium,
+      HOLD-09 low -> medium), so v3 only mentions it when a draft exceeds it.
+    """
+    value = os.environ.get("TRIAGE_SEVERITY_POLICY", DEFAULT_POLICY).strip().lower()
+    return value if value in POLICY_VERSIONS else DEFAULT_POLICY
+
+
+def enforces_ceiling(version: str | None = None) -> bool:
+    return (version or policy_version()) in {"v2", "v3"}
+
+
+def shows_ceiling(version: str | None = None) -> bool:
+    return (version or policy_version()) == "v2"
 
 
 # ---------------------------------------------------------------- detections -> categories

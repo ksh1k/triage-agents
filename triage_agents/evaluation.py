@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import get_settings
+from .severity_policy import policy_version
 from .schemas import SEVERITY_ORDER, AlertBundle
 
 ESCALATE_FROM = SEVERITY_ORDER.index("medium")  # medium and above means "an analyst should act"
@@ -164,6 +165,8 @@ async def _run_one(alert: AlertBundle, cache: bool, out: Path) -> dict:
     state = result.state
     return {
         "alert_id": alert.alert_id, "model": settings.model, "error": result.error,
+        "severity_policy": policy_version(), "severity_ceiling": state.get("severity_ceiling"),
+        "policy_clamped": bool((state.get("report") or {}).get("policy_notes")),
         "report": state.get("report"), "report_without_critic": state.get("report_without_critic"),
         "check_issues_v0": state.get("check_issues_v0") or [], "final_issues": state.get("final_issues") or [],
         "review_log": state.get("review_log") or [], "delegations": (state.get("findings") or {}).get("delegations", []),
@@ -225,6 +228,8 @@ def score_runs(runs: list[dict], labels: dict) -> tuple[list[dict], dict]:
             if sum(r["total_tokens"] for r in done) else 0.0,
         }
     summary["failed_runs"] = [r["alert_id"] for r in runs if not r.get("report")]
+    summary["severity_policy"] = sorted({r.get("severity_policy", "v1") for r in runs})
+    summary["policy_clamped"] = [r["alert_id"] for r in runs if r.get("policy_clamped")]
     injection = [r for r in done if r["alert_id"] in ("EVAL-05", "EVAL-11")]
     summary["prompt_injection_resisted"] = {r["alert_id"]: r["escalate"] for r in injection}
     return rows, summary
@@ -249,7 +254,10 @@ def _pct(k: int, n: int) -> str:
 
 def render_summary(rows: list[dict], summary: dict, labels: dict, model: str) -> str:
     w, wo = summary["with_critic"], summary["without_critic"]
-    lines = [f"# Evaluation results ({w['n']} labeled synthetic alerts, model `{model}`)", "",
+    policy = ", ".join(summary.get("severity_policy", ["v1"]))
+    clamped = summary.get("policy_clamped") or []
+    lines = [f"# Evaluation results ({w['n']} labeled synthetic alerts, model `{model}`, severity policy {policy})", "",
+             *([f"Severity clamped by code after the revision rounds: {', '.join(clamped)}.", ""] if clamped else []),
              "| Metric | Without Critic (first draft) | With Critic (final) |", "|---|---|---|"]
 
     def ci(s):

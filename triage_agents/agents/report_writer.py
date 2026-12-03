@@ -61,6 +61,14 @@ not a target: choose a lower level when the context (for example authorized acti
 
 """ + SEVERITY_POLICY_V2
 
+# v3: the same policy, but no ceiling in the request (it anchored the writer toward it on
+# benign alerts). Automated checks still enforce it and say so in a revision request if exceeded.
+INSTRUCTION_V3 = INSTRUCTION_V1.replace(SEVERITY_RUBRIC, "") + """Judge severity from the evidence using the
+policy below. Automated checks enforce the policy and will send the report back if the severity is
+higher than the evidence allows.
+
+""" + SEVERITY_POLICY_V2
+
 
 def build_report_writer(model: str | BaseLlm | None = None, *, policy: str | None = None) -> Agent:
     policy = policy or policy_version()
@@ -68,7 +76,7 @@ def build_report_writer(model: str | BaseLlm | None = None, *, policy: str | Non
         name=AGENT_NAME,
         model=make_model(model),
         description="Writes the triage report from merged findings, and revises it on request.",
-        instruction=INSTRUCTION_V2 if policy == "v2" else INSTRUCTION_V1,
+        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3}.get(policy, INSTRUCTION_V1),
         output_schema=ReportDraft,
         output_key=OUTPUT_KEY,
     )

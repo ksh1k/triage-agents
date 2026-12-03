@@ -135,6 +135,25 @@ def test_v1_policy_keeps_the_old_behavior(monkeypatch):
     assert "Highest severity the evidence allows" not in first_request
 
 
+def test_v3_hides_the_ceiling_but_still_enforces_it(monkeypatch):
+    """v3: no ceiling line for the writer (it anchored v2), but an over-ceiling draft is still sent back."""
+    writer, result = _pipeline_run(["critical", "high"], ["approve", "approve"], monkeypatch, policy="v3")
+    first_request = " ".join(p.text or "" for c in writer.requests[0].contents for p in c.parts or [])
+    assert "Highest severity the evidence allows" not in first_request
+    assert result.state["check_issues_v0"][0]["kind"] == "severity_mismatch"
+    revision_request = " ".join(p.text or "" for c in writer.requests[1].contents for p in c.parts or [])
+    assert "supports at most high" in revision_request  # the ceiling surfaces only when exceeded
+    assert result.state["report"]["severity"] == "high"
+
+
+def test_v3_instructions_differ_only_where_intended():
+    from triage_agents.agents import critic, report_writer
+    for mod in (critic, report_writer):
+        assert "Highest severity the evidence allows" not in mod.INSTRUCTION_V3
+        assert "Severity policy" in mod.INSTRUCTION_V3 and "{" not in mod.INSTRUCTION_V3
+    assert "Judge it yourself" in critic.INSTRUCTION_V3
+
+
 def test_checker_flags_severity_above_the_ceiling():
     draft = {"alert_id": "A", "severity": "critical", "confidence": "high", "summary": "s",
              "claims": [{"text": "c", "evidence_ids": ["LN-1"]}], "techniques": [],
