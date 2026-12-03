@@ -162,3 +162,20 @@ def test_checker_flags_severity_above_the_ceiling():
     assert [i["kind"] for i in issues] == ["severity_mismatch"]
     assert "raises confidence, not severity" in issues[0]["detail"]
     assert find_issues({**draft, "severity": "high"}, {"LN-1"}, ceiling=("high", "x")) == []
+
+
+def test_strong_signal_floor_yields_to_benign_history():
+    """HOLD2-17: a red-team beacon lowered to low (authorized activity) must not be pushed back up."""
+    draft = {"alert_id": "A", "severity": "low", "confidence": "medium", "summary": "s",
+             "claims": [{"text": "c", "evidence_ids": ["LN-1"]}], "techniques": [],
+             "recommended_next_steps": ["confirm the exercise is active"]}
+    strong = {"key_findings": [{"description": "beacon", "signal": "strong"}], "history": []}
+    ceiling = ("high", "strongest behavior: c2_beacon")
+    kinds = lambda cats: [i["kind"] for i in find_issues(draft, {"LN-1"}, merged=strong, ceiling=ceiling,
+                                                         categories=cats)]
+    assert kinds({"c2_beacon"}) == ["severity_mismatch"]  # no benign history: still "explain or raise"
+    assert kinds({"c2_beacon", "past_authorized_activity"}) == []
+    assert kinds({"c2_beacon", "past_false_positive"}) == []
+    assert kinds({"c2_beacon", "past_true_positive"}) == ["severity_mismatch"]
+    # v1 passes no categories, so its behavior is unchanged.
+    assert [i["kind"] for i in find_issues(draft, {"LN-1"}, merged=strong)] == ["severity_mismatch"]

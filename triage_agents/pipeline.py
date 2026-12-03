@@ -65,11 +65,17 @@ def _alert(state) -> AlertBundle:
     return AlertBundle.model_validate(state[ALERT_KEY])
 
 
-def _ceiling(state) -> tuple[str, str] | None:
-    """(highest allowed severity, reason) from the tools' evidence tags under v2/v3; None under v1."""
+def _categories(state) -> set[str] | None:
+    """The tools' behavior and history tags under v2/v3; None under v1."""
     if not enforces_ceiling():
         return None
-    return severity_ceiling(categories_from_evidence(EvidenceLedger(state).all()))
+    return categories_from_evidence(EvidenceLedger(state).all())
+
+
+def _ceiling(state) -> tuple[str, str] | None:
+    """(highest allowed severity, reason) from the tools' evidence tags under v2/v3; None under v1."""
+    categories = _categories(state)
+    return None if categories is None else severity_ceiling(categories)
 
 
 def _ceiling_text(state) -> str:
@@ -130,7 +136,7 @@ def check_report(ctx: Context, node_input: Any):
     ledger_ids = EvidenceLedger(ctx.state).ids()
     ceiling = _ceiling(ctx.state)
     issues = find_issues(draft, ledger_ids, alert_id=_alert(ctx.state).alert_id,
-                         merged=ctx.state.get("findings"), ceiling=ceiling)
+                         merged=ctx.state.get("findings"), ceiling=ceiling, categories=_categories(ctx.state))
     updates: dict[str, Any] = {"check_issues": issues}
     if ceiling:
         updates["severity_ceiling"] = {"level": ceiling[0], "reason": ceiling[1]}
