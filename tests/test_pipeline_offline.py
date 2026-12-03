@@ -29,14 +29,15 @@ ROOT = Path(__file__).resolve().parent.parent
 ALERT = AlertBundle.model_validate_json((ROOT / "examples" / "alerts" / "beacon_rundll32.json").read_text())
 
 
-def ev(eid, agent, summary):
-    return {"id": eid, "source_agent": agent, "tool": "t", "summary": summary}
+def ev(eid, agent, summary, tags=()):
+    item = {"id": eid, "source_agent": agent, "tool": "t", "summary": summary}
+    return {**item, "tags": list(tags)} if tags else item
 
 
 SEEDED_EVIDENCE = {
     "evidence_SA": [ev("SA-1", "static_analyst", ".data section entropy 7.71")],
-    "evidence_LN": [ev("LN-2", "log_network_analyst", "rundll32 loads upd.dll from AppData"),
-                    ev("LN-5", "log_network_analyst", "likely_beacon every 59.5 s to 198.51.100.23")],
+    "evidence_LN": [ev("LN-2", "log_network_analyst", "rundll32 loads upd.dll from AppData", ["lolbin_execution"]),
+                    ev("LN-5", "log_network_analyst", "likely_beacon every 59.5 s to 198.51.100.23", ["c2_beacon"])],
     "evidence_TI": [ev("TI-1", "threat_intel_analyst", "confirms T1218.011 Rundll32 (stealth)"),
                     ev("TI-2", "threat_intel_analyst", "confirms T1071.001 Web Protocols")],
 }

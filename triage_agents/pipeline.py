@@ -31,6 +31,7 @@ from .agents.supervisor import build_supervisor
 from .analysis.evidence import EvidenceLedger
 from .config import MAX_REVISION_ROUNDS
 from .report_check import cited_ids, find_issues
+from .severity_policy import categories_from_evidence, exceeds, policy_version, severity_ceiling
 from .schemas import AlertBundle, ReportDraft, TriageReport
 from .tools.common import ALERT_KEY, UNTRUSTED_NOTE
 from .tools.supervisor_tools import alert_brief
@@ -56,6 +57,19 @@ def _ledger_text(state) -> str:
 
 def _alert(state) -> AlertBundle:
     return AlertBundle.model_validate(state[ALERT_KEY])
+
+
+def _ceiling(state) -> tuple[str, str] | None:
+    """(highest allowed severity, reason) under policy v2, from the tools' evidence tags; None under v1."""
+    if policy_version() != "v2":
+        return None
+    return severity_ceiling(categories_from_evidence(EvidenceLedger(state).all()))
+
+
+def _ceiling_text(state) -> str:
+    ceiling = _ceiling(state)
+    return (f"Highest severity the evidence allows (severity policy, computed by code): {ceiling[0]} "
+            f"({ceiling[1]}). This is a maximum, not a target.\n\n") if ceiling else ""
 
 
 def _issues_text(issues: list[dict]) -> str:
@@ -96,6 +110,7 @@ def check_findings(ctx: Context, node_input: Any):
     request = (
         f"Write the triage report for alert {_alert(ctx.state).alert_id}.\n\n"
         f"Merged findings from the Supervisor:\n{json.dumps(findings, indent=1)}\n\n"
+        f"{_ceiling_text(ctx.state)}"
         f"Evidence ledger (cite only these IDs):\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
     )
     return Event(route="OK", output=request, state={"supervisor_attempts": attempts})
@@ -105,9 +120,12 @@ def check_report(ctx: Context, node_input: Any):
     """Run the deterministic checks on the current draft and brief the Critic."""
     draft = ctx.state.get("draft")
     ledger_ids = EvidenceLedger(ctx.state).ids()
+    ceiling = _ceiling(ctx.state)
     issues = find_issues(draft, ledger_ids, alert_id=_alert(ctx.state).alert_id,
-                         merged=ctx.state.get("findings"))
+                         merged=ctx.state.get("findings"), ceiling=ceiling)
     updates: dict[str, Any] = {"check_issues": issues}
+    if ceiling:
+        updates["severity_ceiling"] = {"level": ceiling[0], "reason": ceiling[1]}
     if ctx.state.get("revision_round", 0) == 0:
         # Keep the first draft: it is the "without Critic" baseline in the eval.
         updates["draft_v0"] = draft
@@ -115,6 +133,7 @@ def check_report(ctx: Context, node_input: Any):
     request = (
         f"Review this draft triage report.\n\nDraft:\n{json.dumps(draft, indent=1)}\n\n"
         f"Automated check results (facts):\n{_issues_text(issues)}\n\n"
+        f"{_ceiling_text(ctx.state)}"
         f"Evidence ledger:\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
     )
     return Event(output=request, state=updates)
@@ -142,6 +161,7 @@ def route_after_critic(ctx: Context, node_input: Any):
             f"Problems found by the automated checks:\n{_issues_text(check_issues)}\n\n"
             f"Problems found by the Critic:\n{_issues_text(critic_issues)}\n\n"
             f"Merged findings from the Supervisor:\n{json.dumps(ctx.state.get('findings'), indent=1)}\n\n"
+            f"{_ceiling_text(ctx.state)}"
             f"Evidence ledger (cite only these IDs):\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
         )
         return Event(route="REVISE", output=request, state={"revision_round": rounds + 1, "review_log": log})
@@ -170,7 +190,14 @@ def finalize(ctx: Context, node_input: Any):
         raise ValueError("The Report Writer did not produce a valid report.")
     ledger_ids = EvidenceLedger(state).ids()
     alert_id = _alert(state).alert_id
-    final_issues = find_issues(state.get("draft"), ledger_ids, alert_id=alert_id, merged=state.get("findings"))
+    ceiling = _ceiling(state)
+    final_issues = find_issues(state.get("draft"), ledger_ids, alert_id=alert_id, merged=state.get("findings"),
+                               ceiling=ceiling)
+    if ceiling and exceeds(report["severity"], ceiling[0]):
+        # Last resort, after the revision rounds: code enforces the policy, visibly.
+        report["policy_notes"] = [f"Severity lowered from {report['severity']} to {ceiling[0]} by the severity "
+                                  f"policy: {ceiling[1]}."]
+        report["severity"] = ceiling[0]
     return Event(output=report, state={
         "report": report,
         "final_issues": final_issues,

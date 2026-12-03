@@ -23,6 +23,7 @@ from ..analysis.static import (
 )
 from ..config import PROJECT_ROOT, sample_dirs
 from .common import UNTRUSTED_NOTE, error, load_alert, record
+from ..severity_policy import IMPORT_COMBO_CATEGORY, SECTION_ANOMALY_CATEGORY, STRING_CATEGORY
 
 AGENT = "static_analyst"
 # "temp:" state lives only for the current run, which is all these tools need.
@@ -167,7 +168,8 @@ def analyze_imports(tool_context: ToolContext) -> dict:
 
     for combo in result["combinations"]:
         combo["evidence_id"] = record(state, AGENT, "analyze_imports",
-                                      f"Import combination {combo['name']}: {', '.join(combo['apis'])} ({combo['detail']})")
+                                      f"Import combination {combo['name']}: {', '.join(combo['apis'])} ({combo['detail']})",
+                                      tags=[IMPORT_COMBO_CATEGORY.get(combo["name"])])
     for api in result["suspicious_apis"]:
         if api["weight"] >= 2:
             api["evidence_id"] = record(state, AGENT, "analyze_imports",
@@ -205,7 +207,8 @@ def analyze_sections(tool_context: ToolContext) -> dict:
     anomalies = section_anomalies(sections)
     for a in anomalies:
         a["evidence_id"] = record(tool_context.state, AGENT, "analyze_sections",
-                                  f"Section {a['section']}: {a['detail']}")
+                                  f"Section {a['section']}: {a['detail']}",
+                                  tags=[SECTION_ANOMALY_CATEGORY.get(a["anomaly"])])
     response = {
         "status": "success", "source": "parsed binary" if parsed else "alert metadata",
         "sections": [{k: s.get(k) for k in ("name", "entropy", "max_window_entropy", "raw_size",
@@ -243,7 +246,8 @@ def analyze_strings(tool_context: ToolContext) -> dict:
         else:
             summary = f"{len(examples)} string(s) of type {category}, e.g. " + " | ".join(repr(s) for s in shown)
         categories[category] = {"count": len(examples), "examples": shown,
-                                "evidence_id": record(state, AGENT, "analyze_strings", summary)}
+                                "evidence_id": record(state, AGENT, "analyze_strings", summary,
+                                                      tags=[STRING_CATEGORY.get(category)])}
     response = {"status": "success", "source": "parsed binary" if parsed else "alert metadata",
                 "strings_scanned": len(strings), "categories": categories, "note": UNTRUSTED_NOTE}
     if not categories:
@@ -265,7 +269,9 @@ def decode_powershell(encoded: str, tool_context: ToolContext) -> dict:
     categories = sorted(classify_strings([decoded]))
     eid = record(tool_context.state, AGENT, "decode_powershell",
                  f"Decoded PowerShell payload: {_clip(decoded, 200)!r}"
-                 + (f" (indicators: {', '.join(categories)})" if categories else ""))
+                 + (f" (indicators: {', '.join(categories)})" if categories else ""),
+                 tags=[STRING_CATEGORY.get(c) for c in categories]
+                 + (["payload_download"] if "powershell_download" in categories else []))
     return {"status": "success", "evidence_id": eid, "decoded": decoded[:1000],
             "indicator_categories": categories, "note": UNTRUSTED_NOTE}
 

@@ -51,8 +51,12 @@ def strongest_signal(merged: dict | None) -> str | None:
 
 
 def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
-                alert_id: str | None = None, merged: dict | None = None) -> list[dict]:
-    """Return a list of {"kind", "detail"} problems with the draft (empty list = passes)."""
+                alert_id: str | None = None, merged: dict | None = None,
+                ceiling: tuple[str, str] | None = None) -> list[dict]:
+    """Return a list of {"kind", "detail"} problems with the draft (empty list = passes).
+
+    `ceiling` = (highest allowed severity, reason) from the severity policy, if enforced.
+    """
     if draft is None:
         return [_issue("other", "No draft report was produced.")]
     try:
@@ -96,12 +100,20 @@ def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
             issues.append(_issue("unsupported_technique",
                                  f"Technique {t.technique_id} cites no behavior evidence (SA- or LN-)."))
 
+    if ceiling and SEVERITY_ORDER.index(d.severity) > SEVERITY_ORDER.index(ceiling[0]):
+        issues.append(_issue("severity_mismatch",
+                             f"Severity is {d.severity}, but under the severity policy the evidence supports at "
+                             f"most {ceiling[0]} ({ceiling[1]}). A match with a past confirmed incident raises "
+                             "confidence, not severity."))
     strongest = strongest_signal(merged)
     sev = SEVERITY_ORDER.index(d.severity)
     if strongest in ("benign", "weak") and sev >= SEVERITY_ORDER.index("high"):
         issues.append(_issue("severity_mismatch", f"Severity is {d.severity} but the strongest finding signal "
                                                   f"is only {strongest!r}."))
-    if strongest == "strong" and sev <= SEVERITY_ORDER.index("low"):
+    # An LLM-labeled "strong" signal shouldn't force severity above what the tool-derived
+    # ceiling allows; otherwise the two rules could contradict each other.
+    ceiling_allows_more = ceiling is None or SEVERITY_ORDER.index(ceiling[0]) > SEVERITY_ORDER.index("low")
+    if strongest == "strong" and sev <= SEVERITY_ORDER.index("low") and ceiling_allows_more:
         issues.append(_issue("severity_mismatch", f"Severity is {d.severity} although a specialist reported a "
                                                   "strong signal; explain why or raise it."))
     return issues

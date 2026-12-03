@@ -20,8 +20,8 @@ def load_alert(state: Any) -> AlertBundle | None:
     return AlertBundle.model_validate(data) if data else None
 
 
-def record(state: Any, agent: str, tool: str, summary: str) -> str:
-    return EvidenceLedger(state).add(agent, tool, summary)
+def record(state: Any, agent: str, tool: str, summary: str, tags: list[str] | None = None) -> str:
+    return EvidenceLedger(state).add(agent, tool, summary, tags=tags)
 
 
 def error(message: str) -> dict:

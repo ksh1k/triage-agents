@@ -38,8 +38,12 @@ class EvidenceLedger:
     def _key(prefix: str) -> str:
         return f"{KEY_PREFIX}{prefix}"
 
-    def add(self, agent: str, tool: str, summary: str) -> str:
-        """Record one observation and return its new ID."""
+    def add(self, agent: str, tool: str, summary: str, tags: list[str] | None = None) -> str:
+        """Record one observation and return its new ID.
+
+        `tags` are behavior categories from the tool's structured detections (see
+        severity_policy.py). They drive the severity ceiling and never go to the LLM.
+        """
         prefix = AGENT_PREFIXES.get(agent)
         if prefix is None:
             raise ValueError(f"unknown agent {agent!r}; expected one of {sorted(AGENT_PREFIXES)}")
@@ -49,8 +53,10 @@ class EvidenceLedger:
         # would be silently lost.
         items = list(self.state.get(key, []) or [])
         evidence_id = f"{prefix}-{len(items) + 1}"
-        items.append({"id": evidence_id, "source_agent": agent, "tool": tool,
-                      "summary": summary[:MAX_SUMMARY_CHARS]})
+        item = {"id": evidence_id, "source_agent": agent, "tool": tool, "summary": summary[:MAX_SUMMARY_CHARS]}
+        if tags:
+            item["tags"] = sorted({t for t in tags if t})
+        items.append(item)
         self.state[key] = items
         return evidence_id
 

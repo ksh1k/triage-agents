@@ -11,6 +11,7 @@ from ..analysis.evidence import EvidenceLedger
 from ..analysis.history import INDICATOR_TYPES, PastAlertsDB
 from ..analysis.network import is_internal_ip
 from .common import load_alert, record
+from ..severity_policy import HISTORY_VERDICT_CATEGORY
 
 AGENT = "threat_intel_analyst"
 CONFIRMED_KEY = "temp:ti_confirmed"  # technique ID -> evidence ID, so repeats don't duplicate evidence
@@ -134,7 +135,8 @@ def check_indicator_history(indicator_type: str, value: str, tool_context: ToolC
     if result.get("match_count"):
         result["evidence_id"] = record(tool_context.state, AGENT, "check_indicator_history",
                                        f"{indicator_type} {value!r} seen in {result['match_count']} past "
-                                       f"alert(s): {_past(result['matches'])}")
+                                       f"alert(s): {_past(result['matches'])}",
+                                       tags=[HISTORY_VERDICT_CATEGORY.get(m["verdict"]) for m in result["matches"]])
     return result
 
 

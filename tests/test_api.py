@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ALERT = json.loads((ROOT / "examples" / "alerts" / "beacon_rundll32.json").read_text(encoding="utf-8"))
 
 DRAFT = {
-    "alert_id": "DEMO-LOGNET-01", "severity": "high", "confidence": "medium",
+    "alert_id": "DEMO-LOGNET-01", "severity": "low", "confidence": "low",
     "summary": "Reported beaconing from rundll32.",
     "claims": [{"text": "The EDR reported periodic HTTPS from rundll32.", "evidence_ids": ["AL-1"]}],
     "techniques": [], "recommended_next_steps": ["Isolate the host"],
@@ -48,7 +48,7 @@ def test_triage_returns_report_and_metrics():
     resp = client.post("/triage", json=ALERT, params={"include_trace": True})
     assert resp.status_code == 200, resp.text
     body = resp.json()
-    assert body["alert_id"] == "DEMO-LOGNET-01" and body["report"]["severity"] == "high"
+    assert body["alert_id"] == "DEMO-LOGNET-01" and body["report"]["severity"] == "low"
     assert body["report"]["evidence"][0]["id"] == "AL-1"
     assert body["review_log"][0]["critic_verdict"] == "approve"
     assert body["metrics"]["model_calls"] == 3 and body["trace"]

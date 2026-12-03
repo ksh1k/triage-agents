@@ -7,6 +7,7 @@ from google.adk.tools import ToolContext
 from ..analysis.logs import analyze_process_events, build_process_tree
 from ..analysis.network import detect_beaconing, dns_anomalies, is_internal_ip, summarize_connections
 from .common import UNTRUSTED_NOTE, load_alert, record
+from ..severity_policy import BEACON_CATEGORY, DNS_FLAG_CATEGORY, NETWORK_FLAG_CATEGORY, RULE_CATEGORY
 
 AGENT = "log_network_analyst"
 MAX_TREE_CHARS = 3000
@@ -66,7 +67,8 @@ def analyze_process_tree(tool_context: ToolContext) -> dict:
         where = f" (in the {f['matched_in']})" if "matched_in" in f else ""
         parent = f", parent {f['parent']} (pid {f['parent_pid']})" if "parent" in f else ""
         f["evidence_id"] = record(state, AGENT, "analyze_process_tree",
-                                  f"pid {f['pid']} {f['image']}{parent}: {f['description']}{where}; {detail}")
+                                  f"pid {f['pid']} {f['image']}{parent}: {f['description']}{where}; {detail}",
+                                  tags=[RULE_CATEGORY.get(f["rule_id"])])
     response = {"status": "success", "process_count": result["process_count"],
                 "process_tree": result["tree_text"][:MAX_TREE_CHARS], "findings": result["findings"],
                 "score": result["score"], "note": UNTRUSTED_NOTE}
@@ -89,7 +91,8 @@ def summarize_network(tool_context: ToolContext) -> dict:
     state = tool_context.state
     for flag in summary["flags"]:
         flag["evidence_id"] = record(state, AGENT, "summarize_network",
-                                     f"{flag['detail']}: {flag['dst_ip']}:{flag['dst_port']} ({flag['domain']})")
+                                     f"{flag['detail']}: {flag['dst_ip']}:{flag['dst_port']} ({flag['domain']})",
+                                     tags=[NETWORK_FLAG_CATEGORY.get(flag["flag"])])
     external = [d for d in summary["destinations"] if d["external"]]
     listing = "; ".join(f"{d['dst_ip']}:{d['dst_port']} ({d['domain'] or 'no domain'}) x{d['count']} "
                         f"from pid {d['pids']}" for d in external[:5])
@@ -117,7 +120,7 @@ def check_beaconing(tool_context: ToolContext) -> dict:
                 state, AGENT, "check_beaconing",
                 f"{r['verdict']}: {r['connections']} connections to {r['dst_ip']}:{r['dst_port']} "
                 f"({r['domain']}) every {r['mean_interval_s']} s on average, interval CV {r['interval_cv']}, "
-                f"bytes-sent CV {r['bytes_out_cv']}")
+                f"bytes-sent CV {r['bytes_out_cv']}", tags=[BEACON_CATEGORY.get(r["verdict"])])
     response = {"status": "success", "destinations_tested": len(results), "results": results}
     if not any(r["verdict"] != "irregular" for r in results):
         response["evidence_id"] = record(
@@ -136,7 +139,8 @@ def analyze_dns(tool_context: ToolContext) -> dict:
         return {"status": "no_dns", "message": "No DNS queries in this alert."}
     findings = dns_anomalies([q.model_dump(mode="json") for q in alert.dns_queries])
     for f in findings:
-        f["evidence_id"] = record(tool_context.state, AGENT, "analyze_dns", f"{f['detail']}: {f['query']}")
+        f["evidence_id"] = record(tool_context.state, AGENT, "analyze_dns", f"{f['detail']}: {f['query']}",
+                                  tags=[DNS_FLAG_CATEGORY.get(f["flag"])])
     response = {"status": "success", "queries": len(alert.dns_queries), "findings": findings,
                 "note": UNTRUSTED_NOTE}
     if not findings:

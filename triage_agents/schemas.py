@@ -115,6 +115,7 @@ class Evidence(_Strict):
     source_agent: str  # which specialist's tool produced it
     tool: str
     summary: str
+    tags: list[str] = Field(default_factory=list)  # behavior categories (severity_policy.py)
 
 
 # ---------------------------------------------------------------- Specialist output
@@ -208,6 +209,8 @@ class TriageReport(ReportDraft):
 
     evidence: list[Evidence]
     revision_rounds: int = Field(ge=0)
+    # Set by code when the severity policy had to clamp the final severity (rare by design).
+    policy_notes: StrList = Field(default_factory=list)
 
 
 IntelAssessment.model_rebuild()  # resolve the forward reference to TechniqueMapping
