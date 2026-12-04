@@ -30,9 +30,11 @@ from .agents.report_writer import build_report_writer
 from .agents.supervisor import build_supervisor
 from .analysis.evidence import EvidenceLedger
 from .config import MAX_REVISION_ROUNDS
+from .history_check import history_ruling
 from .report_check import cited_ids, find_issues
 from .severity_policy import (
     categories_from_evidence,
+    decides_history_in_code,
     enforces_ceiling,
     exceeds,
     has_round_memory,
@@ -87,6 +89,11 @@ def _ceiling_text(state) -> str:
             f"({ceiling[1]}). This is a maximum, not a target.\n\n") if ceiling else ""
 
 
+def _history(state) -> dict | None:
+    """v5: the code history check's ruling (made once, in check_findings). None under v1-v4."""
+    return state.get("history_ruling") if decides_history_in_code() else None
+
+
 def _issues_text(issues: list[dict]) -> str:
     return "\n".join(f"- [{i.get('kind', 'other')}] {i.get('detail', '')}" for i in issues) or "(none)"
 
@@ -135,13 +142,23 @@ def check_findings(ctx: Context, node_input: Any):
         retry = (alert_brief(_alert(ctx.state)) + "\n\nThe previous attempt ended without merged findings. "
                  "Delegate to the specialists and submit the merged findings.")
         return Event(route="RETRY", output=retry, state={"supervisor_attempts": attempts})
+    updates: dict[str, Any] = {"supervisor_attempts": attempts}
+    ledger_text = _ledger_text(ctx.state)
+    if decides_history_in_code():
+        # v5: code decides whether past alerts explain this behavior, once, after the specialists ran.
+        # Recorded as HX-1 so the report can cite it; the checker and finalize enforce it.
+        ruling = history_ruling(_alert(ctx.state), _categories(ctx.state) or set())
+        updates["history_ruling"] = ruling
+        updates["evidence_HX"] = [{"id": "HX-1", "source_agent": "history_check", "tool": "history_check",
+                                   "summary": ruling["summary"]}]
+        ledger_text += f"\n- HX-1: {ruling['summary']}"
     request = (
         f"Write the triage report for alert {_alert(ctx.state).alert_id}.\n\n"
         f"Merged findings from the Supervisor:\n{json.dumps(findings, indent=1)}\n\n"
         f"{_ceiling_text(ctx.state)}"
-        f"Evidence ledger (cite only these IDs):\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
+        f"Evidence ledger (cite only these IDs):\n{ledger_text}\n\n{UNTRUSTED_NOTE}"
     )
-    return Event(route="OK", output=request, state={"supervisor_attempts": attempts})
+    return Event(route="OK", output=request, state=updates)
 
 
 def check_report(ctx: Context, node_input: Any):
@@ -150,7 +167,8 @@ def check_report(ctx: Context, node_input: Any):
     ledger_ids = EvidenceLedger(ctx.state).ids()
     ceiling = _ceiling(ctx.state)
     issues = find_issues(draft, ledger_ids, alert_id=_alert(ctx.state).alert_id,
-                         merged=ctx.state.get("findings"), ceiling=ceiling, categories=_categories(ctx.state))
+                         merged=ctx.state.get("findings"), ceiling=ceiling, categories=_categories(ctx.state),
+                         history=_history(ctx.state))
     # Severity of every draft, in order: shows flip-flops (e.g. high -> low -> high) in the eval.
     severities = [*(ctx.state.get("draft_severities") or []), (draft or {}).get("severity")]
     updates: dict[str, Any] = {"check_issues": issues, "draft_severities": severities}
@@ -228,7 +246,13 @@ def finalize(ctx: Context, node_input: Any):
     alert_id = _alert(state).alert_id
     ceiling = _ceiling(state)
     final_issues = find_issues(state.get("draft"), ledger_ids, alert_id=alert_id, merged=state.get("findings"),
-                               ceiling=ceiling, categories=_categories(state))
+                               ceiling=ceiling, categories=_categories(state), history=_history(state))
+    ruling = _history(state)
+    if ruling and ruling.get("severity") and report["severity"] != ruling["severity"]:
+        # v5, after the revision rounds: the code history check sets the level, visibly.
+        report["policy_notes"] = [f"Severity changed from {report['severity']} to {ruling['severity']} by the "
+                                  "history check (HX-1): past alerts explain every suspicious behavior here."]
+        report["severity"] = ruling["severity"]
     if ceiling and exceeds(report["severity"], ceiling[0]):
         # Last resort, after the revision rounds: code enforces the policy, visibly.
         report["policy_notes"] = [f"Severity lowered from {report['severity']} to {ceiling[0]} by the severity "

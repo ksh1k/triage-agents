@@ -17,7 +17,7 @@ from google.adk.models.base_llm import BaseLlm
 
 from ..models import make_model
 from ..schemas import ReportDraft
-from ..severity_policy import SEVERITY_POLICY_V2, SEVERITY_PRECEDENCE, policy_version
+from ..severity_policy import HISTORY_IN_CODE, SEVERITY_POLICY_V2, SEVERITY_PRECEDENCE, policy_version
 from .rubric import SEVERITY_RUBRIC
 
 AGENT_NAME = "report_writer"
@@ -72,6 +72,9 @@ higher than the evidence allows.
 # v4: v3 plus the precedence rule (history for the same behavior decides the level).
 INSTRUCTION_V4 = INSTRUCTION_V3 + SEVERITY_PRECEDENCE
 
+# v5: v3 plus the code history check: HX-1 in the ledger says whether history sets the level.
+INSTRUCTION_V5 = INSTRUCTION_V3 + HISTORY_IN_CODE
+
 
 def build_report_writer(model: str | BaseLlm | None = None, *, policy: str | None = None) -> Agent:
     policy = policy or policy_version()
@@ -79,7 +82,8 @@ def build_report_writer(model: str | BaseLlm | None = None, *, policy: str | Non
         name=AGENT_NAME,
         model=make_model(model),
         description="Writes the triage report from merged findings, and revises it on request.",
-        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3, "v4": INSTRUCTION_V4}.get(policy, INSTRUCTION_V1),
+        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3, "v4": INSTRUCTION_V4,
+                     "v5": INSTRUCTION_V5}.get(policy, INSTRUCTION_V1),
         output_schema=ReportDraft,
         output_key=OUTPUT_KEY,
     )

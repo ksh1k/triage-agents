@@ -49,6 +49,11 @@ def get_alert_indicators(tool_context: ToolContext) -> dict:
     alert = load_alert(tool_context.state)
     if alert is None:
         return {"status": "error", "error_message": "no alert in session state"}
+    return {"status": "success", "host": alert.host, "indicators": alert_indicators(alert)}
+
+
+def alert_indicators(alert) -> dict[str, list[str]]:
+    """The alert's checkable indicators by type (shared with the code history check, policy v5)."""
     indicators: dict[str, list[str]] = {t: [] for t in INDICATOR_TYPES}
     if alert.file:
         for kind in ("sha256", "md5"):
@@ -70,8 +75,7 @@ def get_alert_indicators(tool_context: ToolContext) -> dict:
             for token in cmd.replace(",", " ").replace('"', " ").split():
                 if token.lower().endswith((".dll", ".exe")) and "\\" in token:
                     indicators["filename"].append(token.rsplit("\\", 1)[-1])
-    deduped = {k: sorted(set(v)) for k, v in indicators.items() if v}
-    return {"status": "success", "host": alert.host, "indicators": deduped}
+    return {k: sorted(set(v)) for k, v in indicators.items() if v}
 
 
 def get_technique(technique_id: str, tool_context: ToolContext) -> dict:

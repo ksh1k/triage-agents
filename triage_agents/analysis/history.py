@@ -118,6 +118,11 @@ class PastAlertsDB:
                WHERE t.technique_id = ? ORDER BY a.closed_at DESC LIMIT 5""", (tid,))
         return {"status": "success", "technique_id": tid, "verdict_counts": counts, "recent": recent}
 
+    def techniques_of(self, alert_id: str) -> list[str]:
+        """ATT&CK technique IDs recorded for one past alert (used by the code history check)."""
+        return [r["technique_id"] for r in self._rows(
+            "SELECT technique_id FROM alert_techniques WHERE alert_id = ? ORDER BY technique_id", (alert_id,))]
+
     def host_history(self, host: str) -> dict:
         """Recent past alerts on the same host."""
         rows = self._rows(

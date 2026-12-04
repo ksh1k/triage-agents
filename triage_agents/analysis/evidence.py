@@ -20,6 +20,7 @@ AGENT_PREFIXES: dict[str, str] = {
     "static_analyst": "SA",
     "log_network_analyst": "LN",
     "threat_intel_analyst": "TI",
+    "history_check": "HX",  # policy v5: the code history check (history_check.py)
 }
 KEY_PREFIX = "evidence_"
 MAX_SUMMARY_CHARS = 500

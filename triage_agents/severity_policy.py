@@ -64,8 +64,20 @@ alert did not show is new evidence, judged by the levels above. A past true_posi
 severity."""
 SEVERITY_POLICY_V4 = SEVERITY_POLICY_V2 + SEVERITY_PRECEDENCE
 
+# v5 keeps the v3 policy text but moves "does history cover this behavior?" into code
+# (history_check.py). v4 left that judgment to the model and lost on held-out set 3: it counted a
+# file-name-only match as the same behavior and read benign_true_positive as true_positive.
+HISTORY_IN_CODE = """
+Past alert verdicts in the evidence mean: true_positive = confirmed malicious; benign_true_positive
+= real but authorized activity (for example a red-team exercise or admin work), not malicious;
+false_positive = the alert was wrong. The HX-1 evidence is a history check computed by code from
+the past-alert database. It alone decides whether history changes severity. If it names a level,
+use exactly that level and cite HX-1. If it says history does not lower severity, judge the level
+from the behavior evidence only, even if other evidence mentions past authorized activity or false
+positives (for example a match on a file name alone)."""
 
-POLICY_VERSIONS = {"v1", "v2", "v3", "v4"}
+
+POLICY_VERSIONS = {"v1", "v2", "v3", "v4", "v5"}
 DEFAULT_POLICY = "v3"  # chosen 2026-12-03 from the fresh-set comparison (results/v2/README.md)
 
 
@@ -79,14 +91,17 @@ def policy_version() -> str:
       HOLD-09 low -> medium), so v3 only mentions it when a draft exceeds it.
     - v4: v3 plus a precedence rule (history for the same behavior decides) and Critic round
       memory (the Critic sees its own earlier requests). Fixes the HOLD2-17 flip-flop; measured
-      against v3 on held-out set 3 before it can become the default.
+      against v3 on held-out set 3: rejected (results/v2/README.md).
+    - v5: v3 plus a history check in code (history_check.py): code decides whether a past
+      authorized or false-positive alert covers this alert's behavior, and the checker and
+      finalize enforce the level. No round memory. Measured against v3 on held-out set 4.
     """
     value = os.environ.get("TRIAGE_SEVERITY_POLICY", DEFAULT_POLICY).strip().lower()
     return value if value in POLICY_VERSIONS else DEFAULT_POLICY
 
 
 def enforces_ceiling(version: str | None = None) -> bool:
-    return (version or policy_version()) in {"v2", "v3", "v4"}
+    return (version or policy_version()) in {"v2", "v3", "v4", "v5"}
 
 
 def shows_ceiling(version: str | None = None) -> bool:
@@ -96,6 +111,11 @@ def shows_ceiling(version: str | None = None) -> bool:
 def has_round_memory(version: str | None = None) -> bool:
     """v4: the Critic sees its own earlier review requests, so it can't silently reverse itself."""
     return (version or policy_version()) == "v4"
+
+
+def decides_history_in_code(version: str | None = None) -> bool:
+    """v5: code (history_check.py), not the model, decides whether past alerts change severity."""
+    return (version or policy_version()) == "v5"
 
 
 # ---------------------------------------------------------------- detections -> categories

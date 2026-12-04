@@ -178,6 +178,7 @@ async def _run_one(alert: AlertBundle, cache: bool, out: Path) -> dict:
         "check_issues_v0": state.get("check_issues_v0") or [], "final_issues": state.get("final_issues") or [],
         "review_log": state.get("review_log") or [], "delegations": (state.get("findings") or {}).get("delegations", []),
         "draft_severities": state.get("draft_severities") or [], "critic_history": state.get("critic_history") or [],
+        "history_ruling": state.get("history_ruling"),
         "ledger_ids": sorted(EvidenceLedger(state).ids()),
         "totals": totals, "cost": cost_breakdown(result.trace.records),
     }

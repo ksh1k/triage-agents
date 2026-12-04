@@ -17,7 +17,7 @@ from google.adk.models.base_llm import BaseLlm
 
 from ..models import make_model
 from ..schemas import Critique
-from ..severity_policy import SEVERITY_POLICY_V2, SEVERITY_PRECEDENCE, policy_version
+from ..severity_policy import HISTORY_IN_CODE, SEVERITY_POLICY_V2, SEVERITY_PRECEDENCE, policy_version
 from .rubric import SEVERITY_RUBRIC
 
 AGENT_NAME = "critic"
@@ -72,6 +72,10 @@ INSTRUCTION_V4 = INSTRUCTION_V3.replace(
     "5. If the request lists your earlier reviews of this report, stay consistent with them. Do not ask\n"
     "   to undo a change you asked for earlier unless you name the evidence that shows it was wrong.") + SEVERITY_PRECEDENCE
 
+# v5: v3 plus the code history check (history_check.py). Code decides whether past alerts explain
+# this behavior and records it as HX-1; the Critic checks the draft against it. No round memory.
+INSTRUCTION_V5 = INSTRUCTION_V3 + HISTORY_IN_CODE
+
 
 def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = None) -> Agent:
     policy = policy or policy_version()
@@ -79,7 +83,8 @@ def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = Non
         name=AGENT_NAME,
         model=make_model(model),
         description="Reviews a draft report against the evidence and rubric; approves or requests revision.",
-        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3, "v4": INSTRUCTION_V4}.get(policy, INSTRUCTION_V1),
+        instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3, "v4": INSTRUCTION_V4,
+                     "v5": INSTRUCTION_V5}.get(policy, INSTRUCTION_V1),
         output_schema=Critique,
         output_key=OUTPUT_KEY,
     )

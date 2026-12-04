@@ -95,3 +95,40 @@ requests show why (design log entry 17):
 
 The lesson is to move "same behavior" into code instead of adding more prompt text.
 `TRIAGE_SEVERITY_POLICY=v4` stays available so the result can be reproduced.
+
+## Candidate v5: history decided in code
+
+v5 (`TRIAGE_SEVERITY_POLICY=v5`) is v3 plus a history check written in plain Python
+([triage_agents/history_check.py](../triage_agents/history_check.py)). The model no longer
+decides whether a past alert is "the same behavior"; code does, with these rules:
+
+1. **Which past alerts count.** Past alerts that share a file hash, an external IP address
+   or a domain with this alert (a queried name under a past alert's domain counts too, since
+   DNS tunneling uses random subdomains), or that were on the same host. **A file name alone
+   never counts:** an attacker chooses file names, so a matching name would let malware
+   borrow an authorized tool's history.
+2. **Same behavior.** A counted past alert shows the same behavior when its ATT&CK techniques
+   cover at least one of this alert's suspicious behaviors (medium level or above in the table
+   above). A behavior is a category, not a single command or technique: "discovery commands"
+   is one behavior whether the commands were `whoami` or `systeminfo`. The code also treats
+   remote execution through WMI as a high-level behavior; the table above doesn't list it.
+3. **Confirmed incidents never lower severity.** If any same-behavior past alert was confirmed
+   malicious (`true_positive`), history does not lower the level.
+4. **History decides only when it explains everything.** If the authorized
+   (`benign_true_positive`) and false-alarm (`false_positive`) past alerts together cover
+   **every** suspicious behavior in this alert, the level is **low** if any of them was
+   authorized activity (still confirm the authorization is current), otherwise
+   **informational**. If any suspicious behavior is left unexplained, it is new evidence: history
+   does not lower the level, and severity comes from the behavior evidence as in the table.
+
+The result is recorded as evidence `HX-1`, so the report can cite it. The report checker
+flags a draft whose severity differs from the level history set, and `finalize` sets that
+level as a last resort with a visible note. Only `HX-1` can excuse a low level for strong
+behavior: a history tag from a file-name match no longer does. The writer and Critic prompts
+add one paragraph (`HISTORY_IN_CODE`) that spells out the verdict names (`true_positive` =
+confirmed malicious, `benign_true_positive` = authorized, `false_positive` = false alarm) and
+says HX-1 alone decides. There is no Critic round memory in v5.
+
+**Status: candidate.** It is measured against v3 on held-out set 4 (`eval/heldout4`, 20
+alerts built after v5 was frozen, labels and decision rule committed before either policy
+ran). See design log entry 18 for the decision rule.

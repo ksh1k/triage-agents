@@ -21,6 +21,7 @@ from __future__ import annotations
 from pydantic import ValidationError
 
 from .analysis.attack import get_index
+from .history_check import history_issue
 from .schemas import SEVERITY_ORDER, ReportDraft
 
 BEHAVIOR_PREFIXES = ("SA-", "LN-")
@@ -56,11 +57,13 @@ BENIGN_HISTORY = {"past_authorized_activity", "past_false_positive"}
 
 def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
                 alert_id: str | None = None, merged: dict | None = None,
-                ceiling: tuple[str, str] | None = None, categories: set[str] | None = None) -> list[dict]:
+                ceiling: tuple[str, str] | None = None, categories: set[str] | None = None,
+                history: dict | None = None) -> list[dict]:
     """Return a list of {"kind", "detail"} problems with the draft (empty list = passes).
 
     `ceiling` = (highest allowed severity, reason) from the severity policy, if enforced.
-    `categories` = the tools' evidence tags (policy v2/v3 only; None under v1).
+    `categories` = the tools' evidence tags (policy v2-v5; None under v1).
+    `history` = the code history check's ruling (policy v5 only; None otherwise).
     """
     if draft is None:
         return [_issue("other", "No draft report was produced.")]
@@ -122,6 +125,12 @@ def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
     # behavior means low/informational. Found on HOLD2-17: the Critic lowered a red-team beacon to
     # low, this check pushed it back up, and the loop ended at high.
     benign_history = bool(categories and categories & BENIGN_HISTORY)
+    if history is not None:
+        # v5: only the code history check can excuse a low level. A history tag from a file-name
+        # match no longer does (HOLD3-10 on held-out set 3).
+        benign_history = bool(history.get("severity"))
+        if (issue := history_issue(d.severity, history)) is not None:
+            issues.append(issue)
     if strongest == "strong" and sev <= SEVERITY_ORDER.index("low") and ceiling_allows_more and not benign_history:
         issues.append(_issue("severity_mismatch", f"Severity is {d.severity} although a specialist reported a "
                                                   "strong signal; explain why or raise it."))
