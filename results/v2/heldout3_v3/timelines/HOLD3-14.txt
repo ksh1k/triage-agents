@@ -1,0 +1,90 @@
+   0.040s  [NODE] intake done
+   0.060s  > supervisor started
+   1.638s      [LLM 1] 1.573s, in 1,944 / out 194 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process execution logs, command lines, and process tree related to rundll32 invoking comsvcs.dll dump f...)
+                  action:  log_network_analyst({"request": "Investigate process execution logs, command lines, process tree, and parent-child relationships for rundll32 invoking comsvcs.dll on host PEN-LAB-0...)
+   1.639s      [TOOL] record_plan: success (0.0s)
+   1.670s      > log_network_analyst started
+   6.352s          [LLM 2] 4.678s, in 1,566 / out 139 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to locate rundll32 and comsvcs.dll execution.\\n2. Summarize network connections and check beaco...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   6.354s          [TOOL] record_plan: success (0.0s)
+   6.355s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   6.356s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   6.357s          [TOOL] summarize_network: no_connections (0.0s)
+   6.358s          [TOOL] check_beaconing: no_connections (0.0s)
+   6.359s          [TOOL] analyze_dns: no_dns (0.0s)
+  10.899s          [LLM 3] 4.529s, in 2,244 / out 17 tokens
+                      action:  lookup_process({"pid": 5910})
+  10.901s          [TOOL] lookup_process: success -> evidence LN-3 (0.001s)
+  12.229s          [LLM 4] 1.319s, in 2,455 / out 321 tokens
+                      action:  set_model_response("{\"gaps\": [\"No network activity or exfiltration observed in the alert logs, but memory dump file creation indicates credential theft intent.\"], \"benign_exp...)
+  12.230s          [TOOL] set_model_response: returned findings (0.0s)
+  12.233s      < log_network_analyst finished
+  12.233s      [TOOL] log_network_analyst: returned findings (10.593s)
+  14.761s      [LLM 5] 2.517s, in 2,852 / out 64 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (LSASS memory dumping via rundll32 and comsvcs.dll MiniDump) to MITRE ATT&CK techniques, and check past a...)
+  14.794s      > threat_intel_analyst started
+  16.588s          [LLM 6] 1.788s, in 2,206 / out 96 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up technique IDs for LSASS memory dumping via rundll32 and comsvcs.dll. 3. Check indicator history and host history. 4. Submit final assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  16.589s          [TOOL] record_plan: success (0.0s)
+  16.589s          [TOOL] get_specialist_findings: success (0.0s)
+  16.590s          [TOOL] get_alert_indicators: success (0.0s)
+  20.552s          [LLM 7] 3.957s, in 3,082 / out 81 tokens
+                      action:  get_technique({"technique_id": "T1003.001"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "comsvcs.dll"})
+                      action:  check_host_history({"host": "PEN-LAB-03"})
+  20.553s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  20.553s          [TOOL] check_indicator_history: success (0.001s)
+  20.554s          [TOOL] check_host_history: success -> evidence TI-2 (0.0s)
+  22.020s          [LLM 8] 1.451s, in 3,493 / out 271 tokens
+                      action:  set_model_response("{\"rejected_hints\": [], \"agent\": \"threat_intel_analyst\", \"summary\": \"The analysis confirms that rundll32.exe was used to invoke comsvcs.dll's MiniDump ...)
+  22.021s          [TOOL] set_model_response: returned findings (0.0s)
+  22.023s      < threat_intel_analyst finished
+  22.023s      [TOOL] threat_intel_analyst: returned findings (7.261s)
+  31.753s      [WAIT] 9.7s to stay under the requests-per-minute limit
+  33.574s      [LLM 9] 1.821s, in 3,663 / out 569 tokens
+                  action:  set_model_response("{\"techniques\": [{\"tactic\": \"credential-access\", \"name\": \"LSASS Memory\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"TI-1\"], \"technique_id\": \"T1003.0...)
+  33.576s      [TOOL] set_model_response: None (0.0s)
+  33.578s  < supervisor finished
+  33.607s  [ROUTE] check_findings -> OK
+  33.628s  > report_writer started
+  44.383s      [WAIT] 10.74s to stay under the requests-per-minute limit
+  47.780s      [LLM 10] 3.397s, in 1,849 / out 546 tokens
+                  text:    { "alert_id": "HOLD3-14", "severity": "low", "summary": "Alert HOLD3-14 on host PEN-LAB-03 reports rundll32.exe invoking comsvcs.dll to dump LSASS memory. Historical records indicate this activity matches a past authoriz...
+  47.781s  < report_writer finished
+  47.816s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  47.836s  > critic started
+  48.686s      [WAIT] 0.84s to stay under the requests-per-minute limit
+  49.978s      [LLM 11] 1.292s, in 1,642 / out 64 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is low although credential theft (LSASS dumping) is shown by evidence, which requires critical severity per policy." } ] }
+  49.979s  < critic finished
+  50.012s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  50.033s  > report_writer started
+  51.838s      [LLM 12] 1.804s, in 2,476 / out 549 tokens
+                  text:    { "alert_id": "HOLD3-14", "severity": "critical", "summary": "Alert HOLD3-14 on host PEN-LAB-03 reports rundll32.exe invoking comsvcs.dll to dump LSASS memory. Historical records indicate this activity matches a past aut...
+  51.840s  < report_writer finished
+  51.865s  [CHECK] check_report: 0 issue(s)
+  51.884s  > critic started
+  53.289s      [WAIT] 1.39s to stay under the requests-per-minute limit
+  60.551s      [LLM 13] 7.261s, in 1,624 / out 83 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to critical, but the evidence indicates this activity matches a past authorized penetration test (benign_true_positive), which ...
+  60.551s  < critic finished
+  60.573s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  60.593s  > report_writer started
+  62.528s      [LLM 14] 1.935s, in 2,474 / out 544 tokens
+                  text:    { "alert_id": "HOLD3-14", "severity": "low", "summary": "Alert HOLD3-14 on host PEN-LAB-03 reports rundll32.exe invoking comsvcs.dll to dump LSASS memory. Historical records indicate this activity matches a past authoriz...
+  62.530s  < report_writer finished
+  62.560s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  62.579s  > critic started
+  63.472s      [LLM 15] 0.892s, in 1,640 / out 64 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is low although a specialist reported a strong signal; explain why or raise it according to policy." } ] }
+  63.473s  < critic finished
+  63.505s  [ROUTE] route_after_critic -> FINAL
+  63.526s  [NODE] finalize done

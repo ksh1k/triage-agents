@@ -1,0 +1,378 @@
+{
+ "alert_id": "HOLD3-10",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: defense_tamper; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD3-10",
+  "severity": "high",
+  "summary": "EDR reported and log analysis confirmed that vendor_updater.exe running from C:\\ProgramData\\VendorApp\\Update\\ spawned PowerShell to disable Windows Defender real-time monitoring and IOAV protection, while historical indicators suggest a potential connection to a past false positive vendor updater.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that an updater process changed endpoint protection settings.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-ENG-38 recorded 3 process events and no network connections or DNS queries during the event.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "vendor_updater.exe spawned PowerShell to disable or weaken Microsoft Defender.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe was started by services.exe as NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Filename vendor_updater.exe was seen in past alert PA-2026-1010 which was a false positive.",
+    "evidence_ids": [
+     "TI-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685",
+    "name": "Disable or Modify Tools",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify if the vendor update and associated script execution were authorized by IT administration.",
+   "Re-enable Windows Defender real-time monitoring and IOAV protection on the affected host if unauthorized.",
+   "Collect process execution history and command lines for vendor_updater.exe across the fleet.",
+   "Tune detection rules for legitimate vendor updaters executing defense-impairment commands from user-writable paths."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ENG-38: 'Updater process changed endpoint protection settings'. Description: 'A software updater started PowerShell, which changed Defender settings.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD3-10 on host WS-ENG-38: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:19+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 4810 powershell.exe: attempt to disable or weaken Microsoft Defender; command line 'powershell.exe -NoP -c \"Set-MpPreference -DisableRealtimeMonitoring $true -DisableIOAVProtection $true\"'",
+    "tags": [
+     "defense_tamper"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4810 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe (pid 4800) as user NT AUTHORITY\\SYSTEM; command line 'powershell.exe -NoP -c \"Set-MpPreference -DisableRealtimeMonitoring $true -DisableIOAVProtection $true\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4800 C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user NT AUTHORITY\\SYSTEM; command line '\"C:\\\\ProgramData\\\\VendorApp\\\\Update\\\\vendor_updater.exe\" /apply'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "filename 'vendor_updater.exe' seen in 1 past alert(s): PA-2026-1010 (false_positive, low): Software updater has a high-entropy section",
+    "tags": [
+     "past_false_positive"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685 'Disable or Modify Tools' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD3-10",
+  "severity": "high",
+  "summary": "EDR reported and log analysis confirmed that vendor_updater.exe running from C:\\ProgramData\\VendorApp\\Update\\ spawned PowerShell to disable Windows Defender real-time monitoring and IOAV protection.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that an updater process changed endpoint protection settings.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-ENG-38 recorded 3 process events and no network connections or DNS queries during the event.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "vendor_updater.exe spawned PowerShell to disable Microsoft Defender real-time monitoring and IOAV protection.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "powershell.exe was started by C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe as NT AUTHORITY\\SYSTEM with no network connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe was started by services.exe as NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Filename vendor_updater.exe was seen in past alert PA-2026-1010 which was a false positive.",
+    "evidence_ids": [
+     "TI-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685",
+    "name": "Disable or Modify Tools",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host WS-ENG-38 to prevent further security control tampering.",
+   "Verify if the vendor update and associated script execution were authorized by IT administration.",
+   "Re-enable Windows Defender real-time monitoring and IOAV protection on the affected host if unauthorized.",
+   "Collect process execution history and command lines for vendor_updater.exe across the fleet.",
+   "Tune detection rules for legitimate vendor updaters executing defense-impairment commands from user-writable paths."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-ENG-38: 'Updater process changed endpoint protection settings'. Description: 'A software updater started PowerShell, which changed Defender settings.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD3-10 on host WS-ENG-38: 3 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:19+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 4810 powershell.exe: attempt to disable or weaken Microsoft Defender; command line 'powershell.exe -NoP -c \"Set-MpPreference -DisableRealtimeMonitoring $true -DisableIOAVProtection $true\"'",
+    "tags": [
+     "defense_tamper"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4810 C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe started by C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe (pid 4800) as user NT AUTHORITY\\SYSTEM; command line 'powershell.exe -NoP -c \"Set-MpPreference -DisableRealtimeMonitoring $true -DisableIOAVProtection $true\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4800 C:\\ProgramData\\VendorApp\\Update\\vendor_updater.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user NT AUTHORITY\\SYSTEM; command line '\"C:\\\\ProgramData\\\\VendorApp\\\\Update\\\\vendor_updater.exe\" /apply'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "filename 'vendor_updater.exe' seen in 1 past alert(s): PA-2026-1010 (false_positive, low): Software updater has a high-entropy section",
+    "tags": [
+     "past_false_positive"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685 'Disable or Modify Tools' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped as there is no file included in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process trees, command lines, and any actions related to changing Windows Defender settings on host WS-ENG-38."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings to MITRE ATT&CK techniques and check past alerts for HOLD3-10 or similar updater activity."
+  }
+ ],
+ "draft_severities": [
+  "high",
+  "medium",
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "unsupported_claim",
+     "detail": "Claim 3 cites LN-2 for PowerShell disabling Defender settings, but LN-2 does not state that vendor_updater.exe spawned it."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "medium",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is set to medium, but the evidence shows a binary running from a user-writable folder (C:\\ProgramData) disabling security tools (Windows Defender real-time monitoring), which according to the policy warrants high severity."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "severity": "high",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "unsupported_claim",
+     "detail": "Claim 3 asserts vendor_updater.exe spawned PowerShell to disable or weaken Microsoft Defender, but cites LN-2 and LN-3. LN-2 does not mention the parent process or file path."
+    },
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is high, but the evidence shows a vendor updater running from ProgramData executing a management command as SYSTEM, and TI-1 notes this matches a past false positive. Under the policy, activity matching a past false positive or authorized admin task should be classified as low or informational."
+    }
+   ]
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 18,
+  "api_calls": 18,
+  "cached_calls": 0,
+  "tool_calls": 23,
+  "input_tokens": 47358,
+  "output_tokens": 3863,
+  "thinking_tokens": 0,
+  "total_tokens": 51221,
+  "estimated_cost_usd": 0.0238649,
+  "wall_time_s": 81.631,
+  "rate_limit_wait_s": 28.7,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 11549,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 6,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

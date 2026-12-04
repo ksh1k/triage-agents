@@ -1,0 +1,80 @@
+   0.053s  [NODE] intake done
+   0.083s  > supervisor started
+   3.422s      [LLM 1] 3.333s, in 1,950 / out 151 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, network connections, and beaconing. Skip static_analyst as there is no file.\...)
+                  action:  log_network_analyst({"request": "Analyze process events, command lines, network connections, beaconing, and DNS queries for alert HOLD3-03 on host WS-OPS-58. Look for per-user app ...)
+   3.424s      [TOOL] record_plan: success (0.0s)
+   3.465s      > log_network_analyst started
+   6.540s          [LLM 2] 3.061s, in 1,562 / out 135 tokens
+                      plan:    1. Run get_activity_overview, analyze_process_tree, summarize_network, check_beaconing, and analyze_dns to gather initial alert data. 2. Inspect suspicious processes using lookup_process based on activity findings. 3. Formulate structured findings and call set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   6.542s          [TOOL] record_plan: success (0.0s)
+   6.543s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   6.545s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   6.546s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   6.548s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   6.549s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   7.467s          [LLM 3] 0.905s, in 2,735 / out 17 tokens
+                      action:  lookup_process({"pid": 5100})
+   7.469s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   8.486s          [LLM 4] 1.007s, in 3,098 / out 1 tokens
+                      text:    NS
+   8.508s          [TOOL] log_network_analyst: error (5.084s)
+   9.530s          [LLM 5] 1.012s, in 2,162 / out 36 tokens
+                      action:  threat_intel_analyst({"request": "Analyze techniques for alert HOLD3-03 given log_network_analyst failed."})
+   9.570s          > threat_intel_analyst started
+  16.446s              [LLM 6] 6.856s, in 2,178 / out 71 tokens
+                          action:  get_specialist_findings({})
+                          action:  get_alert_indicators({})
+                          plan:    1. Get specialist findings and alert indicators. 2. Check techniques and indicator history. 3. Submit final assessment using set_model_response.
+  16.447s              [TOOL] get_specialist_findings: success (0.0s)
+  16.448s              [TOOL] get_alert_indicators: success (0.001s)
+  16.449s              [TOOL] record_plan: success (0.0s)
+  18.343s              [LLM 7] 1.877s, in 2,905 / out 309 tokens
+                          action:  get_technique({"technique_id": "T1071.001"})
+                          action:  get_technique({"technique_id": "T1573.001"})
+                          action:  get_technique({"technique_id": "T1033"})
+                          action:  get_technique({"technique_id": "T1082"})
+                          action:  get_technique({"technique_id": "T1087.001"})
+                          action:  get_technique({"technique_id": "T1087.002"})
+                          action:  get_technique({"technique_id": "T1482"})
+                          action:  check_indicator_history({"indicator_type": "domain", "value": "api.meetsync-cloud.example"})
+                          action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.187"})
+                          action:  check_indicator_history({"value": "meetsyncd.exe", "indicator_type": "filename"})
+                          action:  check_host_history({"host": "WS-OPS-58"})
+  18.347s              [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  18.348s              [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  18.349s              [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  18.350s              [TOOL] get_technique: success -> evidence TI-4 (0.0s)
+  18.351s              [TOOL] get_technique: success -> evidence TI-5 (0.001s)
+  18.352s              [TOOL] get_technique: success -> evidence TI-6 (0.0s)
+  18.353s              [TOOL] get_technique: success -> evidence TI-7 (0.0s)
+  18.354s              [TOOL] check_indicator_history: success (0.001s)
+  18.356s              [TOOL] check_indicator_history: success (0.001s)
+  18.357s              [TOOL] check_indicator_history: success (0.001s)
+  18.359s              [TOOL] check_host_history: success (0.001s)
+  33.678s              [LLM 8] 15.304s, in 4,620 / out 675 tokens
+                          action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"signal\": \"benign\", \"description\": \"Domain api.meetsync-cloud.example not seen in past alerts.\", \...)
+  33.681s              [TOOL] set_model_response: returned findings (0.001s)
+  33.683s          < threat_intel_analyst finished
+  33.684s          [TOOL] threat_intel_analyst: returned findings (24.152s)
+  37.126s          [LLM 9] 3.431s, in 3,724 / out 895 tokens
+                      action:  set_model_response("{\"preliminary_severity\": \"high\", \"key_findings\": [{\"evidence_ids\": [\"LN-3\", \"LN-4\", \"LN-6\"], \"signal\": \"strong\", \"description\": \"A per-use...)
+  37.129s          [TOOL] set_model_response: None (0.001s)
+  37.133s      < supervisor finished
+  37.172s      [ROUTE] check_findings -> OK
+  37.199s      > report_writer started
+  41.967s          [LLM 10] 4.757s, in 2,693 / out 1,020 tokens
+                      text:    { "alert_id": "HOLD3-03", "severity": "critical", "summary": "An application running from a user-writable folder in the user profile (C:\\Users\\gdavis\\AppData\\Roaming\\MeetSync\\meetsyncd.exe) established steady outbo...
+  41.970s      < report_writer finished
+  42.015s      [CHECK] check_report: 0 issue(s)
+  42.046s      > critic started
+  43.470s          [LLM 11] 1.424s, in 2,384 / out 12 tokens
+                      text:    { "verdict": "approve" }
+  43.472s      < critic finished
+  43.513s      [ROUTE] route_after_critic -> FINAL
+  43.540s      [NODE] finalize done

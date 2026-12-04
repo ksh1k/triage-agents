@@ -1,0 +1,63 @@
+   0.040s  [NODE] intake done
+   0.059s  > supervisor started
+   0.080s      [LLM 1] from cache, in 2,011 / out 148 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst (skipped because process_event_count, connection_count, dns_query_count are 0).\\n2. Call static_analyst to examine ho...)
+                  action:  static_analyst({"request": "Examine the static characteristics of C:\\Users\\ajones\\AppData\\Local\\DevTools\\hotreload-agent.exe, focusing on imported functions (process-mem...)
+   0.081s      [TOOL] record_plan: success (0.0s)
+   0.102s      > static_analyst started
+   0.122s          [LLM 2] from cache, in 1,759 / out 105 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, sections, and strings. 2. Review findings and submit structured static analysis results via set_model_response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.123s          [TOOL] record_plan: success (0.0s)
+   0.124s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   0.124s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   0.125s          [TOOL] analyze_imports: success -> evidence SA-2, SA-3, SA-4, SA-5 (0.0s)
+   0.125s          [TOOL] analyze_sections: success -> evidence SA-6 (0.0s)
+   0.125s          [TOOL] analyze_strings: success -> evidence SA-7 (0.0s)
+   0.156s          [LLM 3] from cache, in 2,618 / out 337 tokens
+                      action:  set_model_response("{\"findings\": [{\"technique_hints\": [\"T1055\"], \"signal\": \"strong\", \"description\": \"The executable imports KERNEL32.dll functions VirtualAllocEx, Wri...)
+   0.157s          [TOOL] set_model_response: returned findings (0.001s)
+   0.159s      < static_analyst finished
+   0.159s      [TOOL] static_analyst: returned findings (0.078s)
+   0.182s      [LLM 4] from cache, in 2,915 / out 49 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from static analysis (remote process injection APIs in an unsigned binary in AppData) to MITRE ATT&CK techniques, and check histor...)
+   0.217s      > threat_intel_analyst started
+   0.253s          [LLM 5] from cache, in 2,191 / out 91 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up technique hints from specialist findings using get_technique, and check history for indicators. 3. Map techniques, record findings, and submit final response via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.255s          [TOOL] record_plan: success (0.0s)
+   0.255s          [TOOL] get_specialist_findings: success (0.0s)
+   0.256s          [TOOL] get_alert_indicators: success (0.0s)
+   0.277s          [LLM 6] from cache, in 3,166 / out 132 tokens
+                      action:  get_technique({"technique_id": "T1055"})
+                      action:  check_indicator_history({"value": "4188e63022cf251d08c58ab07a02d3a4dddc036a406134334d64c6fe7516efba", "indicator_type": "sha256"})
+                      action:  check_host_history({"host": "WS-DEV-09"})
+   0.278s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.280s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.001s)
+   0.281s          [TOOL] check_host_history: success (0.001s)
+   0.306s          [LLM 7] from cache, in 3,705 / out 355 tokens
+                      action:  set_model_response("{\"techniques\": [{\"name\": \"Process Injection\", \"evidence_ids\": [\"SA-2\", \"SA-3\", \"SA-4\", \"SA-5\", \"TI-1\"], \"tactic\": \"stealth\", \"confidence...)
+   0.308s          [TOOL] set_model_response: returned findings (0.001s)
+   0.309s      < threat_intel_analyst finished
+   0.309s      [TOOL] threat_intel_analyst: returned findings (0.127s)
+   0.330s      [LLM 8] from cache, in 3,866 / out 611 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"medium\", \"alert_id\": \"HOLD3-19\", \"history\": [{\"evidence_ids\": [\"TI-2\"], \"description\": \"Indicator history shows one ...)
+   0.331s      [TOOL] set_model_response: None (0.0s)
+   0.333s  < supervisor finished
+   0.355s  [ROUTE] check_findings -> OK
+   0.375s  > report_writer started
+  12.676s      [LLM 9] 12.301s, in 2,080 / out 618 tokens
+                  text:    { "alert_id": "HOLD3-19", "severity": "informational", "summary": "Alert HOLD3-19 flagged an unsigned developer binary (hotreload-agent.exe) running from a user-writable folder with imports associated with process inject...
+  12.678s  < report_writer finished
+  12.713s  [CHECK] check_report: 0 issue(s)
+  12.733s  > critic started
+  16.849s      [LLM 10] 4.107s, in 1,929 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  16.850s  < critic finished
+  16.880s  [ROUTE] route_after_critic -> FINAL
+  16.901s  [NODE] finalize done

@@ -1,0 +1,76 @@
+   0.042s  [NODE] intake done
+   0.063s  > supervisor started
+   2.064s      [WAIT] 1.98s to stay under the requests-per-minute limit
+   3.435s      [LLM 1] 1.37s, in 2,006 / out 120 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to review file metadata, imports, sections, and strings for setup_helper.exe.\\n2. Skip log_network_analyst as process_even...)
+   3.436s      [TOOL] record_plan: success (0.0s)
+   5.277s      [WAIT] 1.82s to stay under the requests-per-minute limit
+   5.887s      [LLM 2] 0.609s, in 2,158 / out 41 tokens
+                  action:  static_analyst({"request": "Analyze setup_helper.exe metadata, imports, sections, and strings to evaluate the process-manipulation imports and characteristics."})
+   5.920s      > static_analyst started
+  10.367s          [WAIT] 4.43s to stay under the requests-per-minute limit
+  13.696s          [LLM 3] 3.329s, in 1,743 / out 130 tokens
+                      action:  record_plan("{\"plan\": \"1. Get file overview, parse sample binary, analyze imports, sections, and strings to gather basic static characteristics and detect suspicious beh...)
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+  13.698s          [TOOL] record_plan: success (0.0s)
+  13.699s          [TOOL] get_file_overview: success -> evidence SA-1 (0.001s)
+  13.700s          [TOOL] parse_sample_binary: no_sample (0.0s)
+  13.701s          [TOOL] analyze_imports: success -> evidence SA-2, SA-3, SA-4, SA-5, SA-6, SA-7 (0.001s)
+  13.703s          [TOOL] analyze_sections: success -> evidence SA-8 (0.001s)
+  13.704s          [TOOL] analyze_strings: success -> evidence SA-9 (0.001s)
+  16.885s          [LLM 4] 3.173s, in 2,756 / out 287 tokens
+                      action:  set_model_response("{\"summary\": \"Static analysis of setup_helper.exe reveals strong indicators of process injection and process hollowing via suspicious imports (VirtualAllocEx...)
+  16.887s          [TOOL] set_model_response: returned findings (0.001s)
+  16.889s      < static_analyst finished
+  16.889s      [TOOL] static_analyst: returned findings (11.001s)
+  20.259s      [WAIT] 3.35s to stay under the requests-per-minute limit
+  22.783s      [LLM 5] 2.524s, in 2,928 / out 42 tokens
+                  action:  threat_intel_analyst({"request": "Map the static analysis findings for setup_helper.exe to MITRE ATT&CK techniques and check past alert history."})
+  22.805s      > threat_intel_analyst started
+  28.854s          [WAIT] 6.04s to stay under the requests-per-minute limit
+  29.953s          [LLM 6] 1.099s, in 2,184 / out 72 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and technique hints. 3. Submit final assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  29.955s          [TOOL] record_plan: success (0.0s)
+  29.956s          [TOOL] get_specialist_findings: success (0.0s)
+  29.956s          [TOOL] get_alert_indicators: success (0.0s)
+  31.255s          [LLM 7] 1.289s, in 3,164 / out 216 tokens
+                      action:  get_technique({"technique_id": "T1055"})
+                      action:  get_technique({"technique_id": "T1055.012"})
+                      action:  get_technique({"technique_id": "T1106"})
+                      action:  check_indicator_history({"value": "6802856921613ac20e792406dd3e13c12729515a9f2e591fa3dff713784ab493", "indicator_type": "sha256"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "setup_helper.exe"})
+                      action:  check_host_history({"host": "WS-SUP-14"})
+  31.257s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  31.258s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  31.259s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  31.261s          [TOOL] check_indicator_history: success (0.002s)
+  31.262s          [TOOL] check_indicator_history: success (0.001s)
+  31.263s          [TOOL] check_host_history: success (0.001s)
+  32.203s          [WAIT] 0.92s to stay under the requests-per-minute limit
+  41.673s          [LLM 8] 9.47s, in 4,065 / out 564 tokens
+                      action:  set_model_response("{\"history\": [{\"signal\": \"benign\", \"evidence_ids\": [\"SA-1\"], \"description\": \"Indicator SHA256 6802856921613ac20e792406dd3e13c12729515a9f2e591fa3dff...)
+  41.675s          [TOOL] set_model_response: returned findings (0.001s)
+  41.677s      < threat_intel_analyst finished
+  41.678s      [TOOL] threat_intel_analyst: returned findings (18.894s)
+  46.244s      [LLM 9] 4.545s, in 4,121 / out 733 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"description\": \"The file setup_helper.exe is an unsigned PE32+ executable downloaded to a user directory (C:\\\\\\\\Users\\\\\\\\rkhan\...)
+  46.246s      [TOOL] set_model_response: None (0.0s)
+  46.248s  < supervisor finished
+  46.283s  [ROUTE] check_findings -> OK
+  46.304s  > report_writer started
+  49.291s      [LLM 10] 2.984s, in 2,174 / out 812 tokens
+                  text:    { "alert_id": "HOLD3-07", "severity": "high", "summary": "An unsigned executable file named setup_helper.exe was downloaded to a user directory on host WS-SUP-14 and contains strong static import indicators of process in...
+  49.293s  < report_writer finished
+  49.326s  [CHECK] check_report: 0 issue(s)
+  49.346s  > critic started
+  52.214s      [LLM 11] 2.858s, in 1,929 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  52.215s  < critic finished
+  52.236s  [ROUTE] route_after_critic -> FINAL
+  52.265s  [NODE] finalize done

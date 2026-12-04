@@ -1,0 +1,66 @@
+   0.072s  [NODE] intake done
+   0.097s  > supervisor started
+   0.196s      [LLM 1] from cache, in 1,940 / out 188 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate the process tree, command lines, and network/DNS activity (if any) associated with the service running ...)
+                  action:  log_network_analyst({"request": "Investigate the process events for alert HOLD3-02 on host SRV-APP-11. Look closely at the process tree, command lines of the service binary running...)
+   0.198s      [TOOL] record_plan: success (0.0s)
+   0.222s      > log_network_analyst started
+   0.249s          [LLM 2] from cache, in 1,563 / out 124 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Look up specific PIDs/processes involved in volume snapshot commands or suspicious parent/child processes. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.250s          [TOOL] record_plan: success (0.0s)
+   0.251s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.252s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.001s)
+   0.252s          [TOOL] summarize_network: no_connections (0.0s)
+   0.252s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.253s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.265s          [LLM 3] from cache, in 2,323 / out 17 tokens
+                      action:  lookup_process({"pid": 6400})
+   0.266s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.278s          [LLM 4] from cache, in 2,596 / out 390 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"findings\": [{\"technique_hints\": [\"T1490\"], \"signal\": \"strong\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-4\"]...)
+   0.279s          [TOOL] set_model_response: returned findings (0.0s)
+   0.280s      < log_network_analyst finished
+   0.280s      [TOOL] log_network_analyst: returned findings (0.08s)
+   0.294s      [LLM 5] from cache, in 2,887 / out 71 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (deletion of volume shadow copies via vssadmin by a service running from C:\\ProgramData\\PerfLogs\\svcup...)
+   0.316s      > threat_intel_analyst started
+   0.337s          [LLM 6] from cache, in 2,213 / out 77 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for hints and indicator history for IOCs. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.339s          [TOOL] record_plan: success (0.0s)
+   0.339s          [TOOL] get_specialist_findings: success (0.0s)
+   0.339s          [TOOL] get_alert_indicators: success (0.0s)
+   0.354s          [LLM 7] from cache, in 3,112 / out 78 tokens
+                      action:  get_technique({"technique_id": "T1490"})
+                      action:  check_indicator_history({"value": "svcupd.exe", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "SRV-APP-11"})
+   0.374s          [TOOL] get_technique: success -> evidence TI-1 (0.019s)
+   0.377s          [TOOL] check_indicator_history: success (0.003s)
+   0.379s          [TOOL] check_host_history: success (0.001s)
+   0.399s          [LLM 8] from cache, in 3,456 / out 270 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of the alert data confirms that the activity observed on host SRV-APP-11 involves the deletion and resizing of volume shadow copies vi...)
+   0.401s          [TOOL] set_model_response: returned findings (0.002s)
+   0.403s      < threat_intel_analyst finished
+   0.403s      [TOOL] threat_intel_analyst: returned findings (0.108s)
+   0.419s      [LLM 9] from cache, in 3,618 / out 516 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"severity_rationale\": \"The activity on host SRV-APP-11 represents an active compromise involving ransomware precursors. Specifically, an...)
+   0.419s      [TOOL] set_model_response: None (0.0s)
+   0.420s  < supervisor finished
+   0.445s  [ROUTE] check_findings -> OK
+   0.466s  > report_writer started
+  10.183s      [LLM 10] 9.716s, in 1,850 / out 753 tokens
+                  text:    { "alert_id": "HOLD3-02", "severity": "critical", "summary": "On host SRV-APP-11, a suspicious service binary executing from a user-writable directory (C:\\ProgramData\\PerfLogs\\svcupd.exe) as NT AUTHORITY\\SYSTEM spawn...
+  10.184s  < report_writer finished
+  10.210s  [CHECK] check_report: 0 issue(s)
+  10.231s  > critic started
+  14.947s      [LLM 11] 4.714s, in 1,920 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  14.948s  < critic finished
+  14.978s  [ROUTE] route_after_critic -> FINAL
+  15.000s  [NODE] finalize done

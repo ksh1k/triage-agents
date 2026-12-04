@@ -1,0 +1,70 @@
+   0.042s  [NODE] intake done
+   0.063s  > supervisor started
+   0.082s      [LLM 1] from cache, in 1,940 / out 162 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, and network connections for alert HOLD3-05.\\n2. Skip static_analyst because ...)
+                  action:  log_network_analyst({"request": "Analyze process tree, command lines, and network connections for alert HOLD3-05 on host WS-HR-27 where a workbook was opened and followed by PowerS...)
+   0.083s      [TOOL] record_plan: success (0.0s)
+   0.107s      > log_network_analyst started
+   0.138s          [LLM 2] from cache, in 1,552 / out 118 tokens
+                      plan:    1. Run activity overview, process tree, network summary, beaconing check, and DNS analysis. 2. Lookup specific PIDs of interest based on process tree results. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.140s          [TOOL] record_plan: success (0.0s)
+   0.140s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.141s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.001s)
+   0.142s          [TOOL] summarize_network: success -> evidence LN-4 (0.001s)
+   0.143s          [TOOL] check_beaconing: success -> evidence LN-5 (0.0s)
+   0.143s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.169s          [LLM 3] from cache, in 2,552 / out 17 tokens
+                      action:  lookup_process({"pid": 4310})
+   0.171s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.274s          [LLM 4] from cache, in 2,798 / out 462 tokens
+                      action:  set_model_response("{\"gaps\": [\"Post-execution behavior and whether c.exe successfully executed further payloads or established secondary C2 channels beyond the single recorded ...)
+   0.276s          [TOOL] set_model_response: returned findings (0.0s)
+   0.278s      < log_network_analyst finished
+   0.278s      [TOOL] log_network_analyst: returned findings (0.195s)
+   0.309s      [LLM 5] from cache, in 3,185 / out 50 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst for alert HOLD3-05 to MITRE ATT&CK techniques, and check past-alert history."})
+   0.343s      > threat_intel_analyst started
+   0.362s          [LLM 6] from cache, in 2,192 / out 74 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity and indicator history. 3. Submit the final mapped assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.363s          [TOOL] record_plan: success (0.0s)
+   0.364s          [TOOL] get_specialist_findings: success (0.0s)
+   0.365s          [TOOL] get_alert_indicators: success (0.0s)
+   0.392s          [LLM 7] from cache, in 3,438 / out 140 tokens
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  get_technique({"technique_id": "T1059.001"})
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  check_indicator_history({"value": "203.0.113.91", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-HR-27"})
+   0.394s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.395s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.395s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.397s          [TOOL] check_indicator_history: success (0.001s)
+   0.398s          [TOOL] check_host_history: success (0.001s)
+   0.430s          [LLM 8] from cache, in 4,153 / out 454 tokens
+                      action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"LN-2\", \"TI-1\"], \"confidence\": \"high\", \"technique_id\": \"T1204.002\", \"name\": \"Malicious File\", \"tactic\":...)
+   0.432s          [TOOL] set_model_response: returned findings (0.001s)
+   0.434s      < threat_intel_analyst finished
+   0.434s      [TOOL] threat_intel_analyst: returned findings (0.124s)
+   0.534s      [LLM 9] from cache, in 4,417 / out 859 tokens
+                  action:  set_model_response("{\"preliminary_severity\": \"high\", \"alert_id\": \"HOLD3-05\", \"key_findings\": [{\"signal\": \"strong\", \"evidence_ids\": [\"LN-2\"], \"technique_hints\":...)
+   0.536s      [TOOL] set_model_response: None (0.0s)
+   0.539s  < supervisor finished
+   0.579s  [ROUTE] check_findings -> OK
+   0.600s  > report_writer started
+  13.286s      [LLM 10] 12.683s, in 2,633 / out 750 tokens
+                  text:    { "alert_id": "HOLD3-05", "severity": "high", "summary": "Alert HOLD3-05 involves host WS-HR-27 where Microsoft Excel spawned PowerShell, which executed a download cradle using Invoke-WebRequest to fetch a file from exte...
+  13.288s  < report_writer finished
+  13.319s  [CHECK] check_report: 0 issue(s)
+  13.341s  > critic started
+  14.549s      [LLM 11] 1.207s, in 2,239 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  14.550s  < critic finished
+  14.581s  [ROUTE] route_after_critic -> FINAL
+  14.603s  [NODE] finalize done

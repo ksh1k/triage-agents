@@ -1,5 +1,6 @@
 """Compare severity policies v1, v2 and v3: writes results/v2/README.md from the saved eval summaries.
 
+Held-out set 3 (built after v4 was frozen): eval/heldout3, v3 vs v4 (pre-registered, design-decisions 17).
 Fresh set (clean test of v3): eval/fresh, run under v2 and v3.
 Held-out set 2 (cleanest: built after v3 and the authorized-activity amendment): eval/heldout2, v1 vs v3.
 Held-out set (clean test of v1 vs v2): eval/heldout, run under v1 and v2.
@@ -16,6 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 RUNS = {
+    "Held-out 3, policy v3 (default)": RES / "v2" / "heldout3_v3",
+    "Held-out 3, policy v4 (candidate)": RES / "v2" / "heldout3_v4",
     "Held-out 2, policy v1 (before)": RES / "v2" / "heldout2_v1",
     "Held-out 2, policy v3 (default)": RES / "v2" / "heldout2_v3",
     "Fresh set, policy v2 (ceiling shown)": RES / "v2" / "fresh_v2",
@@ -69,14 +72,70 @@ def direction_counts(path: Path, labels: dict) -> tuple[int, int]:
     return over, under
 
 
+def heldout3_section(labels: dict) -> list[str]:
+    """The pre-registered held-out 3 analysis (docs/design-decisions.md, entry 17): subsets,
+    paired comparison, flip-flops, and the decision rule for making v4 the default."""
+    from triage_agents.evaluation import flip_flopped, sign_test_p
+    from triage_agents.schemas import SEVERITY_ORDER
+
+    runs = {v: per_alert(RES / "v2" / f"heldout3_{v}") for v in ("v3", "v4")}
+    if not all(runs.values()):
+        return []
+    subsets = json.loads((ROOT / "eval" / "heldout3" / "subsets.json").read_text())
+    sev = lambda run: (run.get("report") or {}).get("severity") or "failed"
+    right = lambda v, aid: aid in runs[v] and sev(runs[v][aid]) == labels[aid]["severity"]
+    drafts = lambda v, aid: " > ".join(s or "?" for s in (runs[v].get(aid) or {}).get("draft_severities") or [])
+    lines = ["## Held-out 3: the pre-registered analysis", "",
+             "| Alert | Subset | Label | v3 | v4 | v3 drafts | v4 drafts |", "|---|---|---|---|---|---|---|"]
+    for name, ids in subsets.items():
+        for aid in ids:
+            cell = {v: sev(runs[v][aid]) if aid in runs[v] else "not run" for v in runs}
+            lines.append(f"| {aid} | {name} | {labels[aid]['severity']} | {cell['v3']} | {cell['v4']} | "
+                         f"{drafts('v3', aid)} | {drafts('v4', aid)} |")
+    lines.append("")
+    for name, ids in subsets.items():
+        lines.append(f"- {name.capitalize()} subset exact: v3 {sum(right('v3', i) for i in ids)}/{len(ids)}, "
+                     f"v4 {sum(right('v4', i) for i in ids)}/{len(ids)}")
+    both = sorted(set(runs["v3"]) & set(runs["v4"]))
+    only = {v: [i for i in both if right(v, i) and not right(other, i)]
+            for v, other in (("v3", "v4"), ("v4", "v3"))}
+    flips = {v: [i for i in both if flip_flopped(runs[v][i].get("draft_severities") or [])] for v in runs}
+    lines += [f"- Paired on {len(both)} alerts: v4 alone right on {len(only['v4'])} "
+              f"({', '.join(only['v4']) or 'none'}), v3 alone right on {len(only['v3'])} "
+              f"({', '.join(only['v3']) or 'none'}); sign test p = {sign_test_p(len(only['v4']), len(only['v3'])):.2f}",
+              f"- Severity flip-flops: v3 {len(flips['v3'])} ({', '.join(flips['v3']) or 'none'}), "
+              f"v4 {len(flips['v4'])} ({', '.join(flips['v4']) or 'none'})"]
+
+    s3, s4 = (load(RES / "v2" / f"heldout3_{v}")["with_critic"] for v in ("v3", "v4"))
+    below = lambda aid: SEVERITY_ORDER.index(sev(runs["v4"][aid])) < SEVERITY_ORDER.index(labels[aid]["severity"]) \
+        if sev(runs["v4"][aid]) in SEVERITY_ORDER else True
+    lowered = [i for i in subsets["control"] if right("v3", i) and i in runs["v4"] and below(i)]
+    checks = [(f"missed escalations v4 <= v3 ({s4['missed_escalations']} vs {s3['missed_escalations']})",
+               s4["missed_escalations"] <= s3["missed_escalations"]),
+              (f"exact v4 >= v3 ({s4['severity_exact']} vs {s3['severity_exact']})",
+               s4["severity_exact"] >= s3["severity_exact"]),
+              (f"no control alert that v3 got right is rated below its label by v4 ({', '.join(lowered) or 'none'})",
+               not lowered)]
+    complete = len(both) == len(labels_in := [a for a in labels if a.startswith("HOLD3-")]) == s3["n"] == s4["n"]
+    verdict = ("v4 becomes the default" if all(ok for _, ok in checks) else "v3 stays the default") \
+        if complete else f"incomplete: {len(both)} of {len(labels_in)} alerts have both runs"
+    lines += ["", "**Decision rule (written before the runs):**",
+              *(f"- [{'pass' if ok else 'FAIL'}] {text}" for text, ok in checks),
+              f"- Outcome: **{verdict}**.", ""]
+    return lines
+
+
 def main() -> None:
     labels = {**json.loads((ROOT / "eval" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "fresh" / "labels.json").read_text()),
-              **json.loads((ROOT / "eval" / "heldout2" / "labels.json").read_text())}
-    lines = ["# Severity policy: v1 vs v2 vs v3", "",
-             "Four sets, in order of how independent they are: **held-out set 2** (20 alerts, created after v3 became "
-             "the default and labeled before v1 or v3 ran: the cleanest test), the **fresh set** (9 alerts, created "
+              **json.loads((ROOT / "eval" / "heldout2" / "labels.json").read_text()),
+              **json.loads((ROOT / "eval" / "heldout3" / "labels.json").read_text())}
+    lines = ["# Severity policy: v1 to v4", "",
+             "Five sets, in order of how independent they are: **held-out set 3** (20 alerts, created after the "
+             "candidate v4 was written, labeled and given a decision rule before v3 or v4 ran: the test of v4), "
+             "**held-out set 2** (20 alerts, created after v3 became "
+             "the default and labeled before v1 or v3 ran: the cleanest test of v1 vs v3), the **fresh set** (9 alerts, created "
              "after v3: the clean test of v2 vs v3), the **held-out set** (14 alerts, created after v2: clean for v1 vs "
              "v2, but its errors helped motivate v3), and the **dev set** (the original 15, used to diagnose the "
              "problem).", "",
@@ -96,13 +155,36 @@ def main() -> None:
         lines.append(row(name, s))
         over, under = direction_counts(path, labels)
         directions.append(f"- {name}: {over} too severe, {under} too lenient")
-    lines += ["", "**Direction of severity errors:**", *directions, "",
+    lines += ["", "**Direction of severity errors:**", *directions, "", *heldout3_section(labels),
               "**How to read this.** Each set was labeled under the written policy before the versions it compares "
               "ran on it. Because the labels follow the policy, the code-computed ceiling equals the label on most "
               "malicious alerts; the benign and low alerts test whether the model chooses a level *below* the "
               "ceiling, which is where showing the ceiling (v2) caused anchoring. Small n: treat differences of one "
               "or two alerts as directional.", "",
               "## What we concluded", "",
+              "- **v4 was not adopted; v3 stays the default** (held-out set 3, labels and decision rule committed "
+              "before either ran). v3 got 18/20 exact with 0 missed escalations; v4 got 17/20 with 1 missed escalation "
+              "(control HOLD3-10, labeled high, rated informational). All three pre-registered conditions failed. "
+              "Paired by alert, v4 alone was right on 1 alert and v3 alone on 2 (p = 1.00).",
+              "- **Why v4 failed, in the Critic's own words.** (1) *Over-applied precedence:* HOLD3-10 matched a past "
+              "false positive by file name only (another host, and that alert was about a high-entropy section, not "
+              "Defender tampering). The Critic called it \"the same behavior\" and asked for informational, which is "
+              "the mistake the control alerts were built to catch. (2) *Label confusion:* the sentence \"a past "
+              "true_positive never lowers severity\" collided with the verdict name `benign_true_positive`. The "
+              "Critic cited it to raise authorized activity (HOLD3-14 to critical, HOLD3-16 to high) and, on "
+              "HOLD3-09, read a past true_positive as a reason to lower. (3) *Checker contradiction on host-only "
+              "matches:* the strong-signal check is waived only for evidence tagged with benign history, and "
+              "host-history matches are not tagged. On HOLD3-14 and HOLD3-16 v4's first draft was right (low), the "
+              "checker flagged it, and the Critic followed the checker. The alerts whose authorization matched by "
+              "indicator (HOLD3-13, HOLD3-15) were right under both versions.",
+              "- **Round memory traded oscillation for lock-in.** Flip-flops fell from 2 to 1, but on HOLD3-14 the v4 "
+              "Critic approved the critical it had asked for, where v3's Critic reversed itself and ended right. "
+              "Consistency is not correctness: memory makes a first-round mistake stick.",
+              "- **v3 held up, with a caveat.** 18/20 exact, 0 missed escalations, 1 false escalation (HOLD3-16, high "
+              "from the first draft) and 1 one-level-lenient (HOLD3-01). But HOLD3-10 and HOLD3-14 were right partly "
+              "because the loop ran out of rounds: in both, v3's last Critic request asked for the wrong level. The "
+              "next fix is in code, not wording: tag host-history matches, and count a history match as the same "
+              "behavior only when the past alert's categories overlap the new evidence. That needs its own new set.",
               "- **On 20 unseen alerts, v3 beat v1** (held-out set 2, labels committed before either ran): exact "
               "severity 13/20 -> 17/20, false escalations 3 -> 1, mean severity error 0.45 -> 0.20 levels, errors that "
               "were too severe 6 -> 1. Paired by alert, v3 was right where v1 was wrong on 5 alerts and the reverse on "
@@ -120,8 +202,8 @@ def main() -> None:
               "are from before the fix. (2) Re-running HOLD2-17 with the fix (`posthoc_checkerfix`, a demonstration, "
               "not a measurement) still ended at high: the Critic flip-flops. Shown \"high\" it cites the "
               "authorization; shown \"low\" it cites the beacon. The policy text lists both rules without saying which "
-              "wins, and the Critic doesn't see its own previous requests. Not fixed yet: it needs a precedence line "
-              "in the policy and round memory for the Critic, measured on new alerts.",
+              "wins, and the Critic doesn't see its own previous requests. Policy v4 added both (a precedence line and "
+              "round memory) and lost to v3 on held-out set 3: see the first points above.",
               "- **v1's over-escalation came from the rubric**, not randomness: it said a past confirmed incident "
               "plus strong signals means critical. v2/v3 say severity is impact; history raises confidence.",
               "- **v2 fixed over-escalation of malicious alerts** (dev exact 6/15 -> 10/15; held-out 12/14 -> 13/14; "

@@ -1,0 +1,77 @@
+   0.086s  [NODE] intake done
+   0.116s  > supervisor started
+   2.350s      [LLM 1] 2.133s, in 1,944 / out 195 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze the process tree, command lines, network connections, and DNS activity on WS-FIN-61 associated with alert H...)
+                  action:  log_network_analyst("{\"request\": \"Analyze process events, network connections, and DNS queries for workstation WS-FIN-61 related to the alert 'Archive created, then a large uplo...)
+   2.352s      [TOOL] record_plan: success (0.0s)
+   2.386s      > log_network_analyst started
+   4.916s          [LLM 2] 2.501s, in 1,579 / out 87 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS. 2. Inspect suspicious processes using lookup_process based on findings. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+   4.918s          [TOOL] record_plan: success (0.001s)
+   4.919s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   4.922s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   7.811s          [LLM 3] 2.868s, in 2,059 / out 32 tokens
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   7.813s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   7.814s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   7.816s          [TOOL] analyze_dns: success -> evidence LN-6 (0.002s)
+  10.763s          [LLM 4] 2.926s, in 2,544 / out 34 tokens
+                      action:  lookup_process({"pid": 8110})
+                      action:  lookup_process({"pid": 8120})
+  10.765s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+  10.766s          [TOOL] lookup_process: success -> evidence LN-8 (0.001s)
+  29.025s          [LLM 5] 18.246s, in 2,966 / out 349 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of workstation WS-FIN-61 reveals a deliberate archiving and exfiltration sequence. User hmoore executed 7-Zip via cmd.exe to create a ...)
+  29.026s          [TOOL] set_model_response: returned findings (0.001s)
+  29.028s      < log_network_analyst finished
+  29.029s      [TOOL] log_network_analyst: returned findings (26.675s)
+  29.824s      [LLM 6] 0.775s, in 3,131 / out 95 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Review the findings from log_network_analyst regarding alert HOLD3-01 on WS-FIN-61 (archive creation of payroll docs using 7-Zip in Temp, and s...)
+  29.866s      > threat_intel_analyst started
+  41.254s          [LLM 7] 11.363s, in 2,237 / out 65 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for specialist hints, indicator history, and host history. 3. Map techniques and format final response.
+                      action:  get_specialist_findings({})
+  41.256s          [TOOL] record_plan: success (0.0s)
+  41.257s          [TOOL] get_specialist_findings: success (0.0s)
+  42.539s          [LLM 8] 1.272s, in 3,342 / out 215 tokens
+                      action:  get_alert_indicators({})
+                      action:  get_technique({"technique_id": "T1560.001"})
+                      action:  get_technique({"technique_id": "T1041"})
+                      action:  get_technique({"technique_id": "T1567.002"})
+                      action:  check_indicator_history({"value": "transfer.filedrop-share.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"value": "203.0.113.177", "indicator_type": "ip"})
+                      action:  check_indicator_history({"value": "q.7z", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "WS-FIN-61"})
+  42.543s          [TOOL] get_alert_indicators: success (0.001s)
+  42.573s          [TOOL] get_technique: success -> evidence TI-1 (0.029s)
+  42.574s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  42.574s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  42.576s          [TOOL] check_indicator_history: success (0.002s)
+  42.577s          [TOOL] check_indicator_history: success (0.0s)
+  42.578s          [TOOL] check_indicator_history: success (0.0s)
+  42.579s          [TOOL] check_host_history: success (0.0s)
+  45.602s          [LLM 9] 3.006s, in 4,266 / out 537 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"techniques\": [{\"evidence_ids\": [\"LN-2\", \"LN-7\", \"TI-1\"], \"tactic\": \"collection\", \"technique_id\": \"T1560...)
+  45.603s          [TOOL] set_model_response: returned findings (0.001s)
+  45.606s      < threat_intel_analyst finished
+  45.606s      [TOOL] threat_intel_analyst: returned findings (15.781s)
+  56.565s      [LLM 10] 10.939s, in 4,531 / out 711 tokens
+                  action:  set_model_response("{\"delegations\": [{\"agent\": \"log_network_analyst\", \"brief\": \"Analyze process tree, command lines, network connections, and DNS activity on WS-FIN-61 as...)
+  56.567s      [TOOL] set_model_response: None (0.0s)
+  56.570s  < supervisor finished
+  56.614s  [ROUTE] check_findings -> OK
+  56.640s  > report_writer started
+  70.709s      [LLM 11] 14.057s, in 2,365 / out 699 tokens
+                  text:    { "alert_id": "HOLD3-01", "severity": "high", "summary": "User CORP\\hmoore compressed sensitive payroll documents into an encrypted archive in the local Temp folder using 7-Zip, and then used curl.exe to exfiltrate the ...
+  70.711s  < report_writer finished
+  70.747s  [CHECK] check_report: 0 issue(s)
+  70.775s  > critic started
+  74.343s      [LLM 12] 3.556s, in 1,998 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  74.344s  < critic finished
+  74.385s  [ROUTE] route_after_critic -> FINAL
+  74.412s  [NODE] finalize done

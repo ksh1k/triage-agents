@@ -1,0 +1,70 @@
+   0.039s  [NODE] intake done
+   0.059s  > supervisor started
+   5.874s      [LLM 1] 5.811s, in 1,940 / out 159 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process tree, command lines, and DNS query details for HOLD3-15.\\n2. Skip static_analyst as there is no fil...)
+                  action:  log_network_analyst({"request": "Analyze the process events and DNS queries for alert HOLD3-15 on host WS-RT-07, focusing on the process tree, command lines, and the 14 long DNS qu...)
+   5.875s      [TOOL] record_plan: success (0.0s)
+   5.896s      > log_network_analyst started
+   7.523s          [LLM 2] 1.623s, in 1,560 / out 116 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS. 2. Look up specific suspicious PIDs if needed. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   7.525s          [TOOL] record_plan: success (0.0s)
+   7.526s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   7.537s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   7.538s          [TOOL] summarize_network: no_connections (0.001s)
+   7.539s          [TOOL] check_beaconing: no_connections (0.0s)
+   7.544s          [TOOL] analyze_dns: success -> evidence LN-10, LN-11, LN-12, LN-13, LN-14, LN-15, LN-16, LN-17, LN-18, LN-19, LN-20, LN-21, LN-22, LN-23, LN-24, LN-25, LN-26, LN-27, LN-28, LN-29, LN-3, LN-30, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.005s)
+   9.901s          [LLM 3] 2.347s, in 5,644 / out 569 tokens
+                      action:  set_model_response("{\"findings\": [{\"signal\": \"strong\", \"evidence_ids\": [\"LN-1\", \"LN-2\"], \"technique_hints\": [\"T1071.004\", \"T1568.002\"], \"description\": \"Suspic...)
+   9.903s          [TOOL] set_model_response: returned findings (0.001s)
+   9.905s      < log_network_analyst finished
+   9.905s      [TOOL] log_network_analyst: returned findings (4.03s)
+  14.684s      [LLM 4] 4.768s, in 5,338 / out 70 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (specifically rt_dnsprobe.exe executing from AppData\\Local\\Temp and generating 14 high-entropy subdomai...)
+  14.715s      > threat_intel_analyst started
+  16.035s          [LLM 5] 1.312s, in 2,212 / out 72 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique IDs and indicator history. 3. Submit final response via set_model_response.
+  16.037s          [TOOL] get_specialist_findings: success (0.001s)
+  16.038s          [TOOL] get_alert_indicators: success (0.001s)
+  16.038s          [TOOL] record_plan: success (0.0s)
+  19.181s          [LLM 6] 3.132s, in 6,251 / out 135 tokens
+                      action:  get_technique({"technique_id": "T1071.004"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  get_technique({"technique_id": "T1048"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "rt_dnsprobe.exe"})
+                      action:  check_host_history({"host": "WS-RT-07"})
+  19.183s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  19.184s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  19.184s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  19.185s          [TOOL] check_indicator_history: success -> evidence TI-4 (0.001s)
+  19.186s          [TOOL] check_host_history: success (0.001s)
+  23.909s          [LLM 7] 4.713s, in 7,182 / out 597 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"gaps\": [\"No external firewall logs or network payload inspection beyond DNS telemetry.\"], \"history\": [{\"evidence_...)
+  23.912s          [TOOL] set_model_response: returned findings (0.001s)
+  23.914s      < threat_intel_analyst finished
+  23.914s      [TOOL] threat_intel_analyst: returned findings (9.229s)
+  28.115s      [WAIT] 4.19s to stay under the requests-per-minute limit
+  33.410s      [LLM 8] 5.295s, in 8,809 / out 863 tokens
+                  action:  set_model_response("{\"delegations\": [{\"agent\": \"log_network_analyst\", \"brief\": \"Analyze the process events and DNS queries for alert HOLD3-15 on host WS-RT-07, focusing o...)
+  33.413s      [TOOL] set_model_response: None (0.0s)
+  33.416s  < supervisor finished
+  33.450s  [ROUTE] check_findings -> OK
+  33.470s  > report_writer started
+  40.745s      [WAIT] 7.27s to stay under the requests-per-minute limit
+  44.195s      [LLM 9] 3.45s, in 4,344 / out 891 tokens
+                  text:    { "alert_id": "HOLD3-15", "severity": "low", "summary": "Alert HOLD3-15 on host WS-RT-07 triggered due to long DNS queries under one parent domain. Network analysis identified 14 high-entropy subdomain queries matching p...
+  44.197s  < report_writer finished
+  44.229s  [CHECK] check_report: 0 issue(s)
+  44.249s  > critic started
+  45.058s      [WAIT] 0.79s to stay under the requests-per-minute limit
+  49.343s      [LLM 10] 4.285s, in 4,113 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  49.344s  < critic finished
+  49.379s  [ROUTE] route_after_critic -> FINAL
+  49.404s  [NODE] finalize done

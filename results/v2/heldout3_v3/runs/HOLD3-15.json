@@ -1,0 +1,889 @@
+{
+ "alert_id": "HOLD3-15",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: dns_tunneling; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD3-15",
+  "severity": "low",
+  "summary": "Alert HOLD3-15 on host WS-RT-07 triggered due to long DNS queries under one parent domain. Network analysis identified 14 high-entropy subdomain queries matching patterns associated with DNS tunneling and exfiltration. However, historical threat intelligence links the indicator filename to an authorized red-team DNS tunneling test.",
+  "claims": [
+   {
+    "text": "The alerting tool reported long DNS queries under one parent domain from host WS-RT-07.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-RT-07 generated 14 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:31+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The DNS queries contain unusually long, high-entropy subdomain labels under the rt-dnslab.example domain.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26",
+     "LN-27",
+     "LN-28",
+     "LN-29",
+     "LN-30"
+    ]
+   },
+   {
+    "text": "Historical threat intelligence confirms the indicator filename rt_dnsprobe.exe was previously recorded in past alert PA-2026-1123 as an authorized red-team DNS tunneling test tool.",
+    "evidence_ids": [
+     "TI-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.004",
+    "name": "DNS",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-1",
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1048",
+    "name": "Exfiltration Over Alternative Protocol",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-3"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm with the red team or security operations management that the authorization for red-team testing on host WS-RT-07 is currently active.",
+   "Verify that the activity aligns strictly with the scope and timeline defined in the red-team engagement plan.",
+   "Review DNS logs to ensure queries are limited to the expected test domain rt-dnslab.example.",
+   "Document the association with past alert PA-2026-1123 in the ticketing system to prevent future unnecessary escalation."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-RT-07: 'Long DNS queries under one parent domain'. Description: 'Repeated long subdomain lookups from one process.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD3-15 on host WS-RT-07: 2 process events, 0 network connections, 14 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:31+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2' is long and random-looking (character entropy 4.51): czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2.q0.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2.q0.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea' is long and random-looking (character entropy 4.32): hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea.q1.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea.q1.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp' is long and random-looking (character entropy 4.16): wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp.q2.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp.q2.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4' is long and random-looking (character entropy 4.49): 4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4.q3.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-10",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: 4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4.q3.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-11",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc' is long and random-looking (character entropy 4.52): n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc.q4.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-12",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc.q4.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-13",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap' is long and random-looking (character entropy 4.56): 6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap.q5.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-14",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: 6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap.q5.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-15",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal' is long and random-looking (character entropy 4.50): ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal.q6.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-16",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal.q6.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-17",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j' is long and random-looking (character entropy 4.29): chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j.q7.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-18",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j.q7.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-19",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v' is long and random-looking (character entropy 4.67): ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v.q8.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-20",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v.q8.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-21",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu' is long and random-looking (character entropy 4.31): xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu.q9.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-22",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu.q9.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-23",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk' is long and random-looking (character entropy 4.31): njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk.q10.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-24",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk.q10.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-25",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f' is long and random-looking (character entropy 4.60): ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f.q11.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-26",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f.q11.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-27",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn' is long and random-looking (character entropy 4.38): megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn.q12.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-28",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn.q12.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-29",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx' is long and random-looking (character entropy 4.49): qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx.q13.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-30",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx.q13.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "filename 'rt_dnsprobe.exe' seen in 1 past alert(s): PA-2026-1123 (benign_true_positive, low): Red-team exercise: DNS tunneling test tool",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.004 'DNS' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1048 'Exfiltration Over Alternative Protocol' (tactics: exfiltration)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD3-15",
+  "severity": "low",
+  "summary": "Alert HOLD3-15 on host WS-RT-07 triggered due to long DNS queries under one parent domain. Network analysis identified 14 high-entropy subdomain queries matching patterns associated with DNS tunneling and exfiltration. However, historical threat intelligence links the indicator filename to an authorized red-team DNS tunneling test.",
+  "claims": [
+   {
+    "text": "The alerting tool reported long DNS queries under one parent domain from host WS-RT-07.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-RT-07 generated 14 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:31+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The DNS queries contain unusually long, high-entropy subdomain labels under the rt-dnslab.example domain.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "LN-10",
+     "LN-11",
+     "LN-12",
+     "LN-13",
+     "LN-14",
+     "LN-15",
+     "LN-16",
+     "LN-17",
+     "LN-18",
+     "LN-19",
+     "LN-20",
+     "LN-21",
+     "LN-22",
+     "LN-23",
+     "LN-24",
+     "LN-25",
+     "LN-26",
+     "LN-27",
+     "LN-28",
+     "LN-29",
+     "LN-30"
+    ]
+   },
+   {
+    "text": "Historical threat intelligence confirms the indicator filename rt_dnsprobe.exe was previously recorded in past alert PA-2026-1123 as an authorized red-team DNS tunneling test tool.",
+    "evidence_ids": [
+     "TI-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.004",
+    "name": "DNS",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-1",
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1048",
+    "name": "Exfiltration Over Alternative Protocol",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-3"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm with the red team or security operations management that the authorization for red-team testing on host WS-RT-07 is currently active.",
+   "Verify that the activity aligns strictly with the scope and timeline defined in the red-team engagement plan.",
+   "Review DNS logs to ensure queries are limited to the expected test domain rt-dnslab.example.",
+   "Document the association with past alert PA-2026-1123 in the ticketing system to prevent future unnecessary escalation."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-RT-07: 'Long DNS queries under one parent domain'. Description: 'Repeated long subdomain lookups from one process.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD3-15 on host WS-RT-07: 2 process events, 0 network connections, 14 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:31+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2' is long and random-looking (character entropy 4.51): czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2.q0.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: czx475wgqbka4cyexoq4jckud52nrqjhtjj7l34lcvcdpgq2.q0.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea' is long and random-looking (character entropy 4.32): hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea.q1.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: hs4v3drro2z66ryqrje37xplfprk7yf6shs3he6dmkmrirea.q1.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp' is long and random-looking (character entropy 4.16): wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp.q2.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: wlldpf2lcpwbumainr6dpdgzshwwjrwbqlrarc2zfwqfuazp.q2.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4' is long and random-looking (character entropy 4.49): 4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4.q3.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-10",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: 4nj3zh5ls2bxp7j74foz2dycscmqpdkxw2i4hlkj2gjofgz4.q3.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-11",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc' is long and random-looking (character entropy 4.52): n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc.q4.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-12",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: n2a2akv7bksf2kde4avmt7vnm4tiqow7jrgg5k6sojlg2yyc.q4.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-13",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap' is long and random-looking (character entropy 4.56): 6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap.q5.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-14",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: 6ebvctjxvk7udnzgsapa24sclmeasbinleqgv63avjfqzhap.q5.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-15",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal' is long and random-looking (character entropy 4.50): ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal.q6.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-16",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: ydtvmrnrb4lau456y5hpsxeufjf6pfqbg34sfypje62i6fal.q6.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-17",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j' is long and random-looking (character entropy 4.29): chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j.q7.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-18",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: chuj2636rfhsxt2vs2wvve3dj66sv4rx7zogonpvvowu7f6j.q7.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-19",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v' is long and random-looking (character entropy 4.67): ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v.q8.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-20",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: ajyq557c7orerh2wk3mx66ccmbix5zmosh67paduf4skep3v.q8.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-21",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu' is long and random-looking (character entropy 4.31): xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu.q9.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-22",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (71 chars), can carry data: xk2zeegaudjajlwijxnswzxm3z3zigysqpjufpyl3w2z6msu.q9.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-23",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk' is long and random-looking (character entropy 4.31): njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk.q10.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-24",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: njyykzgsy5cvxjgjaefxeqpba5cwdsmpjajusswyg53x6uwk.q10.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-25",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f' is long and random-looking (character entropy 4.60): ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f.q11.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-26",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: ycxvjatnenp4qutpx6dbil3nsqyujex24f6lokap6rp5mn2f.q11.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-27",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn' is long and random-looking (character entropy 4.38): megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn.q12.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-28",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: megk2xgvntvdofbtinoa3enlbux5uq4pltyume7kxxl3kugn.q12.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-29",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx' is long and random-looking (character entropy 4.49): qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx.q13.t.rt-dnslab.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-30",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (72 chars), can carry data: qnb7hzg6lluqrqfvjdieduen6ty4p3ejbodmo7qmovmt7plx.q13.t.rt-dnslab.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "filename 'rt_dnsprobe.exe' seen in 1 past alert(s): PA-2026-1123 (benign_true_positive, low): Red-team exercise: DNS tunneling test tool",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.004 'DNS' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1048 'Exfiltration Over Alternative Protocol' (tactics: exfiltration)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze the process events and DNS queries for alert HOLD3-15 on host WS-RT-07, focusing on the process tree, command lines, and the 14 long DNS queries under one parent domain."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped as there is no file associated with the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst (specifically rt_dnsprobe.exe executing from AppData\\Local\\Temp and generating 14 high-entropy DNS queries) to ATT&CK techniques, and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "low"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "low",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-10",
+  "LN-11",
+  "LN-12",
+  "LN-13",
+  "LN-14",
+  "LN-15",
+  "LN-16",
+  "LN-17",
+  "LN-18",
+  "LN-19",
+  "LN-2",
+  "LN-20",
+  "LN-21",
+  "LN-22",
+  "LN-23",
+  "LN-24",
+  "LN-25",
+  "LN-26",
+  "LN-27",
+  "LN-28",
+  "LN-29",
+  "LN-3",
+  "LN-30",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "LN-9",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 10,
+  "cached_calls": 0,
+  "tool_calls": 20,
+  "input_tokens": 47393,
+  "output_tokens": 3484,
+  "thinking_tokens": 0,
+  "total_tokens": 50877,
+  "estimated_cost_usd": 0.0229279,
+  "wall_time_s": 49.404,
+  "rate_limit_wait_s": 12.25,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 4125,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

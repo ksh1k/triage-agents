@@ -62,6 +62,36 @@ after v3 was chosen, v3 scored 17/20 exact vs v1's 13/20, with 1 false escalatio
 
 **Known gap:** the policy lists "C2 beaconing → high" and "authorized activity → low"
 without saying which wins when both apply. On authorized red-team alerts the Critic
-alternates between them (design log entry 16). The intended rule is that history of
-authorized activity for the same behavior decides the level. That sentence will be
-added together with a measurement on new alerts.
+alternates between them (design log entry 16). Adding a precedence sentence (v4, below)
+did not fix it on new alerts, so the gap is still open in v3.
+
+## Candidate v4: precedence and Critic round memory
+
+v4 (`TRIAGE_SEVERITY_POLICY=v4`) is v3 plus a paragraph that settles the gap above,
+shown to the writer and the Critic:
+
+> When behavior and history point different ways, history for the SAME behavior
+> decides: authorized activity (benign_true_positive) is low, and a past false_positive
+> is informational, even if that behavior alone would be high or critical. Same behavior
+> means the past alert showed this kind of activity and either shares an indicator
+> (file, hash, IP or domain) or was on the same host. History covers only the behavior
+> it describes: a strong behavior the past alert did not show is new evidence. A past
+> true_positive never lowers severity.
+
+The full text is `SEVERITY_PRECEDENCE` in `triage_agents/severity_policy.py`. From the
+second review on, the Critic also sees its own earlier reviews and must stay consistent
+with them, unless it names the evidence that shows it was wrong. The code ceiling, checker
+and clamp are the same as v3.
+
+**Result: not adopted.** On held-out set 3 (`eval/heldout3`, 20 alerts with labels and a
+decision rule committed before the runs), v4 scored 17/20 exact vs v3's 18/20, and it
+rated a control alert informational that should have been high (one missed escalation).
+It failed all three conditions of the rule, so v3 stays the default. The Critic's recorded
+requests show why (design log entry 17):
+- it called a file-name-only match "the same behavior";
+- it confused "a past true_positive never lowers severity" with `benign_true_positive`;
+- the checker still flags authorized activity matched only by host history, because those
+  matches aren't tagged, and the Critic sided with the checker.
+
+The lesson is to move "same behavior" into code instead of adding more prompt text.
+`TRIAGE_SEVERITY_POLICY=v4` stays available so the result can be reproduced.

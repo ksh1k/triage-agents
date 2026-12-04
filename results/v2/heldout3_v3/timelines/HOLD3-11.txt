@@ -1,0 +1,77 @@
+   0.044s  [NODE] intake done
+   0.064s  > supervisor started
+   1.384s      [LLM 1] 1.316s, in 1,947 / out 91 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate the DNS query logs for host WS-ENG-47 and examine the random-looking names and lookup patterns. Skip st...)
+   1.386s      [TOOL] record_plan: success (0.0s)
+   3.361s      [LLM 2] 1.965s, in 2,070 / out 60 tokens
+                  action:  log_network_analyst({"request": "Examine the 12 DNS queries from host WS-ENG-47 flagged in alert HOLD3-11. Look for DGA patterns, entropy, or encoded data in the queried domain nam...)
+   3.385s      > log_network_analyst started
+   5.777s          [LLM 3] 2.388s, in 1,557 / out 115 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS. 2. Look up suspicious processes if needed. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   5.779s          [TOOL] record_plan: success (0.0s)
+   5.780s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   5.780s          [TOOL] analyze_process_tree: no_process_events (0.0s)
+   5.781s          [TOOL] summarize_network: no_connections (0.0s)
+   5.782s          [TOOL] check_beaconing: no_connections (0.0s)
+   5.793s          [TOOL] analyze_dns: success -> evidence LN-10, LN-11, LN-12, LN-13, LN-2, LN-3, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.011s)
+  10.904s          [LLM 4] 5.102s, in 3,108 / out 420 tokens
+                      action:  set_model_response("{\"gaps\": [\"Process execution logs and network connection data are absent in this alert, preventing identification of the parent process or executable respon...)
+  10.905s          [TOOL] set_model_response: returned findings (0.0s)
+  10.907s      < log_network_analyst finished
+  10.907s      [TOOL] log_network_analyst: returned findings (7.545s)
+  15.217s      [LLM 5] 4.302s, in 3,424 / out 53 tokens
+                  action:  threat_intel_analyst({"request": "Map the DGA and NXDOMAIN burst findings from log_network_analyst to MITRE ATT&CK techniques, and check history for alert HOLD3-11."})
+  15.247s      > threat_intel_analyst started
+  18.414s          [LLM 6] 3.161s, in 2,195 / out 84 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique for DGA/NXDOMAIN hints and check indicator history/host history for alert indicators. 3. Submit assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  18.416s          [TOOL] record_plan: success (0.001s)
+  18.417s          [TOOL] get_specialist_findings: success (0.001s)
+  18.417s          [TOOL] get_alert_indicators: success (0.0s)
+  19.144s          [LLM 7] 0.716s, in 3,855 / out 88 tokens
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"value": "x2zydnrkea6vls.example", "indicator_type": "domain"})
+                      action:  check_host_history({"host": "WS-ENG-47"})
+  19.146s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  19.147s          [TOOL] check_indicator_history: success (0.001s)
+  19.148s          [TOOL] check_host_history: success (0.001s)
+  20.936s          [LLM 8] 1.777s, in 4,233 / out 344 tokens
+                      action:  set_model_response("{\"techniques\": [{\"confidence\": \"high\", \"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\", \"LN-7\", \"LN-8\", \"LN-9\", \"LN-...)
+  20.938s          [TOOL] set_model_response: returned findings (0.001s)
+  20.941s      < threat_intel_analyst finished
+  20.941s      [TOOL] threat_intel_analyst: returned findings (5.723s)
+  31.376s      [LLM 9] 10.424s, in 4,748 / out 716 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD3-11\", \"conflicts\": [], \"key_findings\": [{\"technique_hints\": [\"T1568.002\"], \"description\": \"Host WS-ENG-47 issued 12 DNS queri...)
+  31.377s      [TOOL] set_model_response: None (0.0s)
+  31.380s  < supervisor finished
+  31.413s  [ROUTE] check_findings -> OK
+  31.440s  > report_writer started
+  34.409s      [LLM 10] 2.968s, in 2,428 / out 837 tokens
+                  text:    { "alert_id": "HOLD3-11", "severity": "high", "summary": "Host WS-ENG-47 exhibited command-and-control beaconing behavior via a Domain Generation Algorithm (DGA), issuing 12 high-entropy DNS queries that all resulted in ...
+  34.410s  < report_writer finished
+  34.441s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  34.462s  > critic started
+  38.395s      [WAIT] 3.92s to stay under the requests-per-minute limit
+  42.373s      [LLM 11] 3.977s, in 2,334 / out 65 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is high, but under the severity policy the evidence supports at most medium (DGA-like lookups alone)." } ] }
+  42.374s  < critic finished
+  42.404s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  42.424s  > report_writer started
+  42.995s      [WAIT] 0.56s to stay under the requests-per-minute limit
+  45.172s      [LLM 12] 2.176s, in 3,359 / out 812 tokens
+                  text:    { "alert_id": "HOLD3-11", "severity": "medium", "summary": "Host WS-ENG-47 exhibited DGA-like lookups, issuing 12 high-entropy DNS queries that all resulted in NXDOMAIN responses.", "claims": [ { "text": "The DNS sensor ...
+  45.174s  < report_writer finished
+  45.203s  [CHECK] check_report: 0 issue(s)
+  45.224s  > critic started
+  53.522s      [WAIT] 8.29s to stay under the requests-per-minute limit
+  54.335s      [LLM 13] 0.813s, in 2,276 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  54.337s  < critic finished
+  54.366s  [ROUTE] route_after_critic -> FINAL
+  54.386s  [NODE] finalize done

@@ -1,0 +1,275 @@
+{
+ "alert_id": "HOLD3-20",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "low",
+  "reason": "only weak signals"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD3-20",
+  "severity": "informational",
+  "summary": "Alert HOLD3-20 investigated C:\\Windows\\System32\\osk.exe on host WS-HR-33 following an EDR report for keyboard-hook imports in a system accessibility tool. Static analysis confirmed the binary is the legitimate, Microsoft-signed On-Screen Keyboard utility with normal PE sections and no indicator strings. The detected keyboard-hook and key-state imports are standard and required functionality for an on-screen keyboard.",
+  "claims": [
+   {
+    "text": "The alerting tool reported keyboard-hook imports in a system accessibility tool on host WS-HR-33.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "File osk.exe is a PE32+ GUI executable, 690176 bytes, signed by Microsoft, with hash bde7ed19ba152a0e4489a9230c17e09b1f5c7aa93612855e7a63f70e3b293c10.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The binary imports SetWindowsHookEx and GetAsyncKeyState from USER32.dll.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3"
+    ]
+   },
+   {
+    "text": "There are no section anomalies across three sections, and the highest entropy is 6.2 in the .text section.",
+    "evidence_ids": [
+     "SA-4"
+    ]
+   },
+   {
+    "text": "Static analysis found no indicator strings among the strings examined.",
+    "evidence_ids": [
+     "SA-5"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify that the EDR detection rule accounts for signed Windows system accessibility binaries to prevent future false positives.",
+   "Close alert HOLD3-20 as a false positive given the legitimate signed binary."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-33: 'Keyboard-hook imports in a system accessibility tool'. Description: 'Static scan of C:\\\\Windows\\\\System32\\\\osk.exe after an integrity alert.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'osk.exe': type PE32+ executable (GUI), 690176 bytes, signed=True, sha256=bde7ed19ba152a0e4489a9230c17e09b1f5c7aa93612855e7a63f70e3b293c10",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports SetWindowsHookEx from USER32.dll (keylogging, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports GetAsyncKeyState from USER32.dll (keylogging, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "No section anomalies in 3 sections; highest entropy 6.2 in .text (threshold 7.2)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "No indicator strings among 2 strings",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD3-20",
+  "severity": "informational",
+  "summary": "Alert HOLD3-20 investigated C:\\Windows\\System32\\osk.exe on host WS-HR-33 following an EDR report for keyboard-hook imports in a system accessibility tool. Static analysis confirmed the binary is the legitimate, Microsoft-signed On-Screen Keyboard utility with normal PE sections and no indicator strings. The detected keyboard-hook and key-state imports are standard and required functionality for an on-screen keyboard.",
+  "claims": [
+   {
+    "text": "The alerting tool reported keyboard-hook imports in a system accessibility tool on host WS-HR-33.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "File osk.exe is a PE32+ GUI executable, 690176 bytes, signed by Microsoft, with hash bde7ed19ba152a0e4489a9230c17e09b1f5c7aa93612855e7a63f70e3b293c10.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "The binary imports SetWindowsHookEx and GetAsyncKeyState from USER32.dll.",
+    "evidence_ids": [
+     "SA-2",
+     "SA-3"
+    ]
+   },
+   {
+    "text": "There are no section anomalies across three sections, and the highest entropy is 6.2 in the .text section.",
+    "evidence_ids": [
+     "SA-4"
+    ]
+   },
+   {
+    "text": "Static analysis found no indicator strings among the strings examined.",
+    "evidence_ids": [
+     "SA-5"
+    ]
+   }
+  ],
+  "techniques": [],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify that the EDR detection rule accounts for signed Windows system accessibility binaries to prevent future false positives.",
+   "Close alert HOLD3-20 as a false positive given the legitimate signed binary."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-HR-33: 'Keyboard-hook imports in a system accessibility tool'. Description: 'Static scan of C:\\\\Windows\\\\System32\\\\osk.exe after an integrity alert.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'osk.exe': type PE32+ executable (GUI), 690176 bytes, signed=True, sha256=bde7ed19ba152a0e4489a9230c17e09b1f5c7aa93612855e7a63f70e3b293c10",
+    "tags": []
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports SetWindowsHookEx from USER32.dll (keylogging, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Imports GetAsyncKeyState from USER32.dll (keylogging, weight 2)",
+    "tags": []
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "No section anomalies in 3 sections; highest entropy 6.2 in .text (threshold 7.2)",
+    "tags": []
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_strings",
+    "summary": "No indicator strings among 2 strings",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Inspect static properties, sections, imports, and strings of C:\\Windows\\System32\\osk.exe as reported in the alert. Note whether keyboard-hook imports are present and any anomalies."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Skipped because process_event_count=0, connection_count=0, and dns_query_count=0."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review static findings for osk.exe, map techniques, check alert history, and confirm severity."
+  }
+ ],
+ "draft_severities": [
+  "informational"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "informational",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 10,
+  "cached_calls": 0,
+  "tool_calls": 18,
+  "input_tokens": 25218,
+  "output_tokens": 2600,
+  "thinking_tokens": 0,
+  "total_tokens": 27818,
+  "estimated_cost_usd": 0.0140654,
+  "wall_time_s": 54.884,
+  "rate_limit_wait_s": 27.46,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1465,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

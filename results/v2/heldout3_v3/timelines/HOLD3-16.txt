@@ -1,0 +1,80 @@
+   0.039s  [NODE] intake done
+   0.059s  > supervisor started
+   1.985s      [LLM 1] 1.921s, in 1,939 / out 176 tokens
+                  action:  record_log_network_analyst({"request": "Please analyze the process tree, command lines, network connections, DNS queries, and any beaconing activity for alert HOLD3-16 where mshta.exe fet...)
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate the process tree, command lines, connections, and DNS queries for mshta.exe fetching a remote HTA.\\n2....)
+   1.986s      [ERROR] record_log_network_analyst: ValueError("Tool 'record_log_network_analyst' not found.\nAvailable tools: set_model_response, record_plan, static_analyst, log_network_analyst, threat_intel_analyst\n\nPossible causes:\n 1. LLM hallu...
+   1.987s      [TOOL] record_plan: success (0.0s)
+   2.857s      [LLM 2] 0.86s, in 2,239 / out 56 tokens
+                  action:  log_network_analyst({"request": "Please analyze the process tree, command lines, network connections, DNS queries, and any beaconing activity for alert HOLD3-16 where mshta.exe fet...)
+   2.886s      > log_network_analyst started
+   7.380s          [WAIT] 4.49s to stay under the requests-per-minute limit
+   9.268s          [LLM 3] 1.888s, in 1,553 / out 140 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to understand mshta.exe execution and parent-child relationships.\\n2. Summarize network connect...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   9.270s          [TOOL] record_plan: success (0.0s)
+   9.271s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   9.272s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   9.273s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   9.274s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   9.274s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   9.372s          [WAIT] 0.08s to stay under the requests-per-minute limit
+  13.392s          [LLM 4] 4.019s, in 2,362 / out 17 tokens
+                      action:  lookup_process({"pid": 3600})
+  13.393s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+  15.158s          [LLM 5] 1.756s, in 2,561 / out 367 tokens
+                      action:  set_model_response("{\"gaps\": [\"Subsequent child processes spawned by mshta.exe (e.g. scripting engines or command interpreters) are not observed in the dataset.\"], \"benign_ex...)
+  15.160s          [TOOL] set_model_response: returned findings (0.001s)
+  15.162s      < log_network_analyst finished
+  15.163s      [TOOL] log_network_analyst: returned findings (12.305s)
+  16.377s      [WAIT] 1.19s to stay under the requests-per-minute limit
+  17.223s      [LLM 6] 0.846s, in 3,094 / out 89 tokens
+                  action:  threat_intel_analyst({"request": "Please map the findings for alert HOLD3-16 to MITRE ATT&CK techniques and check past-alert history. Findings: mshta.exe started via explorer.exe wi...)
+  17.261s      > threat_intel_analyst started
+  18.033s          [WAIT] 0.76s to stay under the requests-per-minute limit
+  19.495s          [LLM 7] 1.462s, in 2,231 / out 70 tokens
+                      plan:    1. Retrieve specialist findings and alert indicators. 2. Check indicator history and technique history/validity. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  19.496s          [TOOL] record_plan: success (0.0s)
+  19.498s          [TOOL] get_specialist_findings: success (0.001s)
+  19.498s          [TOOL] get_alert_indicators: success (0.0s)
+  20.406s          [WAIT] 0.88s to stay under the requests-per-minute limit
+  21.423s          [LLM 8] 1.016s, in 3,218 / out 123 tokens
+                      action:  get_technique({"technique_id": "T1218.005"})
+                      action:  check_indicator_history({"value": "stage.rt-opslab.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"value": "198.51.100.245", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-RT-01"})
+  21.424s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  21.425s          [TOOL] check_indicator_history: success (0.001s)
+  21.426s          [TOOL] check_indicator_history: success (0.001s)
+  21.427s          [TOOL] check_host_history: success -> evidence TI-2 (0.001s)
+  25.204s          [WAIT] 3.76s to stay under the requests-per-minute limit
+  26.307s          [LLM 9] 1.103s, in 3,708 / out 262 tokens
+                      action:  set_model_response("{\"summary\": \"Alert HOLD3-16 captures mshta.exe executing a remote HTA file over HTTPS via explorer.exe. This maps to Signed Binary Proxy Execution: Mshta (T...)
+  26.309s          [TOOL] set_model_response: returned findings (0.0s)
+  26.310s      < threat_intel_analyst finished
+  26.311s      [TOOL] threat_intel_analyst: returned findings (9.087s)
+  26.531s      [WAIT] 0.2s to stay under the requests-per-minute limit
+  28.494s      [LLM 10] 1.963s, in 3,982 / out 605 tokens
+                  action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"LN-2\", \"LN-6\", \"TI-1\"], \"confidence\": \"high\", \"tactic\": \"stealth\", \"technique_id\": \"T1218.005\", \"name...)
+  28.496s      [TOOL] set_model_response: None (0.0s)
+  28.499s  < supervisor finished
+  28.527s  [ROUTE] check_findings -> OK
+  28.551s  > report_writer started
+  29.682s      [WAIT] 1.12s to stay under the requests-per-minute limit
+  32.182s      [LLM 11] 2.499s, in 1,950 / out 598 tokens
+                  text:    { "alert_id": "HOLD3-16", "severity": "high", "summary": "Alert HOLD3-16 on host WS-RT-01 shows explorer.exe spawning mshta.exe to execute and fetch a remote HTA payload from an external domain, representing a high-sever...
+  32.184s  < report_writer finished
+  32.209s  [CHECK] check_report: 0 issue(s)
+  32.229s  > critic started
+  38.599s      [WAIT] 6.36s to stay under the requests-per-minute limit
+  41.622s      [LLM 12] 3.023s, in 1,714 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  41.624s  < critic finished
+  41.654s  [ROUTE] route_after_critic -> FINAL
+  41.679s  [NODE] finalize done

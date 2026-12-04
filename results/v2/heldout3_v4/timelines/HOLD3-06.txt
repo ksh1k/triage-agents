@@ -1,0 +1,66 @@
+   0.042s  [NODE] intake done
+   0.065s  > supervisor started
+   0.087s      [LLM 1] from cache, in 1,942 / out 148 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and user profile execution for HOLD3-06.\\n2. Skip static_analyst as ther...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, and execution details for the process running from a user profile on WS-MKT-33 (alert HOLD3-06)."})
+   0.087s      [TOOL] record_plan: success (0.0s)
+   0.110s      > log_network_analyst started
+   0.131s          [LLM 2] from cache, in 1,550 / out 127 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Lookup details of processes running from user profiles on WS-MKT-33 based on process tree results. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.132s          [TOOL] record_plan: success (0.0s)
+   0.132s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.133s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.0s)
+   0.133s          [TOOL] summarize_network: no_connections (0.0s)
+   0.133s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.134s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.150s          [LLM 3] from cache, in 2,158 / out 17 tokens
+                      action:  lookup_process({"pid": 3700})
+   0.151s          [TOOL] lookup_process: success -> evidence LN-3 (0.0s)
+   0.168s          [LLM 4] from cache, in 2,339 / out 262 tokens
+                      action:  set_model_response("{\"summary\": \"Investigation of WS-MKT-33 reveals a suspicious process execution where csrss.exe (PID 3700) was spawned by explorer.exe (PID 2000) from the us...)
+   0.169s          [TOOL] set_model_response: returned findings (0.0s)
+   0.170s      < log_network_analyst finished
+   0.170s      [TOOL] log_network_analyst: returned findings (0.082s)
+   0.196s      [LLM 5] from cache, in 2,703 / out 67 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (csrss.exe running from user profile AppData, spawned by explorer.exe) to MITRE ATT&CK techniques, and ch...)
+   0.229s      > threat_intel_analyst started
+   0.247s          [LLM 6] from cache, in 2,209 / out 86 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique for techniques suggested by specialists and check indicator history for indicators associated with HOLD3-06. 3. Submit final response via set_model_response.
+   0.248s          [TOOL] get_specialist_findings: success (0.0s)
+   0.249s          [TOOL] get_alert_indicators: success (0.0s)
+   0.249s          [TOOL] record_plan: success (0.0s)
+   0.269s          [LLM 7] from cache, in 2,974 / out 81 tokens
+                      action:  get_technique({"technique_id": "T1036.005"})
+                      action:  check_indicator_history({"value": "csrss.exe", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "WS-MKT-33"})
+   0.270s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.271s          [TOOL] check_indicator_history: success (0.001s)
+   0.272s          [TOOL] check_host_history: success (0.001s)
+   0.293s          [LLM 8] from cache, in 3,330 / out 280 tokens
+                      action:  set_model_response("{\"techniques\": [{\"tactic\": \"stealth\", \"name\": \"Match Legitimate Resource Name or Location\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"TI-1\"], \"techn...)
+   0.294s          [TOOL] set_model_response: returned findings (0.0s)
+   0.296s      < threat_intel_analyst finished
+   0.296s      [TOOL] threat_intel_analyst: returned findings (0.099s)
+   0.317s      [LLM 9] from cache, in 3,424 / out 483 tokens
+                  action:  set_model_response("{\"techniques\": [{\"tactic\": \"stealth\", \"confidence\": \"high\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"TI-1\"], \"technique_id\": \"T1036.005\", \"name...)
+   0.318s      [TOOL] set_model_response: None (0.0s)
+   0.319s  < supervisor finished
+   0.341s  [ROUTE] check_findings -> OK
+   0.363s  > report_writer started
+   3.507s      [LLM 10] 3.144s, in 1,790 / out 527 tokens
+                  text:    { "alert_id": "HOLD3-06", "severity": "high", "summary": "Alert HOLD3-06 reports a suspicious process execution on host WS-MKT-33 where an executable named csrss.exe is running from a user profile directory rather than i...
+   3.509s  < report_writer finished
+   3.540s  [CHECK] check_report: 0 issue(s)
+   3.561s  > critic started
+   4.879s      [LLM 11] 1.317s, in 1,700 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+   4.881s  < critic finished
+   4.915s  [ROUTE] route_after_critic -> FINAL
+   4.937s  [NODE] finalize done

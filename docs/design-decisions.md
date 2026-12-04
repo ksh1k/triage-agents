@@ -273,7 +273,47 @@ fixed, then covered by a test.
     below its label by v4. Otherwise v3 stays the default and v4 stays documented.
   - With n = 20 and only 6 conflict cases, a difference of one or two alerts is
     directional, not significant.
-- **Result:** pending (runs need the next day's free-tier quota).
+- **Result (2026-12-04): v4 failed all three conditions; v3 stays the default.**
+  `results/v2/heldout3_v3` and `heldout3_v4`, summarized in `results/v2/README.md`.
+
+  | | v3 | v4 |
+  |---|---|---|
+  | Exact severity | 18/20 | 17/20 |
+  | Missed / false escalations | 0 / 1 | 1 / 2 |
+  | Conflict subset exact | 5/6 | 4/6 |
+  | Control subset exact | 3/3 | 2/3 |
+  | Flip-flops | 2 | 1 |
+
+  Paired: v4 alone was right on HOLD3-01, v3 alone on HOLD3-10 and HOLD3-14 (sign test
+  p = 1.00). The control alert HOLD3-10 (label high) went to informational under v4, so
+  condition 3 failed on its own.
+- **Why, from the Critic's recorded requests (`critic_history`):**
+  1. *Precedence over-applied.* HOLD3-10's only link to the past false positive is the
+     file name: different host, and the past alert was about a high-entropy section, not
+     Defender tampering. The Critic asserted "same filename and host" and asked for
+     informational. "Same behavior" was left to the model, and the model got it wrong.
+  2. *Verdict names collided.* "A past true_positive never lowers severity" sits next to
+     the verdict `benign_true_positive`. The Critic used that sentence to raise authorized
+     activity (HOLD3-14 → critical, HOLD3-16 → high) and, on HOLD3-09, read a past true
+     positive as a reason to lower (that one recovered).
+  3. *The checker still contradicts the policy on host-only matches.* The fix in entry 16
+     waives the strong-signal check only when evidence is tagged with benign history, and
+     host-history matches aren't tagged. On HOLD3-14 and HOLD3-16 v4's *first* draft was
+     right (low); the checker flagged it, and the Critic sided with the checker. The two
+     conflict alerts matched by indicator (HOLD3-13, HOLD3-15) were right under both.
+  4. *Round memory locked in a mistake.* On HOLD3-14 the v4 Critic approved the critical it
+     had requested. v3's Critic, without memory, reversed itself and ended right.
+- **What this says about v3:** its 18/20 is partly luck of the round cap. On HOLD3-10 and
+  HOLD3-14 v3's *last* Critic request asked for the wrong level; the loop had no rounds
+  left, so the previous (correct) draft stood.
+- **What I'd do next (not done, needs its own new set):** move "same behavior" into code
+  (tag host-history matches; count a history match only when the past alert's categories
+  overlap the new evidence), and refer to verdicts in prompts by unambiguous names. Prompt
+  wording alone has now failed twice on this conflict. Not tuning on held-out set 3: its
+  alerts are now dev data.
+- **Also seen:** on v3 HOLD3-09 the Threat Intel sub-agent's output failed schema
+  validation. The supervisor got the error back as a tool result and the run still
+  finished with the right severity (22 calls instead of about 12).
 
 ## 18. Security posture for a tool that ingests attacker-controlled data
 

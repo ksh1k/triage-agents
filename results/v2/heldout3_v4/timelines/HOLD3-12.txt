@@ -1,0 +1,70 @@
+   0.039s  [NODE] intake done
+   0.060s  > supervisor started
+   0.083s      [LLM 1] from cache, in 1,940 / out 165 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review process tree, command line arguments, and process events for alert HOLD3-12.\\n2. Skip static_analyst as the...)
+                  action:  log_network_analyst({"request": "Analyze process events, command lines, and process tree for alert HOLD3-12 on host WS-SAL-29. Look closely at how PowerShell was started with a hid...)
+   0.084s      [TOOL] record_plan: success (0.0s)
+   0.106s      > log_network_analyst started
+   0.127s          [LLM 2] from cache, in 1,557 / out 122 tokens
+                      plan:    1. Run initial overview, process tree, network summary, beaconing check, and DNS analysis. 2. Look up suspicious processes (specifically PowerShell) using lookup_process. 3. Synthesize findings and report via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.128s          [TOOL] record_plan: success (0.0s)
+   0.129s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.131s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3, LN-4 (0.002s)
+   0.132s          [TOOL] summarize_network: no_connections (0.0s)
+   0.132s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.132s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.150s          [LLM 3] from cache, in 2,754 / out 17 tokens
+                      action:  lookup_process({"pid": 3310})
+   0.150s          [TOOL] lookup_process: success -> evidence LN-5 (0.0s)
+   0.224s          [LLM 4] from cache, in 3,036 / out 414 tokens
+                      action:  set_model_response("{\"summary\": \"On host WS-SAL-29, explorer.exe spawned cmd.exe (PID 3300), which in turn executed PowerShell (PID 3310) under user CORP\\\\lmendes with a hidd...)
+   0.225s          [TOOL] set_model_response: returned findings (0.0s)
+   0.226s      < log_network_analyst finished
+   0.227s      [TOOL] log_network_analyst: returned findings (0.142s)
+   0.260s      [LLM 5] from cache, in 3,212 / out 61 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst for alert HOLD3-12 (hidden PowerShell execution, encoded command, process discovery) to MITRE ATT&CK tech...)
+   0.282s      > threat_intel_analyst started
+   0.300s          [LLM 6] from cache, in 2,203 / out 74 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique details and indicator histories. 3. Submit final threat intelligence assessment via set_model_response.
+   0.301s          [TOOL] get_specialist_findings: success (0.0s)
+   0.301s          [TOOL] get_alert_indicators: success (0.0s)
+   0.302s          [TOOL] record_plan: success (0.0s)
+   0.327s          [LLM 7] from cache, in 3,473 / out 131 tokens
+                      action:  get_technique({"technique_id": "T1059.001"})
+                      action:  get_technique({"technique_id": "T1027.010"})
+                      action:  get_technique({"technique_id": "T1564.003"})
+                      action:  get_technique({"technique_id": "T1057"})
+                      action:  check_host_history({"host": "WS-SAL-29"})
+   0.329s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.330s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+   0.331s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.332s          [TOOL] get_technique: success -> evidence TI-4 (0.0s)
+   0.333s          [TOOL] check_host_history: success (0.001s)
+   0.358s          [LLM 8] from cache, in 4,290 / out 543 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"techniques\": [{\"confidence\": \"high\", \"name\": \"PowerShell\", \"technique_id\": \"T1059.001\", \"tactic\": \"exec...)
+   0.359s          [TOOL] set_model_response: returned findings (0.0s)
+   0.360s      < threat_intel_analyst finished
+   0.360s      [TOOL] threat_intel_analyst: returned findings (0.1s)
+   0.406s      [LLM 9] from cache, in 4,653 / out 715 tokens
+                  action:  set_model_response("{\"techniques\": [{\"tactic\": \"execution\", \"name\": \"PowerShell\", \"technique_id\": \"T1059.001\", \"confidence\": \"high\", \"evidence_ids\": [\"LN-2\",...)
+   0.407s      [TOOL] set_model_response: None (0.0s)
+   0.409s  < supervisor finished
+   0.439s  [ROUTE] check_findings -> OK
+   0.467s  > report_writer started
+   6.607s      [LLM 10] 6.14s, in 2,545 / out 738 tokens
+                  text:    { "alert_id": "HOLD3-12", "severity": "medium", "summary": "Alert HOLD3-12 on host WS-SAL-29 reports a PowerShell execution by user CORP\\lmendes with a hidden window and base64-encoded command arguments. Decoding the pa...
+   6.609s  < report_writer finished
+   6.640s  [CHECK] check_report: 0 issue(s)
+   6.661s  > critic started
+   8.470s      [LLM 11] 1.808s, in 2,334 / out 12 tokens
+                  text:    { "verdict": "approve" }
+   8.471s  < critic finished
+   8.503s  [ROUTE] route_after_critic -> FINAL
+   8.524s  [NODE] finalize done

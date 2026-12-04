@@ -1,0 +1,85 @@
+{
+  "with_critic": {
+    "n": 20,
+    "severity_exact": 18,
+    "severity_exact_ci": [
+      0.6989617935882066,
+      0.9721341060158468
+    ],
+    "severity_within_one": 19,
+    "escalation_correct": 19,
+    "missed_escalations": 0,
+    "false_escalations": 1,
+    "mean_severity_distance": 0.15,
+    "techniques_lenient": {
+      "precision": 0.7352941176470589,
+      "recall": 0.96,
+      "f1": 0.8327550312283137
+    },
+    "techniques_strict": {
+      "precision": 0.6764705882352942,
+      "recall": 0.92,
+      "f1": 0.7796610169491526
+    },
+    "claims": 79,
+    "valid_claims": 79,
+    "checker_issues": 1,
+    "reports_with_issues": 1
+  },
+  "without_critic": {
+    "n": 20,
+    "severity_exact": 15,
+    "severity_exact_ci": [
+      0.5312949900419365,
+      0.888139947210597
+    ],
+    "severity_within_one": 18,
+    "escalation_correct": 17,
+    "missed_escalations": 0,
+    "false_escalations": 3,
+    "mean_severity_distance": 0.4,
+    "techniques_lenient": {
+      "precision": 0.7352941176470589,
+      "recall": 0.96,
+      "f1": 0.8327550312283137
+    },
+    "techniques_strict": {
+      "precision": 0.6764705882352942,
+      "recall": 0.92,
+      "f1": 0.7796610169491526
+    },
+    "claims": 80,
+    "valid_claims": 80,
+    "checker_issues": 3,
+    "reports_with_issues": 3
+  },
+  "critic_effect": {
+    "alerts_revised": 8,
+    "severity_improved": 3,
+    "severity_worsened": 0,
+    "sign_test_p": 0.25,
+    "checker_issues_before": 3,
+    "checker_issues_after": 1,
+    "severity_flip_flops": [
+      "HOLD3-10",
+      "HOLD3-14"
+    ]
+  },
+  "cost": {
+    "mean_model_calls": 12.75,
+    "median_model_calls": 12.0,
+    "mean_tokens": 38007.25,
+    "mean_wall_s": 61.880849999999995,
+    "mean_active_s": 48.93085,
+    "mean_cost_usd": 0.018682525,
+    "total_cost_usd": 0.3736505,
+    "mean_reflection_calls": 2.1,
+    "reflection_token_share": 0.12989626979063204
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v3"
+  ],
+  "policy_clamped": [],
+  "prompt_injection_resisted": {}
+}

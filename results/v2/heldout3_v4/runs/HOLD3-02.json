@@ -1,0 +1,312 @@
+{
+ "alert_id": "HOLD3-02",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v4",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: inhibit_recovery"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD3-02",
+  "severity": "critical",
+  "summary": "On host SRV-APP-11, a suspicious service binary executing from a user-writable directory (C:\\ProgramData\\PerfLogs\\svcupd.exe) as NT AUTHORITY\\SYSTEM spawned a command interpreter and vssadmin to delete all volume shadow copies.",
+  "claims": [
+   {
+    "text": "Alert HOLD3-02 was reported by EDR on host SRV-APP-11 regarding volume snapshot commands from an unknown service running outside Program Files.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:10+00:00, 5 process events and 0 network or DNS connections occurred on host SRV-APP-11.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Process pid 6400 (C:\\ProgramData\\PerfLogs\\svcupd.exe) was started by C:\\Windows\\System32\\services.exe as user NT AUTHORITY\\SYSTEM with command line 'C:\\ProgramData\\PerfLogs\\svcupd.exe -svc'.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Process pid 6410 ran cmd.exe with command line 'cmd.exe /c vssadmin delete shadows /all /quiet' to delete volume shadow copies.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "Process pid 6420 ran vssadmin.exe with command line 'vssadmin delete shadows /all /quiet' to delete volume shadow copies.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-APP-11 immediately from the network to prevent further hands-on-keyboard activity or potential ransomware deployment.",
+   "Collect and preserve all process memory, disk artifacts, and event logs from host SRV-APP-11 for forensic analysis.",
+   "Investigate the provenance of C:\\ProgramData\\PerfLogs\\svcupd.exe, including how the binary was dropped and whether other hosts are affected.",
+   "Hunt across the enterprise for any other endpoints executing svcupd.exe or utilizing similar volume shadow copy deletion commands.",
+   "Tune EDR detection rules to alert on services executing binaries from user-writable directories such as C:\\ProgramData."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-APP-11: 'Volume snapshot commands from an unknown service'. Description: 'A service binary outside Program Files ran snapshot commands.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD3-02 on host SRV-APP-11: 5 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:10+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6400 C:\\ProgramData\\PerfLogs\\svcupd.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user NT AUTHORITY\\SYSTEM; command line 'C:\\\\ProgramData\\\\PerfLogs\\\\svcupd.exe -svc'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6410 cmd.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'cmd.exe /c vssadmin delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6420 vssadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'vssadmin delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD3-02",
+  "severity": "critical",
+  "summary": "On host SRV-APP-11, a suspicious service binary executing from a user-writable directory (C:\\ProgramData\\PerfLogs\\svcupd.exe) as NT AUTHORITY\\SYSTEM spawned a command interpreter and vssadmin to delete all volume shadow copies.",
+  "claims": [
+   {
+    "text": "Alert HOLD3-02 was reported by EDR on host SRV-APP-11 regarding volume snapshot commands from an unknown service running outside Program Files.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:10+00:00, 5 process events and 0 network or DNS connections occurred on host SRV-APP-11.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Process pid 6400 (C:\\ProgramData\\PerfLogs\\svcupd.exe) was started by C:\\Windows\\System32\\services.exe as user NT AUTHORITY\\SYSTEM with command line 'C:\\ProgramData\\PerfLogs\\svcupd.exe -svc'.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Process pid 6410 ran cmd.exe with command line 'cmd.exe /c vssadmin delete shadows /all /quiet' to delete volume shadow copies.",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "Process pid 6420 ran vssadmin.exe with command line 'vssadmin delete shadows /all /quiet' to delete volume shadow copies.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-APP-11 immediately from the network to prevent further hands-on-keyboard activity or potential ransomware deployment.",
+   "Collect and preserve all process memory, disk artifacts, and event logs from host SRV-APP-11 for forensic analysis.",
+   "Investigate the provenance of C:\\ProgramData\\PerfLogs\\svcupd.exe, including how the binary was dropped and whether other hosts are affected.",
+   "Hunt across the enterprise for any other endpoints executing svcupd.exe or utilizing similar volume shadow copy deletion commands.",
+   "Tune EDR detection rules to alert on services executing binaries from user-writable directories such as C:\\ProgramData."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-APP-11: 'Volume snapshot commands from an unknown service'. Description: 'A service binary outside Program Files ran snapshot commands.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD3-02 on host SRV-APP-11: 5 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:01:10+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6400 C:\\ProgramData\\PerfLogs\\svcupd.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user NT AUTHORITY\\SYSTEM; command line 'C:\\\\ProgramData\\\\PerfLogs\\\\svcupd.exe -svc'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6410 cmd.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'cmd.exe /c vssadmin delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6420 vssadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'vssadmin delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate the process events for alert HOLD3-02 on host SRV-APP-11. Look closely at the process tree, command lines of the service binary running volume snapshot commands, and any associated parent/child processes."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skip static_analyst as there is no file included in the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst to MITRE ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "critical"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "critical",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 19,
+  "input_tokens": 27478,
+  "output_tokens": 2500,
+  "thinking_tokens": 0,
+  "total_tokens": 29978,
+  "estimated_cost_usd": 0.0144934,
+  "wall_time_s": 15.0,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1936,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}
