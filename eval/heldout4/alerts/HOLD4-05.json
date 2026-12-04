@@ -1,0 +1,57 @@
+{
+ "alert_id": "HOLD4-05",
+ "title": "Burst of account and network discovery commands",
+ "source": "EDR",
+ "host": "WS-IT-14",
+ "description": "Several discovery commands within two minutes.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "pid": 3900,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c inventory.cmd",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 3910,
+   "ppid": 3900,
+   "image": "C:\\Windows\\System32\\whoami.exe",
+   "command_line": "whoami /all",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:41Z",
+   "pid": 3920,
+   "ppid": 3900,
+   "image": "C:\\Windows\\System32\\net.exe",
+   "command_line": "net user /domain",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:03Z",
+   "pid": 3930,
+   "ppid": 3900,
+   "image": "C:\\Windows\\System32\\ipconfig.exe",
+   "command_line": "ipconfig /all",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:28Z",
+   "pid": 3940,
+   "ppid": 3900,
+   "image": "C:\\Windows\\System32\\systeminfo.exe",
+   "command_line": "systeminfo",
+   "user": "CORP\\helpdesk-svc"
+  }
+ ]
+}

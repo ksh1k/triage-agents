@@ -1,0 +1,48 @@
+{
+ "alert_id": "HOLD4-03",
+ "title": "Packed tool with process-memory imports",
+ "source": "EDR",
+ "host": "WS-QA-14",
+ "description": "Static scan of C:\\Tools\\memprobe\\memprobe.exe.",
+ "file": {
+  "file_name": "memprobe.exe",
+  "sha256": "304b5479ce7dccb819d00c528db1f43712de7ac363032a23be82e7514889024a",
+  "size_bytes": 212992,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "OpenProcess",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread",
+    "ReadProcessMemory",
+    "CloseHandle"
+   ]
+  },
+  "sections": [
+   {
+    "name": "UPX0",
+    "virtual_size": 151552,
+    "raw_size": 0,
+    "entropy": 0.0
+   },
+   {
+    "name": "UPX1",
+    "virtual_size": 61440,
+    "raw_size": 60928,
+    "entropy": 7.86
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 4096,
+    "raw_size": 2048,
+    "entropy": 3.9
+   }
+  ],
+  "strings": [
+   "memprobe 2.1 (QA build)",
+   "usage: memprobe <pid>"
+  ]
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "alert_id": "HOLD4-10",
+ "title": "Command-line sync tool uploaded a large volume",
+ "source": "NDR",
+ "host": "WS-LEG-31",
+ "description": "A sync utility in Temp copied a share to cloud storage.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\kbrooks"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:30Z",
+   "pid": 9100,
+   "ppid": 2000,
+   "image": "C:\\Users\\kbrooks\\AppData\\Local\\Temp\\rc\\rclone.exe",
+   "command_line": "C:\\Users\\kbrooks\\AppData\\Local\\Temp\\rc\\rclone.exe copy \\\\fs01\\legal\\cases remote:bkp --transfers 8",
+   "user": "CORP\\kbrooks"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:35Z",
+   "pid": 9100,
+   "src_ip": "10.20.3.31",
+   "dst_ip": "203.0.113.164",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 41000000,
+   "bytes_in": 90000,
+   "domain": "storage.mega-drop.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:30Z",
+   "pid": 9100,
+   "src_ip": "10.20.3.31",
+   "dst_ip": "203.0.113.164",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 38500000,
+   "bytes_in": 85000,
+   "domain": "storage.mega-drop.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:34Z",
+   "query": "storage.mega-drop.example",
+   "response_ips": [
+    "203.0.113.164"
+   ]
+  }
+ ]
+}

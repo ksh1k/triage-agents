@@ -1,0 +1,25 @@
+{
+ "alert_id": "HOLD4-02",
+ "title": "WMI provider started a command shell on a server",
+ "source": "EDR",
+ "host": "SRV-PATCH-04",
+ "description": "WmiPrvSE.exe spawned cmd.exe, which ran a script.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 1500,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+   "command_line": "WmiPrvSE.exe -Embedding",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "pid": 7300,
+   "ppid": 1500,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c C:\\Patching\\apply_kb.cmd > C:\\Patching\\log.txt",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

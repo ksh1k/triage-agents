@@ -1,0 +1,21 @@
+{
+ "conflict": [
+  "HOLD4-01",
+  "HOLD4-02",
+  "HOLD4-03",
+  "HOLD4-04",
+  "HOLD4-05",
+  "HOLD4-06"
+ ],
+ "partial": [
+  "HOLD4-07",
+  "HOLD4-08"
+ ],
+ "control": [
+  "HOLD4-12",
+  "HOLD4-13",
+  "HOLD4-14",
+  "HOLD4-15",
+  "HOLD4-16"
+ ]
+}

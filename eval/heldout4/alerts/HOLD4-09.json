@@ -1,0 +1,41 @@
+{
+ "alert_id": "HOLD4-09",
+ "title": "Backup catalog and snapshots deleted by an unknown program",
+ "source": "EDR",
+ "host": "SRV-FS-09",
+ "description": "A program in Windows\\Temp ran recovery-related commands.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:20Z",
+   "pid": 8800,
+   "ppid": 900,
+   "image": "C:\\Windows\\Temp\\svc_maint.exe",
+   "command_line": "C:\\Windows\\Temp\\svc_maint.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:44Z",
+   "pid": 8810,
+   "ppid": 8800,
+   "image": "C:\\Windows\\System32\\wbadmin.exe",
+   "command_line": "wbadmin delete catalog -quiet",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:47Z",
+   "pid": 8820,
+   "ppid": 8800,
+   "image": "C:\\Windows\\System32\\vssadmin.exe",
+   "command_line": "vssadmin delete shadows /all /quiet",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

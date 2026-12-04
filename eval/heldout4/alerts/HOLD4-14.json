@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD4-14",
+ "title": "Sysinternals tool used against a system process",
+ "source": "EDR",
+ "host": "WS-FIN-90",
+ "description": "procdump64.exe ran from Downloads with a process name argument.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\jwalsh"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:12Z",
+   "pid": 5600,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\jwalsh"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:19Z",
+   "pid": 5610,
+   "ppid": 5600,
+   "image": "C:\\Users\\jwalsh\\Downloads\\procdump64.exe",
+   "command_line": "C:\\Users\\jwalsh\\Downloads\\procdump64.exe -accepteula -ma lsass.exe C:\\Users\\jwalsh\\out.dmp",
+   "user": "CORP\\jwalsh"
+  }
+ ]
+}

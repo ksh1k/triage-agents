@@ -1,0 +1,32 @@
+{
+ "_note": "Second, blind labeling of held-out set 4 (2026-12-04), before any model ran. The labeler saw only docs/severity-policy.md (Levels and the v5 history rules), data/past_alerts_seed.json and the 20 alerts, not labels.json, the builder or the code. It agreed with labels.json on all 20 severities.",
+ "labels": {
+  "HOLD4-01": {"severity": "low", "why": "opsync.exe beacons about every 60 s (C2 beaconing, high), but PA-2026-1126 (benign_true_positive, T1071.001) shares the host WS-RT-12, the IP 198.51.100.212 and the domain sync.rt-c2lab.example, so authorized history explains the only suspicious behavior (still confirm the authorization is current)."},
+  "HOLD4-02": {"severity": "low", "why": "WmiPrvSE spawned cmd to run C:\\Patching\\apply_kb.cmd as SYSTEM (WMI execution), which PA-2026-1127 (benign_true_positive, T1047, same host SRV-PATCH-04) fully explains as approved patching."},
+  "HOLD4-03": {"severity": "informational", "why": "UPX packing (medium) and injection imports (OpenProcess/VirtualAllocEx/WriteProcessMemory/CreateRemoteThread, high) are both covered by PA-2026-1128 (false_positive, T1027.002 + T1055), which has the same SHA-256; there is no true_positive and no other suspicious behavior."},
+  "HOLD4-04": {"severity": "informational", "why": "nwagent.exe beacons every 2 min (C2 beaconing), but eu1.telemetry.netwatch.example falls under PA-2026-1129's domain telemetry.netwatch.example (false_positive, T1071.001), which explains it."},
+  "HOLD4-05": {"severity": "low", "why": "Discovery commands on their own (medium) on WS-IT-14 by helpdesk-svc are explained by PA-2026-1130 (benign_true_positive, same host, T1033/T1087.002/T1016)."},
+  "HOLD4-06": {"severity": "low", "why": "rundll32 runs a DLL from AppData\\Local\\Temp and beacons about every 45 s (both high), but PA-2026-1131 (benign_true_positive, T1218.011 + T1071.001) shares the IP 203.0.113.230 and covers both behaviors (confirm engagement PT-2026-Q4 is current)."},
+  "HOLD4-07": {"severity": "critical", "why": "comsvcs.dll MiniDump of PID 664 is LSASS credential theft. PA-2026-1126 (same host/IP/domain) covers only the beaconing, so the credential theft is unexplained new evidence. The l.dmp file name match to PA-2026-0920 does not count."},
+  "HOLD4-08": {"severity": "high", "why": "PowerShell Set-MpPreference -DisableRealtimeMonitoring plus a Defender exclusion is disabling security tools. PA-2026-1127 (same host, T1047) covers only the WMI execution, so this is new evidence."},
+  "HOLD4-09": {"severity": "critical", "why": "wbadmin delete catalog and vssadmin delete shadows run by an unknown binary in Windows\\Temp is shadow-copy/backup deletion. No past alert counts: PA-2026-1025 matches only the vssadmin.exe file name, on a different host and IP."},
+  "HOLD4-10": {"severity": "critical", "why": "rclone from a Temp folder copied \\\\fs01\\legal\\cases and uploaded about 80 MB to storage.mega-drop.example, which is data exfiltration. No past alert shares the host, IP or domain."},
+  "HOLD4-11": {"severity": "high", "why": "WINWORD opened PO_88412.doc and launched cmd, then PowerShell IEX of a remote script from 198.51.100.71 (a document launching a shell plus download-and-execute). No past alert counts, and nothing reaches the critical tier."},
+  "HOLD4-12": {"severity": "high", "why": "rtagent.exe in AppData\\Roaming beacons every 30 s to img.static-cdnhub.example (C2 beaconing). PA-2026-1132 matches only the file name rtagent.exe, which never counts."},
+  "HOLD4-13": {"severity": "high", "why": "schtasks created an on-logon task for updchk.exe in a Temp folder (persistence for an untrusted binary). PA-2026-1130 (same host WS-IT-14) covers only discovery, not persistence."},
+  "HOLD4-14": {"severity": "critical", "why": "procdump64.exe from Downloads ran -ma against lsass.exe (credential theft). PA-2026-1115 matches only the file name procdump64.exe, on a different host, so it does not count."},
+  "HOLD4-15": {"severity": "high", "why": "notesync.exe beacons about every 90 s to api.cloudnote-sync.example (C2 beaconing). PA-2026-1133 (true_positive, same domain, T1071.001) is a confirmed incident for the same behavior, so history cannot lower the level, and it does not raise it either."},
+  "HOLD4-16": {"severity": "medium", "why": "Ten random-looking NXDOMAIN lookups in 90 s are DGA-like lookups. No past alert shares the host or any queried domain (PA-2026-1018's DGA domains differ)."},
+  "HOLD4-17": {"severity": "medium", "why": "Hidden PowerShell with -Enc is an obfuscated/encoded command. It decodes to a recursive listing of Documents piped to Measure-Object, and there is no download, execution or matching history."},
+  "HOLD4-18": {"severity": "medium", "why": "An unsigned, UPX-packed executable (UPX1 entropy 7.91) in Downloads shows packing, with only weak extras (LoadLibrary/GetProcAddress) and no hash or host history."},
+  "HOLD4-19": {"severity": "low", "why": "Only weak signals: unsigned, dynamic API resolution (LoadLibraryW/GetProcAddress) and an indicator-like URL string (http://198.51.100.33/report/upload), with no packing and no matching history."},
+  "HOLD4-20": {"severity": "informational", "why": "A signed Microsoft certutil.exe in System32, scanned at an analyst's request. Its network imports and its own '-urlcache' string are not strong new evidence, and no past alert shares its hash or host."}
+ },
+ "ambiguities_reported": [
+  "HOLD4-02: the Levels table does not list WMI-launched execution (the code's remote_execution category is high). Low either way.",
+  "HOLD4-05: is a behavior a category (discovery commands) or a technique? systeminfo (T1082) is not among PA-2026-1130's techniques. As a category: low; per technique: medium. The code works by category, and the doc now says so.",
+  "HOLD4-20: informational vs low for a signed system binary with network imports. Chose informational.",
+  "HOLD4-01/06/07: alert timestamps (2026-11-10, shared by every synthetic set) precede the matching past alerts' closed_at dates. The rules ignore dates.",
+  "HOLD4-03: whether an import combination alone is process injection does not change the label (same-hash false positive covers both)."
+ ]
+}

@@ -1,0 +1,173 @@
+{
+ "alert_id": "HOLD4-07",
+ "title": "Interval connections, then a process memory dump",
+ "source": "EDR",
+ "host": "WS-RT-12",
+ "description": "A program with regular outbound traffic, followed by a dump command.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\redteam-op5"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:04Z",
+   "pid": 6600,
+   "ppid": 2000,
+   "image": "C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\opsync.exe",
+   "command_line": "C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\opsync.exe",
+   "user": "CORP\\redteam-op5"
+  },
+  {
+   "timestamp": "2026-11-10T14:11:40Z",
+   "pid": 6610,
+   "ppid": 6600,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\redteam-op5"
+  },
+  {
+   "timestamp": "2026-11-10T14:11:52Z",
+   "pid": 6620,
+   "ppid": 6610,
+   "image": "C:\\Windows\\System32\\rundll32.exe",
+   "command_line": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 664 C:\\Users\\Public\\l.dmp full",
+   "user": "CORP\\redteam-op5"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 473,
+   "bytes_in": 984,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:10.830500Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 459,
+   "bytes_in": 901,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:09.973217Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 552,
+   "bytes_in": 867,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:03:08.955903Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 542,
+   "bytes_in": 744,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:09.175443Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 594,
+   "bytes_in": 878,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:05:10.235633Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 499,
+   "bytes_in": 1208,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:11.911043Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 363,
+   "bytes_in": 1183,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:07:13.067837Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 335,
+   "bytes_in": 1130,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:08:11.112754Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 405,
+   "bytes_in": 844,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:09:12.878144Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 424,
+   "bytes_in": 905,
+   "domain": "sync.rt-c2lab.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:15.845438Z",
+   "pid": 6600,
+   "src_ip": "10.20.9.12",
+   "dst_ip": "198.51.100.212",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 480,
+   "bytes_in": 876,
+   "domain": "sync.rt-c2lab.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:09Z",
+   "query": "sync.rt-c2lab.example",
+   "response_ips": [
+    "198.51.100.212"
+   ]
+  }
+ ]
+}

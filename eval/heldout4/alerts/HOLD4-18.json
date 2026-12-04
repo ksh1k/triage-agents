@@ -1,0 +1,46 @@
+{
+ "alert_id": "HOLD4-18",
+ "title": "Packed executable in a download folder",
+ "source": "EDR",
+ "host": "WS-SUP-22",
+ "description": "Static scan of C:\\Users\\bking\\Downloads\\invoice_viewer.exe.",
+ "file": {
+  "file_name": "invoice_viewer.exe",
+  "sha256": "3fa44f545300c525e6f5a371954731435d68d0de33f493310ac6d15a92845ccb",
+  "size_bytes": 301056,
+  "file_type": "PE32 executable (GUI)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "LoadLibraryA",
+    "GetProcAddress",
+    "VirtualProtect",
+    "ExitProcess"
+   ]
+  },
+  "sections": [
+   {
+    "name": "UPX0",
+    "virtual_size": 245760,
+    "raw_size": 0,
+    "entropy": 0.0
+   },
+   {
+    "name": "UPX1",
+    "virtual_size": 98304,
+    "raw_size": 97792,
+    "entropy": 7.91
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 8192,
+    "raw_size": 6144,
+    "entropy": 4.2
+   }
+  ],
+  "strings": [
+   "Invoice Viewer",
+   "Open file"
+  ]
+ }
+}

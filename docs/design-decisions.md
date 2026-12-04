@@ -306,7 +306,7 @@ fixed, then covered by a test.
 - **What this says about v3:** its 18/20 is partly luck of the round cap. On HOLD3-10 and
   HOLD3-14 v3's *last* Critic request asked for the wrong level; the loop had no rounds
   left, so the previous (correct) draft stood.
-- **What I'd do next (not done, needs its own new set):** move "same behavior" into code
+- **What I'd do next (done as v5, entry 18):** move "same behavior" into code
   (tag host-history matches; count a history match only when the past alert's categories
   overlap the new evidence), and refer to verdicts in prompts by unambiguous names. Prompt
   wording alone has now failed twice on this conflict. Not tuning on held-out set 3: its
@@ -315,7 +315,66 @@ fixed, then covered by a test.
   validation. The supervisor got the error back as a tool result and the run still
   finished with the right severity (22 calls instead of about 12).
 
-## 18. Security posture for a tool that ingests attacker-controlled data
+## 18. Policy v5: "same behavior" decided in code, pre-registered on a fourth held-out set
+
+- **What changed (v5 = v3 plus a code history check; v3 is byte-for-byte unchanged):**
+  - `triage_agents/history_check.py` decides, with fixed rules, whether past alerts explain
+    this alert's behavior (rules in `docs/severity-policy.md`). Past alerts count only when
+    they share a hash, an external IP, a domain (or a parent domain of a queried name), or
+    the host; a file name alone never counts. Their ATT&CK techniques map to behavior
+    categories, so "same behavior" is a set overlap, not a judgment. A same-behavior
+    confirmed incident blocks lowering. History sets the level (authorized → low, false
+    alarm → informational) only when it explains every suspicious behavior; anything left
+    unexplained is new evidence and history changes nothing.
+  - The ruling is evidence `HX-1` in the ledger. The checker flags a draft at any other
+    level, and `finalize` sets the level as a last resort with a visible note. Only `HX-1`
+    can excuse a low level for strong behavior (the v3 rule accepted any benign-history
+    tag, including one from a file-name match).
+  - Prompts add one paragraph: what the three verdict names mean, and that HX-1 alone
+    decides whether history changes severity. No round memory (it locked in a mistake on
+    HOLD3-14).
+  - This addresses causes 1-3 of entry 17 in code; cause 4 by dropping round memory.
+- **Offline checks:** 25 new unit tests (`tests/test_history_check.py`), including the nine
+  held-out set 3 conflict and control alerts on the real seed: the code ruling matches all
+  nine labels. Those alerts informed the design, so this is a regression test, not evidence.
+- **Held-out set 4 (`eval/heldout4`, 20 alerts):** built after v5 was frozen. Labels
+  committed before any model ran, and cross-checked by a second labeler (a separate agent)
+  that saw only the written rules, the alerts and the history seed. It agreed on all 20
+  severities (`labels_second.json`). Of its five ambiguity notes, one led to a doc
+  clarification before any run: a behavior is a category ("discovery commands"), not a
+  single technique. Known artifact, shared with sets 2 and 3: the alerts' timestamps
+  (2026-11-10) precede the new past alerts' close dates; the rules ignore dates.
+  Subsets (`subsets.json`):
+  - 6 conflict cases, history explains everything, matched by host (HOLD4-01, -02, -05),
+    hash, IP and a parent domain: 4 low, 2 informational;
+  - 2 partial cases: history explains one behavior, a new behavior appears (critical, high);
+  - 5 control cases where history must not lower severity: two file-name-only matches with
+    an authorized tool (one beacon, one procdump against LSASS), authorized host history
+    for a different behavior, a past confirmed incident for the same domain, and
+    technique-only history;
+  - 7 regular cases across the levels.
+
+  Eight past alerts were added to `data/past_alerts_seed.json` (PA-2026-1126..1133). A
+  no-model sweep (every deterministic tool on every alert) shows the code ceiling is never
+  below a label, and that the code ruling matches the label on all 6 conflict cases and
+  makes no ruling on the 7 partial and control cases. **So this set is designed to show
+  v5 working if the live pipeline produces the expected evidence.** What it can still
+  catch: specialists that skip the tool that tags a behavior, a writer or Critic that
+  fights HX-1, and side effects on the regular and control alerts.
+- **Pre-registered analysis (written before any run):**
+  - Primary, paired v3 vs v5 on the same 20 alerts: exact severity, missed and false
+    escalations, mean severity error, sign test on alerts where exactly one is right.
+  - Secondary: exact on the conflict, partial and control subsets; flip-flops; how often
+    `finalize` had to set the level (a v5 run that needs the last-resort override is
+    working, but the writer and Critic did not follow HX-1).
+  - **Decision rule:** v5 becomes the default only if (1) missed escalations v5 ≤ v3,
+    (2) exact matches v5 ≥ v3, and (3) no control or partial alert that v3 rated correctly
+    is rated below its label by v5. Otherwise v3 stays the default and v5 stays documented.
+  - With n = 20, a difference of one or two alerts is directional, not significant.
+  - Cost: the supervisor and specialist calls are identical under v3 and v5, so v5's run
+    replays them from the response cache; only the writer and Critic calls are new.
+
+## 19. Security posture for a tool that ingests attacker-controlled data
 
 - **Untrusted data is labeled.** File strings, command lines and decoded payloads are marked
   UNTRUSTED DATA in tool results and in every prompt that carries them. Text addressed to "the

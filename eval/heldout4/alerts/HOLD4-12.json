@@ -1,0 +1,157 @@
+{
+ "alert_id": "HOLD4-12",
+ "title": "Program in the roaming profile connects out at a fixed interval",
+ "source": "NDR",
+ "host": "WS-SAL-44",
+ "description": "Regular HTTPS sessions from a per-user program.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\mreyes"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:05Z",
+   "pid": 5800,
+   "ppid": 2000,
+   "image": "C:\\Users\\mreyes\\AppData\\Roaming\\rtagent.exe",
+   "command_line": "C:\\Users\\mreyes\\AppData\\Roaming\\rtagent.exe",
+   "user": "CORP\\mreyes"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 452,
+   "bytes_in": 1208,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:39.536023Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 308,
+   "bytes_in": 1230,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:09.560951Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 404,
+   "bytes_in": 937,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:39.656226Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 335,
+   "bytes_in": 1205,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:09.870850Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 566,
+   "bytes_in": 893,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:39.655614Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 342,
+   "bytes_in": 1162,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:03:09.252868Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 404,
+   "bytes_in": 1168,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:03:38.677554Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 477,
+   "bytes_in": 1291,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:08.789971Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 596,
+   "bytes_in": 738,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:38.601186Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 350,
+   "bytes_in": 1217,
+   "domain": "img.static-cdnhub.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:05:08.127610Z",
+   "pid": 5800,
+   "src_ip": "10.20.6.44",
+   "dst_ip": "198.51.100.99",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 588,
+   "bytes_in": 1098,
+   "domain": "img.static-cdnhub.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "query": "img.static-cdnhub.example",
+   "response_ips": [
+    "198.51.100.99"
+   ]
+  }
+ ]
+}

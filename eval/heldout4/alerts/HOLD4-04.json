@@ -1,0 +1,157 @@
+{
+ "alert_id": "HOLD4-04",
+ "title": "Service connects to an external host every two minutes",
+ "source": "NDR",
+ "host": "WS-OPS-80",
+ "description": "Small periodic HTTPS sessions from a service.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 900,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:02Z",
+   "pid": 4100,
+   "ppid": 900,
+   "image": "C:\\Program Files\\NetWatch\\nwagent.exe",
+   "command_line": "\"C:\\Program Files\\NetWatch\\nwagent.exe\" --service",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 378,
+   "bytes_in": 1152,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:02:09.753369Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 574,
+   "bytes_in": 971,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:10.921146Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 392,
+   "bytes_in": 1130,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:11.055834Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 567,
+   "bytes_in": 1071,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:08:10.818932Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 453,
+   "bytes_in": 1223,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:12.784837Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 553,
+   "bytes_in": 826,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:12:11.717199Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 367,
+   "bytes_in": 978,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:14:12.817269Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 415,
+   "bytes_in": 776,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:16:11.278622Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 515,
+   "bytes_in": 856,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:18:10.048366Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 321,
+   "bytes_in": 883,
+   "domain": "eu1.telemetry.netwatch.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:20:11.085123Z",
+   "pid": 4100,
+   "src_ip": "10.20.4.80",
+   "dst_ip": "203.0.113.205",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 542,
+   "bytes_in": 1105,
+   "domain": "eu1.telemetry.netwatch.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:08Z",
+   "query": "eu1.telemetry.netwatch.example",
+   "response_ips": [
+    "203.0.113.205"
+   ]
+  }
+ ]
+}

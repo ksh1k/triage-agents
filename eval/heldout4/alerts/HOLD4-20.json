@@ -1,0 +1,53 @@
+{
+ "alert_id": "HOLD4-20",
+ "title": "Network-capable imports in a Windows utility",
+ "source": "EDR",
+ "host": "WS-HR-48",
+ "description": "Static scan of C:\\Windows\\System32\\certutil.exe requested by an analyst.",
+ "file": {
+  "file_name": "certutil.exe",
+  "sha256": "b252811190205d0e08f0aa74402ec39a3c272d1af01aa12ab8d7c2e0e5199e94",
+  "size_bytes": 1662976,
+  "file_type": "PE32+ executable (console)",
+  "signed": true,
+  "imports": {
+   "WININET.dll": [
+    "InternetOpenW",
+    "InternetReadFile"
+   ],
+   "CRYPT32.dll": [
+    "CryptDecodeObjectEx",
+    "CertOpenStore"
+   ],
+   "KERNEL32.dll": [
+    "CreateFileW",
+    "WriteFile"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 950272,
+    "raw_size": 950272,
+    "entropy": 6.3
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 520192,
+    "raw_size": 520192,
+    "entropy": 5.2
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 151552,
+    "raw_size": 151552,
+    "entropy": 4.5
+   }
+  ],
+  "strings": [
+   "CertUtil",
+   "Microsoft Corporation",
+   "-urlcache"
+  ]
+ }
+}

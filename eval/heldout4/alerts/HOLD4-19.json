@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD4-19",
+ "title": "Unsigned reporting utility with an embedded address",
+ "source": "EDR",
+ "host": "WS-ACC-28",
+ "description": "Static scan of C:\\Users\\nrossi\\Desktop\\month_end.exe.",
+ "file": {
+  "file_name": "month_end.exe",
+  "sha256": "b7c2858d8bf64d691b311fda4c53d7d72e4bcb6d7d8e343ac239094cb5277ada",
+  "size_bytes": 61440,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "CreateFileW",
+    "ReadFile",
+    "WriteFile",
+    "GetProcAddress",
+    "LoadLibraryW",
+    "ExitProcess"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 36864,
+    "raw_size": 36864,
+    "entropy": 6.0
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 16384,
+    "raw_size": 16384,
+    "entropy": 4.8
+   },
+   {
+    "name": ".data",
+    "virtual_size": 4096,
+    "raw_size": 4096,
+    "entropy": 1.9
+   }
+  ],
+  "strings": [
+   "http://198.51.100.33/report/upload",
+   "month_end.csv",
+   "Totals"
+  ]
+ }
+}

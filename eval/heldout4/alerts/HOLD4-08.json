@@ -1,0 +1,25 @@
+{
+ "alert_id": "HOLD4-08",
+ "title": "WMI-launched shell changed antivirus settings",
+ "source": "EDR",
+ "host": "SRV-PATCH-04",
+ "description": "WmiPrvSE.exe started PowerShell, which ran Set-MpPreference.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 1500,
+   "ppid": 700,
+   "image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+   "command_line": "WmiPrvSE.exe -Embedding",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:14Z",
+   "pid": 7700,
+   "ppid": 1500,
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "command_line": "powershell.exe -NoP -c \"Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\Windows\\Temp\"",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

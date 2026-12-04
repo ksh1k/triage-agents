@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD4-13",
+ "title": "Logon task registered for a program in Temp",
+ "source": "EDR",
+ "host": "WS-IT-14",
+ "description": "schtasks created a task that runs at every logon.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 4200,
+   "ppid": 2000,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\helpdesk-svc"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:17Z",
+   "pid": 4210,
+   "ppid": 4200,
+   "image": "C:\\Windows\\System32\\schtasks.exe",
+   "command_line": "schtasks /create /tn \"Updater Check\" /tr \"C:\\Users\\helpdesk-svc\\AppData\\Local\\Temp\\updchk.exe\" /sc onlogon /f",
+   "user": "CORP\\helpdesk-svc"
+  }
+ ]
+}

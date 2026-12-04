@@ -1,0 +1,157 @@
+{
+ "alert_id": "HOLD4-15",
+ "title": "Note-taking app contacts its API at a fixed interval",
+ "source": "NDR",
+ "host": "WS-HR-52",
+ "description": "Periodic HTTPS sessions from a per-user application.",
+ "process_events": [
+  {
+   "timestamp": "2026-11-10T14:00:00Z",
+   "pid": 2000,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\lpatel"
+  },
+  {
+   "timestamp": "2026-11-10T14:00:03Z",
+   "pid": 4900,
+   "ppid": 2000,
+   "image": "C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\notesync.exe",
+   "command_line": "C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\notesync.exe",
+   "user": "CORP\\lpatel"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-11-10T14:00:10Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 469,
+   "bytes_in": 916,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:01:40.830205Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 318,
+   "bytes_in": 1038,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:03:11.224635Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 401,
+   "bytes_in": 993,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:04:38.691844Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 319,
+   "bytes_in": 793,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:06:10.270810Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 384,
+   "bytes_in": 1008,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:07:36.492582Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 571,
+   "bytes_in": 814,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:09:06.766314Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 348,
+   "bytes_in": 1132,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:10:34.268398Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 452,
+   "bytes_in": 751,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:12:05.942561Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 435,
+   "bytes_in": 1140,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:13:34.895890Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 588,
+   "bytes_in": 1129,
+   "domain": "api.cloudnote-sync.example"
+  },
+  {
+   "timestamp": "2026-11-10T14:15:05.390028Z",
+   "pid": 4900,
+   "src_ip": "10.20.8.52",
+   "dst_ip": "198.51.100.140",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 520,
+   "bytes_in": 1031,
+   "domain": "api.cloudnote-sync.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-11-10T14:00:06Z",
+   "query": "api.cloudnote-sync.example",
+   "response_ips": [
+    "198.51.100.140"
+   ]
+  }
+ ]
+}
