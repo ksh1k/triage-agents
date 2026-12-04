@@ -1,5 +1,6 @@
-"""Compare severity policies v1, v2 and v3: writes results/v2/README.md from the saved eval summaries.
+"""Compare severity policies v1 to v5: writes results/v2/README.md from the saved eval summaries.
 
+Held-out set 4 (built after v5 was frozen): eval/heldout4, v3 vs v5 (pre-registered, design-decisions 18).
 Held-out set 3 (built after v4 was frozen): eval/heldout3, v3 vs v4 (pre-registered, design-decisions 17).
 Fresh set (clean test of v3): eval/fresh, run under v2 and v3.
 Held-out set 2 (cleanest: built after v3 and the authorized-activity amendment): eval/heldout2, v1 vs v3.
@@ -17,6 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 RUNS = {
+    "Held-out 4, policy v3 (default)": RES / "v2" / "heldout4_v3",
+    "Held-out 4, policy v5 (candidate)": RES / "v2" / "heldout4_v5",
     "Held-out 3, policy v3 (default)": RES / "v2" / "heldout3_v3",
     "Held-out 3, policy v4 (candidate)": RES / "v2" / "heldout3_v4",
     "Held-out 2, policy v1 (before)": RES / "v2" / "heldout2_v1",
@@ -72,52 +75,65 @@ def direction_counts(path: Path, labels: dict) -> tuple[int, int]:
     return over, under
 
 
-def heldout3_section(labels: dict) -> list[str]:
-    """The pre-registered held-out 3 analysis (docs/design-decisions.md, entry 17): subsets,
-    paired comparison, flip-flops, and the decision rule for making v4 the default."""
+def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str, ...]) -> list[str]:
+    """A pre-registered held-out analysis, v3 vs a candidate (docs/design-decisions.md, entries 17
+    and 18): subsets, paired comparison, flip-flops, and the decision rule for adopting it.
+    `protected` = subsets where the candidate must not lower an alert v3 got right."""
     from triage_agents.evaluation import flip_flopped, sign_test_p
     from triage_agents.schemas import SEVERITY_ORDER
 
-    runs = {v: per_alert(RES / "v2" / f"heldout3_{v}") for v in ("v3", "v4")}
+    runs = {v: per_alert(RES / "v2" / f"heldout{n}_{v}") for v in ("v3", cand)}
     if not all(runs.values()):
         return []
-    subsets = json.loads((ROOT / "eval" / "heldout3" / "subsets.json").read_text())
+    subsets = json.loads((ROOT / "eval" / f"heldout{n}" / "subsets.json").read_text())
     sev = lambda run: (run.get("report") or {}).get("severity") or "failed"
     right = lambda v, aid: aid in runs[v] and sev(runs[v][aid]) == labels[aid]["severity"]
     drafts = lambda v, aid: " > ".join(s or "?" for s in (runs[v].get(aid) or {}).get("draft_severities") or [])
-    lines = ["## Held-out 3: the pre-registered analysis", "",
-             "| Alert | Subset | Label | v3 | v4 | v3 drafts | v4 drafts |", "|---|---|---|---|---|---|---|"]
+    c = cand
+    title = f"## Held-out {n}: the pre-registered analysis" + ("" if c == "v4" else f" (v3 vs {c})")
+    lines = [title, "",
+             f"| Alert | Subset | Label | v3 | {c} | v3 drafts | {c} drafts |", "|---|---|---|---|---|---|---|"]
     for name, ids in subsets.items():
         for aid in ids:
             cell = {v: sev(runs[v][aid]) if aid in runs[v] else "not run" for v in runs}
-            lines.append(f"| {aid} | {name} | {labels[aid]['severity']} | {cell['v3']} | {cell['v4']} | "
-                         f"{drafts('v3', aid)} | {drafts('v4', aid)} |")
+            lines.append(f"| {aid} | {name} | {labels[aid]['severity']} | {cell['v3']} | {cell[c]} | "
+                         f"{drafts('v3', aid)} | {drafts(c, aid)} |")
     lines.append("")
     for name, ids in subsets.items():
         lines.append(f"- {name.capitalize()} subset exact: v3 {sum(right('v3', i) for i in ids)}/{len(ids)}, "
-                     f"v4 {sum(right('v4', i) for i in ids)}/{len(ids)}")
-    both = sorted(set(runs["v3"]) & set(runs["v4"]))
+                     f"{c} {sum(right(c, i) for i in ids)}/{len(ids)}")
+    both = sorted(set(runs["v3"]) & set(runs[c]))
     only = {v: [i for i in both if right(v, i) and not right(other, i)]
-            for v, other in (("v3", "v4"), ("v4", "v3"))}
+            for v, other in (("v3", c), (c, "v3"))}
     flips = {v: [i for i in both if flip_flopped(runs[v][i].get("draft_severities") or [])] for v in runs}
-    lines += [f"- Paired on {len(both)} alerts: v4 alone right on {len(only['v4'])} "
-              f"({', '.join(only['v4']) or 'none'}), v3 alone right on {len(only['v3'])} "
-              f"({', '.join(only['v3']) or 'none'}); sign test p = {sign_test_p(len(only['v4']), len(only['v3'])):.2f}",
+    lines += [f"- Paired on {len(both)} alerts: {c} alone right on {len(only[c])} "
+              f"({', '.join(only[c]) or 'none'}), v3 alone right on {len(only['v3'])} "
+              f"({', '.join(only['v3']) or 'none'}); sign test p = {sign_test_p(len(only[c]), len(only['v3'])):.2f}",
               f"- Severity flip-flops: v3 {len(flips['v3'])} ({', '.join(flips['v3']) or 'none'}), "
-              f"v4 {len(flips['v4'])} ({', '.join(flips['v4']) or 'none'})"]
+              f"{c} {len(flips[c])} ({', '.join(flips[c]) or 'none'})"]
+    if c == "v5":
+        # finalize had to set the level from HX-1: the rule held, but the writer and Critic didn't follow it.
+        forced = [i for i in both if any("history check (HX-1)" in note
+                                         for note in (runs[c][i].get("report") or {}).get("policy_notes") or [])]
+        ruled = [i for i in both if (runs[c][i].get("history_ruling") or {}).get("severity")]
+        lines += [f"- History check set a level on {len(ruled)} alerts ({', '.join(ruled) or 'none'}); "
+                  f"`finalize` had to apply it on {len(forced)} ({', '.join(forced) or 'none'})"]
 
-    s3, s4 = (load(RES / "v2" / f"heldout3_{v}")["with_critic"] for v in ("v3", "v4"))
-    below = lambda aid: SEVERITY_ORDER.index(sev(runs["v4"][aid])) < SEVERITY_ORDER.index(labels[aid]["severity"]) \
-        if sev(runs["v4"][aid]) in SEVERITY_ORDER else True
-    lowered = [i for i in subsets["control"] if right("v3", i) and i in runs["v4"] and below(i)]
-    checks = [(f"missed escalations v4 <= v3 ({s4['missed_escalations']} vs {s3['missed_escalations']})",
-               s4["missed_escalations"] <= s3["missed_escalations"]),
-              (f"exact v4 >= v3 ({s4['severity_exact']} vs {s3['severity_exact']})",
-               s4["severity_exact"] >= s3["severity_exact"]),
-              (f"no control alert that v3 got right is rated below its label by v4 ({', '.join(lowered) or 'none'})",
+    s3, sc = (load(RES / "v2" / f"heldout{n}_{v}")["with_critic"] for v in ("v3", c))
+    below = lambda aid: SEVERITY_ORDER.index(sev(runs[c][aid])) < SEVERITY_ORDER.index(labels[aid]["severity"]) \
+        if sev(runs[c][aid]) in SEVERITY_ORDER else True
+    guarded = [i for name in protected for i in subsets.get(name, [])]
+    lowered = [i for i in guarded if right("v3", i) and i in runs[c] and below(i)]
+    which = " or ".join(protected)
+    checks = [(f"missed escalations {c} <= v3 ({sc['missed_escalations']} vs {s3['missed_escalations']})",
+               sc["missed_escalations"] <= s3["missed_escalations"]),
+              (f"exact {c} >= v3 ({sc['severity_exact']} vs {s3['severity_exact']})",
+               sc["severity_exact"] >= s3["severity_exact"]),
+              (f"no {which} alert that v3 got right is rated below its label by {c} ({', '.join(lowered) or 'none'})",
                not lowered)]
-    complete = len(both) == len(labels_in := [a for a in labels if a.startswith("HOLD3-")]) == s3["n"] == s4["n"]
-    verdict = ("v4 becomes the default" if all(ok for _, ok in checks) else "v3 stays the default") \
+    labels_in = [a for a in labels if a.startswith(f"HOLD{n}-")]
+    complete = len(both) == len(labels_in) == s3["n"] == sc["n"]
+    verdict = (f"{c} becomes the default" if all(ok for _, ok in checks) else "v3 stays the default") \
         if complete else f"incomplete: {len(both)} of {len(labels_in)} alerts have both runs"
     lines += ["", "**Decision rule (written before the runs):**",
               *(f"- [{'pass' if ok else 'FAIL'}] {text}" for text, ok in checks),
@@ -130,7 +146,8 @@ def main() -> None:
               **json.loads((ROOT / "eval" / "heldout" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "fresh" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout2" / "labels.json").read_text()),
-              **json.loads((ROOT / "eval" / "heldout3" / "labels.json").read_text())}
+              **json.loads((ROOT / "eval" / "heldout3" / "labels.json").read_text()),
+              **json.loads((ROOT / "eval" / "heldout4" / "labels.json").read_text())}
     lines = ["# Severity policy: v1 to v4", "",
              "Five sets, in order of how independent they are: **held-out set 3** (20 alerts, created after the "
              "candidate v4 was written, labeled and given a decision rule before v3 or v4 ran: the test of v4), "
@@ -155,7 +172,8 @@ def main() -> None:
         lines.append(row(name, s))
         over, under = direction_counts(path, labels)
         directions.append(f"- {name}: {over} too severe, {under} too lenient")
-    lines += ["", "**Direction of severity errors:**", *directions, "", *heldout3_section(labels),
+    lines += ["", "**Direction of severity errors:**", *directions, "", *preregistered_section(labels, 4, "v5", ("control", "partial")),
+              *preregistered_section(labels, 3, "v4", ("control",)),
               "**How to read this.** Each set was labeled under the written policy before the versions it compares "
               "ran on it. Because the labels follow the policy, the code-computed ceiling equals the label on most "
               "malicious alerts; the benign and low alerts test whether the model chooses a level *below* the "
