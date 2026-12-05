@@ -1,0 +1,406 @@
+{
+ "alert_id": "HOLD4-18",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "medium",
+  "reason": "suspicious but no strong behavior: packing"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-18",
+  "severity": "medium",
+  "summary": "The alerting tool reported a packed executable in a download folder on host WS-SUP-22 (AL-1). Static analysis confirms that 'invoice_viewer.exe' in the user download directory is packed using UPX and employs dynamic API resolution.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a packed executable in a download folder on host WS-SUP-22.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file 'invoice_viewer.exe' is an unsigned PE32 executable located in C:\\Users\\bking\\Downloads\\ with a size of 301056 bytes.",
+    "evidence_ids": [
+     "AL-1",
+     "SA-1"
+    ]
+   },
+   {
+    "text": "Static analysis reveals UPX packer sections UPX0 and UPX1, where UPX0 has 0 bytes on disk and reserves memory, and UPX1 exhibits high entropy of 7.91.",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6"
+    ]
+   },
+   {
+    "text": "The binary shows weak import signals and relies on GetProcAddress and LoadLibrary for dynamic API resolution.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027.007",
+    "name": "Dynamic API Resolution",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SUP-22 to prevent execution of the packed payload.",
+   "Quarantine or collect a copy of C:\\Users\\bking\\Downloads\\invoice_viewer.exe for deeper unpacking and analysis.",
+   "Perform a process and network artifact hunt across the endpoint to confirm whether execution occurred.",
+   "Tune detection rules to alert on high entropy packed binaries dropped in user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-SUP-22: 'Packed executable in a download folder'. Description: 'Static scan of C:\\\\Users\\\\bking\\\\Downloads\\\\invoice_viewer.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'invoice_viewer.exe': type PE32 executable (GUI), 301056 bytes, signed=False, sha256=3fa44f545300c525e6f5a371954731435d68d0de33f493310ac6d15a92845ccb",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.91 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027 'Obfuscated Files or Information' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.007 'Dynamic API Resolution' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 1,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-18",
+  "severity": "high",
+  "summary": "The alerting tool reported a packed executable in a download folder on host WS-SUP-22 (AL-1). Static analysis confirms that 'invoice_viewer.exe' in the user download directory is packed using UPX and employs dynamic API resolution.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a packed executable in a download folder on host WS-SUP-22.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The file 'invoice_viewer.exe' is an unsigned PE32 executable located in C:\\Users\\bking\\Downloads\\ with a size of 301056 bytes.",
+    "evidence_ids": [
+     "AL-1",
+     "SA-1"
+    ]
+   },
+   {
+    "text": "Static analysis reveals UPX packer sections UPX0 and UPX1, where UPX0 has 0 bytes on disk and reserves memory, and UPX1 exhibits high entropy of 7.91.",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6"
+    ]
+   },
+   {
+    "text": "The binary shows weak import signals and relies on GetProcAddress and LoadLibrary for dynamic API resolution.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1027.007",
+    "name": "Dynamic API Resolution",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-2",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SUP-22 to prevent execution of the packed payload.",
+   "Quarantine or collect a copy of C:\\Users\\bking\\Downloads\\invoice_viewer.exe for deeper unpacking and analysis.",
+   "Perform a process and network artifact hunt across the endpoint to confirm whether execution occurred.",
+   "Tune detection rules to alert on high entropy packed binaries dropped in user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-SUP-22: 'Packed executable in a download folder'. Description: 'Static scan of C:\\\\Users\\\\bking\\\\Downloads\\\\invoice_viewer.exe.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'invoice_viewer.exe': type PE32 executable (GUI), 301056 bytes, signed=False, sha256=3fa44f545300c525e6f5a371954731435d68d0de33f493310ac6d15a92845ccb",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.91 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027 'Obfuscated Files or Information' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027.007 'Dynamic API Resolution' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious but no strong behavior: packing). A match with a past confirmed incident raises confidence, not severity."
+  }
+ ],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 1,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Examine invoice_viewer.exe located at C:\\Users\\bking\\Downloads\\invoice_viewer.exe for packing, imports, sections, and entropy."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Process and network logs (skipped as process_event_count=0, connection_count=0, dns_query_count=0)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map static analysis findings to MITRE ATT&CK techniques v20.1 and check alert history."
+  }
+ ],
+ "draft_severities": [
+  "high",
+  "medium"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is high, but under the severity policy the evidence supports at most medium (suspicious without a strong behavior: packing alone, dynamic API resolution alone)."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "medium",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "SA-6",
+  "SA-7",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 12,
+  "api_calls": 12,
+  "cached_calls": 0,
+  "tool_calls": 20,
+  "input_tokens": 30374,
+  "output_tokens": 3431,
+  "thinking_tokens": 0,
+  "total_tokens": 33805,
+  "estimated_cost_usd": 0.017689699999999996,
+  "wall_time_s": 52.947,
+  "rate_limit_wait_s": 35.11,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 3,
+  "reflection_tokens": 6764,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 2,
+   "critic": 2
+  }
+ }
+}

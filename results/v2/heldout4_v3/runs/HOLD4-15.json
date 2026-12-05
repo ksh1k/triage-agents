@@ -1,0 +1,327 @@
+{
+ "alert_id": "HOLD4-15",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-15",
+  "severity": "high",
+  "summary": "Host WS-HR-52 is running notesync.exe from a user-writable folder (AppData), establishing regular HTTPS connections every ~90 seconds to api.cloudnote-sync.example. Threat intelligence confirms this exact domain and filename match a past true-positive infostealer incident.",
+  "claims": [
+   {
+    "text": "The alerting tool reported periodic HTTPS sessions from a per-user application on host WS-HR-52.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process notesync.exe (PID 4900) running from C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\notesync.exe was started by explorer.exe as user CORP\\lpatel.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "PID 4900 made 11 connections to 198.51.100.140:443 (api.cloudnote-sync.example) exhibiting likely beacon behavior with an average interval of 89.54 seconds.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Threat intelligence associates the domain api.cloudnote-sync.example and filename notesync.exe with a past true-positive infostealer alert (PA-2026-1133).",
+    "evidence_ids": [
+     "TI-2",
+     "TI-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-52 from the network to prevent potential data exfiltration or C2 communication.",
+   "Collect a memory dump and process artifacts for notesync.exe (PID 4900) to search for infostealer payloads.",
+   "Perform a file search across other endpoints for notesync.exe and C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\.",
+   "Block external connections to api.cloudnote-sync.example and IP 198.51.100.140 at the firewall or proxy level.",
+   "Tune detection rules to alert on executables running from user-writable AppData paths establishing periodic outbound connections."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-HR-52: 'Note-taking app contacts its API at a fixed interval'. Description: 'Periodic HTTPS sessions from a per-user application.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4900 C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\notesync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\lpatel; command line 'C:\\\\Users\\\\lpatel\\\\AppData\\\\Local\\\\NoteSync\\\\notesync.exe'; 11 connections to 198.51.100.140:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "11 connections to 1 external destination(s): 198.51.100.140:443 (api.cloudnote-sync.example) x11 from pid [4900]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 11 connections to 198.51.100.140:443 (api.cloudnote-sync.example) every 89.54 s on average, interval CV 0.021, bytes-sent CV 0.216",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'api.cloudnote-sync.example' seen in 1 past alert(s): PA-2026-1133 (true_positive, high): Infostealer beacon to api.cloudnote-sync.example",
+    "tags": [
+     "past_true_positive"
+    ]
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "filename 'notesync.exe' seen in 1 past alert(s): PA-2026-1133 (true_positive, high): Infostealer beacon to api.cloudnote-sync.example",
+    "tags": [
+     "past_true_positive"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-15",
+  "severity": "high",
+  "summary": "Host WS-HR-52 is running notesync.exe from a user-writable folder (AppData), establishing regular HTTPS connections every ~90 seconds to api.cloudnote-sync.example. Threat intelligence confirms this exact domain and filename match a past true-positive infostealer incident.",
+  "claims": [
+   {
+    "text": "The alerting tool reported periodic HTTPS sessions from a per-user application on host WS-HR-52.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process notesync.exe (PID 4900) running from C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\notesync.exe was started by explorer.exe as user CORP\\lpatel.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "PID 4900 made 11 connections to 198.51.100.140:443 (api.cloudnote-sync.example) exhibiting likely beacon behavior with an average interval of 89.54 seconds.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Threat intelligence associates the domain api.cloudnote-sync.example and filename notesync.exe with a past true-positive infostealer alert (PA-2026-1133).",
+    "evidence_ids": [
+     "TI-2",
+     "TI-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-HR-52 from the network to prevent potential data exfiltration or C2 communication.",
+   "Collect a memory dump and process artifacts for notesync.exe (PID 4900) to search for infostealer payloads.",
+   "Perform a file search across other endpoints for notesync.exe and C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\.",
+   "Block external connections to api.cloudnote-sync.example and IP 198.51.100.140 at the firewall or proxy level.",
+   "Tune detection rules to alert on executables running from user-writable AppData paths establishing periodic outbound connections."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-HR-52: 'Note-taking app contacts its API at a fixed interval'. Description: 'Periodic HTTPS sessions from a per-user application.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4900 C:\\Users\\lpatel\\AppData\\Local\\NoteSync\\notesync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\lpatel; command line 'C:\\\\Users\\\\lpatel\\\\AppData\\\\Local\\\\NoteSync\\\\notesync.exe'; 11 connections to 198.51.100.140:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "11 connections to 1 external destination(s): 198.51.100.140:443 (api.cloudnote-sync.example) x11 from pid [4900]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 11 connections to 198.51.100.140:443 (api.cloudnote-sync.example) every 89.54 s on average, interval CV 0.021, bytes-sent CV 0.216",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'api.cloudnote-sync.example' seen in 1 past alert(s): PA-2026-1133 (true_positive, high): Infostealer beacon to api.cloudnote-sync.example",
+    "tags": [
+     "past_true_positive"
+    ]
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "filename 'notesync.exe' seen in 1 past alert(s): PA-2026-1133 (true_positive, high): Infostealer beacon to api.cloudnote-sync.example",
+    "tags": [
+     "past_true_positive"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of a file (skipped as no file is present in the alert)."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process events, command lines, and network connections for WS-HR-52 related to HOLD4-15. Check for regular check-ins/beaconing, unusual parent-child process relationships, or suspicious command lines associated with the note-taking app."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review findings for HOLD4-15. Map the regular check-ins / beaconing behavior by notesync.exe from AppData to MITRE ATT&CK techniques, and check past alerts for similar indicators."
+  }
+ ],
+ "draft_severities": [
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 11,
+  "cached_calls": 0,
+  "tool_calls": 21,
+  "input_tokens": 29186,
+  "output_tokens": 2843,
+  "thinking_tokens": 0,
+  "total_tokens": 32029,
+  "estimated_cost_usd": 0.0158633,
+  "wall_time_s": 21.587,
+  "rate_limit_wait_s": 5.7,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1905,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

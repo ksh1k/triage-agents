@@ -1,0 +1,72 @@
+   0.040s  [NODE] intake done
+   0.059s  > supervisor started
+   0.401s      [WAIT] 0.33s to stay under the requests-per-minute limit
+   1.841s      [LLM 1] 1.44s, in 1,946 / out 150 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review the DNS query logs for the random-looking names and check for potential DGA or DNS tunneling activity. Skip ...)
+                  action:  log_network_analyst({"request": "Analyze the 10 DNS queries for WS-MKT-71 that failed within 90 seconds, checking for DGA characteristics, entropy, query frequency, and patterns."})
+   1.843s      [TOOL] record_plan: success (0.0s)
+   1.877s      > log_network_analyst started
+  29.748s          [WAIT] 27.85s to stay under the requests-per-minute limit
+  31.158s          [LLM 2] 1.41s, in 1,552 / out 127 tokens
+                      plan:    1. Get activity overview and analyze DNS queries to inspect the 10 failed DNS queries for WS-MKT-71. 2. Run analyze_process_tree and summarize_network to check context. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+  31.160s          [TOOL] record_plan: success (0.0s)
+  31.161s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+  31.161s          [TOOL] analyze_process_tree: no_process_events (0.0s)
+  31.162s          [TOOL] summarize_network: no_connections (0.0s)
+  31.163s          [TOOL] check_beaconing: no_connections (0.0s)
+  31.164s          [TOOL] analyze_dns: success -> evidence LN-2, LN-3, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.001s)
+  36.975s          [WAIT] 5.8s to stay under the requests-per-minute limit
+  38.009s          [LLM 3] 1.034s, in 2,737 / out 232 tokens
+                      action:  set_model_response("{\"findings\": [{\"technique_hints\": [\"T1568.002\"], \"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\", \"LN-7\", \"LN-8\", \"LN-...)
+  38.010s          [TOOL] set_model_response: returned findings (0.0s)
+  38.012s      < log_network_analyst finished
+  38.012s      [TOOL] log_network_analyst: returned findings (36.169s)
+  39.381s      [WAIT] 1.35s to stay under the requests-per-minute limit
+  40.017s      [LLM 4] 0.636s, in 2,997 / out 72 tokens
+                  action:  threat_intel_analyst({"request": "Review the findings from log_network_analyst (DGA-like DNS queries with high entropy on WS-MKT-71), check historical alerts for HOLD4-16 or similar...)
+  40.048s      > threat_intel_analyst started
+  41.981s          [WAIT] 1.91s to stay under the requests-per-minute limit
+  43.087s          [LLM 5] 1.106s, in 2,214 / out 90 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Review specialist findings and alert indicators. 2. Check technique for DGA (T1568.002 or similar) and check indicator/host history. 3. Submit final assessment via set_model_response.
+  43.089s          [TOOL] get_specialist_findings: success (0.001s)
+  43.090s          [TOOL] get_alert_indicators: success (0.0s)
+  43.091s          [TOOL] record_plan: success (0.0s)
+  43.831s          [WAIT] 0.73s to stay under the requests-per-minute limit
+  44.544s          [LLM 6] 0.713s, in 3,423 / out 89 tokens
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"value": "lefj7853lpg9y.example", "indicator_type": "domain"})
+                      action:  check_host_history({"host": "WS-MKT-71"})
+  44.546s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  44.547s          [TOOL] check_indicator_history: success (0.001s)
+  44.548s          [TOOL] check_host_history: success (0.001s)
+  45.130s          [WAIT] 0.57s to stay under the requests-per-minute limit
+  46.224s          [LLM 7] 1.094s, in 3,803 / out 304 tokens
+                      action:  set_model_response("{\"rejected_hints\": [], \"history\": [{\"description\": \"Domain lefj7853lpg9y.example history checked; no prior alerts found.\", \"signal\": \"benign\", \"ev...)
+  46.225s          [TOOL] set_model_response: returned findings (0.001s)
+  46.228s      < threat_intel_analyst finished
+  46.228s      [TOOL] threat_intel_analyst: returned findings (6.21s)
+  46.874s      [WAIT] 0.62s to stay under the requests-per-minute limit
+  48.578s      [LLM 8] 1.704s, in 4,072 / out 526 tokens
+                  action:  set_model_response("{\"history\": [], \"alert_id\": \"HOLD4-16\", \"techniques\": [{\"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\", \"LN-7\", \"LN-8...)
+  48.580s      [TOOL] set_model_response: None (0.0s)
+  48.582s  < supervisor finished
+  48.612s  [ROUTE] check_findings -> OK
+  48.632s  > report_writer started
+  48.762s      [WAIT] 0.12s to stay under the requests-per-minute limit
+  51.393s      [LLM 9] 2.631s, in 1,973 / out 717 tokens
+                  text:    { "alert_id": "HOLD4-16", "severity": "medium", "summary": "Host WS-MKT-71 generated a series of 10 failed DNS queries with high-entropy, random-looking labels within 90 seconds, as reported by the DNS sensor and analyze...
+  51.395s  < report_writer finished
+  51.426s  [CHECK] check_report: 0 issue(s)
+  51.446s  > critic started
+  52.764s      [LLM 10] 1.317s, in 1,974 / out 18 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  52.765s  < critic finished
+  52.797s  [ROUTE] route_after_critic -> FINAL
+  52.819s  [NODE] finalize done

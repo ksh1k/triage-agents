@@ -1,0 +1,82 @@
+   0.039s  [NODE] intake done
+   0.058s  > supervisor started
+   1.458s      [LLM 1] 1.393s, in 1,948 / out 147 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and potential defense evasion or persistence activities related to the WM...)
+                  action:  log_network_analyst({"request": "Investigate process tree and command lines for alert HOLD4-08 on host SRV-PATCH-04, focusing on WmiPrvSE.exe spawning PowerShell and executing Set-...)
+   1.459s      [TOOL] record_plan: success (0.0s)
+   1.480s      > log_network_analyst started
+   2.961s          [LLM 2] 1.478s, in 1,557 / out 130 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS. 2. Lookup suspicious PIDs related to WmiPrvSE.exe spawning PowerShell and executing Set-MpPreference. 3. Submit structured findings using set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   2.963s          [TOOL] record_plan: success (0.0s)
+   2.964s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   2.965s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.001s)
+   2.966s          [TOOL] summarize_network: no_connections (0.0s)
+   2.966s          [TOOL] check_beaconing: no_connections (0.0s)
+   2.967s          [TOOL] analyze_dns: no_dns (0.001s)
+   3.511s          [LLM 3] 0.524s, in 2,317 / out 34 tokens
+                      action:  lookup_process({"pid": 7700})
+                      action:  lookup_process({"pid": 1500})
+   3.513s          [TOOL] lookup_process: success -> evidence LN-4 (0.001s)
+   3.514s          [TOOL] lookup_process: success -> evidence LN-5 (0.001s)
+  34.906s          [WAIT] 31.36s to stay under the requests-per-minute limit
+  36.434s          [LLM 4] 1.527s, in 2,757 / out 399 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"findings\": [{\"evidence_ids\": [\"LN-2\", \"LN-4\", \"LN-5\"], \"technique_hints\": [\"T1047\"], \"description\": \"Wmi...)
+  36.434s          [TOOL] set_model_response: returned findings (0.0s)
+  36.436s      < log_network_analyst finished
+  36.436s      [TOOL] log_network_analyst: returned findings (34.977s)
+  38.004s      [WAIT] 1.55s to stay under the requests-per-minute limit
+  38.643s      [LLM 5] 0.638s, in 3,039 / out 71 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (WMI remote execution spawning PowerShell to disable Windows Defender real-time monitoring and add exclus...)
+  38.673s      > threat_intel_analyst started
+  40.748s          [WAIT] 2.06s to stay under the requests-per-minute limit
+  41.922s          [LLM 6] 1.174s, in 2,213 / out 80 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique mappings via get_technique and check indicator/host history. 3. Submit final assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  41.923s          [TOOL] record_plan: success (0.001s)
+  41.924s          [TOOL] get_specialist_findings: success (0.0s)
+  41.925s          [TOOL] get_alert_indicators: success (0.0s)
+  42.110s          [WAIT] 0.17s to stay under the requests-per-minute limit
+  42.682s          [LLM 7] 0.572s, in 3,299 / out 76 tokens
+                      action:  get_technique({"technique_id": "T1047"})
+                      action:  get_technique({"technique_id": "T1562.001"})
+                      action:  check_host_history({"host": "SRV-PATCH-04"})
+  42.683s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  42.684s          [TOOL] get_technique: revoked (0.0s)
+  42.685s          [TOOL] check_host_history: success -> evidence TI-2 (0.001s)
+  43.698s          [WAIT] 0.99s to stay under the requests-per-minute limit
+  44.244s          [LLM 8] 0.546s, in 3,716 / out 53 tokens
+                      action:  get_technique({"technique_id": "T1685"})
+                      action:  check_indicator_history({"value": "powershell.exe", "indicator_type": "filename"})
+  44.245s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  44.247s          [TOOL] check_indicator_history: success (0.001s)
+  45.898s          [WAIT] 1.63s to stay under the requests-per-minute limit
+  47.571s          [LLM 9] 1.672s, in 4,008 / out 402 tokens
+                      action:  set_model_response("{\"history\": [{\"signal\": \"moderate\", \"description\": \"Host SRV-PATCH-04 had a past benign_true_positive alert (PA-2026-1127) for patch team scripts run ...)
+  47.572s          [TOOL] set_model_response: returned findings (0.0s)
+  47.574s      < threat_intel_analyst finished
+  47.575s      [TOOL] threat_intel_analyst: returned findings (8.931s)
+  48.668s      [WAIT] 1.07s to stay under the requests-per-minute limit
+  50.635s      [LLM 10] 1.967s, in 4,174 / out 622 tokens
+                  action:  set_model_response("{\"history\": [{\"signal\": \"moderate\", \"description\": \"Host SRV-PATCH-04 had a past benign_true_positive alert (PA-2026-1127) for patch team scripts run ...)
+  50.637s      [TOOL] set_model_response: None (0.0s)
+  50.639s  < supervisor finished
+  50.668s  [ROUTE] check_findings -> OK
+  50.688s  > report_writer started
+  51.044s      [WAIT] 0.35s to stay under the requests-per-minute limit
+  53.748s      [LLM 11] 2.704s, in 2,121 / out 623 tokens
+                  text:    { "alert_id": "HOLD4-08", "severity": "high", "summary": "EDR alert reported that remote WMI execution on host SRV-PATCH-04 spawned PowerShell under NT AUTHORITY\\SYSTEM to disable Microsoft Defender real-time monitoring...
+  53.750s  < report_writer finished
+  53.788s  [CHECK] check_report: 0 issue(s)
+  53.809s  > critic started
+  54.058s      [WAIT] 0.23s to stay under the requests-per-minute limit
+  55.220s      [LLM 12] 1.162s, in 1,856 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  55.221s  < critic finished
+  55.260s  [ROUTE] route_after_critic -> FINAL
+  55.284s  [NODE] finalize done

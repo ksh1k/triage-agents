@@ -61,6 +61,7 @@ Each version was measured on alerts created *after* it and labeled before it ran
 
 | Set (alerts) | Comparison | Exact severity | False escalations | Missed escalations | Mean error (levels) |
 |---|---|---|---|---|---|
+| Held-out 4 (20, pre-registered) | v3 → v5 candidate (passed, not adopted) | 18 → **19** | 0 → 0 | 0 → 0 | 0.10 → **0.05** |
 | Held-out 3 (20, pre-registered) | v3 → v4 candidate (rejected) | **18** → 17 | **1** → 2 | **0** → 1 | **0.15** → 0.40 |
 | **Held-out 2 (20, cleanest v1 test)** | **v1 → v3** | 13 → **17** | 3 → **1** | 0 → 1 | 0.45 → **0.20** |
 | Held-out (14) | v1 → v2 | 12 → **13** | 0 → 1 | 0 → 0 | 0.14 → **0.07** |
@@ -89,8 +90,17 @@ Each version was measured on alerts created *after* it and labeled before it ran
   file-name-only match "the same behavior"; it confused `true_positive` with
   `benign_true_positive`; and the checker still contradicts the policy on host-only
   history. The next attempt belongs in code, not prompt text.
+- **The code version passed its test, but isn't the default.** Policy v5 decides
+  "same behavior" in code: which past alerts count, whether their behavior overlaps,
+  and the resulting level, recorded as evidence the checker and `finalize` enforce. On
+  20 new pre-registered alerts it got 19 vs v3's 18, with no missed escalations, and the
+  writer and Critic followed the code ruling every time. But a blind audit before the run
+  showed the rules can be gamed: one DNS lookup of a domain once closed as a false
+  positive was enough to force a real beacon to informational. A dated note committed
+  before the run says v5 stays a candidate until those holes are fixed and retested on
+  new alerts. Moving a rule into code made it consistent, not correct.
 - Full comparison: [results/v2/README.md](results/v2/README.md). Design log: entries
-  14–17 in [docs/design-decisions.md](docs/design-decisions.md).
+  14–18 in [docs/design-decisions.md](docs/design-decisions.md).
 
 What one run looks like (EVAL-04, trimmed from [results/timelines/EVAL-04.txt](results/timelines/EVAL-04.txt)):
 
@@ -269,11 +279,18 @@ tests/                 offline tests with a scripted fake model; opt-in live tes
   the round cap, not the Critic.
 - **Host-history matches aren't tagged.** The ceiling and the checker only see history
   that matched by indicator. On authorized activity matched by host alone, the checker's
-  "strong signal but low severity" rule still fires against the policy.
+  "strong signal but low severity" rule still fires against the policy. (v5 handles
+  this in code, but isn't the default; see the next point.)
+- **History rules in code can be gamed.** v5's history check trusts any matching IP,
+  domain or host, and lowers severity when that history explains every suspicious
+  behavior. An attacker can borrow clean history with a decoy lookup, and one past false
+  positive on a host clears that behavior there for good. A confirmed incident filed
+  under other techniques doesn't block. Fixing this comes before v5 (or a successor) can
+  become the default.
 - **The ceiling caps severity but never raises it.** HOLD2-04 (beaconing plus discovery)
   had a code ceiling of critical, and the model said high. In two cases (FRESH-06,
   HOLD2-14), the code clamp, not the model, produced the right level.
-- **Synthetic, small evaluation.** 78 alerts across five sets, written and labeled by the
+- **Synthetic, small evaluation.** 98 alerts across six sets, written and labeled by the
   same project. Treat the numbers as directional (the 95% intervals are wide). Real EDR
   telemetry is noisier, and labels from independent analysts would be a stronger test.
 - **One model.** Results are for `gemini-3.5-flash-lite`, chosen for availability and the

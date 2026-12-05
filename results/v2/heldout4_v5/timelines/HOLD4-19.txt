@@ -1,0 +1,74 @@
+   0.038s  [NODE] intake done
+   0.058s  > supervisor started
+   0.080s      [LLM 1] from cache, in 2,006 / out 159 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect the file month_end.exe metadata, imports, sections, strings, and signature.\\n2. Skip log_network_analyst as pro...)
+                  action:  static_analyst({"request": "Inspect C:\\Users\\nrossi\\Desktop\\month_end.exe for PE metadata, imports, sections, strings, and signature."})
+   0.081s      [TOOL] record_plan: success (0.0s)
+   0.103s      > static_analyst started
+   0.129s          [LLM 2] from cache, in 1,747 / out 113 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, sections, and strings. 2. Review findings and invoke decode_powershell or lookup_api if required. 3. Submit final structured response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.131s          [TOOL] record_plan: success (0.0s)
+   0.133s          [TOOL] get_file_overview: success -> evidence SA-1 (0.001s)
+   0.133s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   0.134s          [TOOL] analyze_imports: success -> evidence SA-2 (0.0s)
+   0.135s          [TOOL] analyze_sections: success -> evidence SA-3 (0.0s)
+   0.135s          [TOOL] analyze_strings: success -> evidence SA-4, SA-5 (0.001s)
+   0.162s          [LLM 3] from cache, in 2,567 / out 428 tokens
+                      action:  set_model_response("{\"gaps\": [\"Full binary sample is not available for deeper heuristic or disassembly analysis.\", \"Behavioral execution logs or sandbox traces are needed to ...)
+   0.163s          [TOOL] set_model_response: returned findings (0.0s)
+   0.165s      < static_analyst finished
+   0.165s      [TOOL] static_analyst: returned findings (0.084s)
+   0.189s      [LLM 4] from cache, in 2,977 / out 73 tokens
+                  action:  threat_intel_analyst({"request": "Review static analysis findings for month_end.exe (unsigned PE binary, dynamic API resolution, embedded URL http://198.51.100.33/report/upload). Ma...)
+   0.215s      > threat_intel_analyst started
+   0.242s          [LLM 5] from cache, in 2,215 / out 76 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints and indicator history. 3. Map confirmed techniques and submit final response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.244s          [TOOL] record_plan: success (0.0s)
+   0.245s          [TOOL] get_specialist_findings: success (0.0s)
+   0.245s          [TOOL] get_alert_indicators: success (0.0s)
+   0.264s          [LLM 6] from cache, in 3,232 / out 179 tokens
+                      action:  get_technique({"technique_id": "T1027.007"})
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "b7c2858d8bf64d691b311fda4c53d7d72e4bcb6d7d8e343ac239094cb5277ada"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "month_end.exe"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.33"})
+   0.265s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.265s          [TOOL] check_indicator_history: success (0.0s)
+   0.266s          [TOOL] check_indicator_history: success (0.0s)
+   0.266s          [TOOL] check_indicator_history: success (0.0s)
+   0.286s          [LLM 7] from cache, in 3,735 / out 56 tokens
+                      action:  search_attack({"tactic": "exfiltration", "query": "exfiltration over web service"})
+                      action:  search_attack({"tactic": "command-and-control", "query": "web protocol"})
+   0.287s          [TOOL] search_attack: success (0.001s)
+   0.288s          [TOOL] search_attack: success (0.001s)
+   0.314s          [LLM 8] from cache, in 4,915 / out 583 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  set_model_response("{\"techniques\": [{\"confidence\": \"high\", \"name\": \"Dynamic API Resolution\", \"tactic\": \"stealth\", \"evidence_ids\": [\"SA-2\", \"TI-1\"], \"technique...)
+   0.315s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.316s          [TOOL] set_model_response: returned findings (0.0s)
+   0.318s      < threat_intel_analyst finished
+   0.318s      [TOOL] threat_intel_analyst: returned findings (0.128s)
+   0.341s      [LLM 9] from cache, in 4,052 / out 858 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD4-19\", \"conflicts\": [], \"history\": [{\"description\": \"SHA256 hash b7c2858d8bf64d691b311fda4c53d7d72e4bcb6d7d8e343ac239094cb5277ada ...)
+   0.342s      [TOOL] set_model_response: None (0.0s)
+   0.343s  < supervisor finished
+   0.367s  [ROUTE] check_findings -> OK
+   0.386s  > report_writer started
+   8.780s      [WAIT] 8.38s to stay under the requests-per-minute limit
+  11.392s      [LLM 10] 2.612s, in 2,389 / out 658 tokens
+                  text:    { "alert_id": "HOLD4-19", "severity": "low", "summary": "Alert HOLD4-19 involves an unsigned PE32+ console executable named month_end.exe found on host WS-ACC-28, reported by EDR. Static analysis reveals normal section e...
+  11.394s  < report_writer finished
+  11.423s  [CHECK] check_report: 0 issue(s)
+  11.443s  > critic started
+  11.689s      [WAIT] 0.24s to stay under the requests-per-minute limit
+  12.833s      [LLM 11] 1.144s, in 1,848 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  12.834s  < critic finished
+  12.868s  [ROUTE] route_after_critic -> FINAL
+  12.897s  [NODE] finalize done

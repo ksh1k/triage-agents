@@ -1,0 +1,74 @@
+   0.041s  [NODE] intake done
+   0.061s  > supervisor started
+   1.479s      [LLM 1] 1.413s, in 1,941 / out 143 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, and network/DNS activity for alert HOLD4-17.\\n2. Skip static_analyst as ther...)
+                  action:  log_network_analyst({"request": "Analyze process events, command lines, and any related logs for HOLD4-17 (Encoded PowerShell started by a command shell)."})
+   1.479s      [TOOL] record_plan: success (0.0s)
+   1.500s      > log_network_analyst started
+   3.032s          [LLM 2] 1.528s, in 1,541 / out 124 tokens
+                      plan:    1. Get activity overview, analyze process tree, summarize network, check beaconing, and analyze DNS. 2. Inspect suspicious processes using lookup_process based on initial results. 3. Formulate findings and return structured response via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   3.034s          [TOOL] record_plan: success (0.0s)
+   3.035s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   3.042s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3, LN-4 (0.007s)
+   3.043s          [TOOL] summarize_network: no_connections (0.0s)
+   3.044s          [TOOL] check_beaconing: no_connections (0.0s)
+   3.045s          [TOOL] analyze_dns: no_dns (0.0s)
+   3.597s          [LLM 3] 0.542s, in 2,740 / out 17 tokens
+                      action:  lookup_process({"pid": 3510})
+   3.598s          [TOOL] lookup_process: success -> evidence LN-5 (0.001s)
+   5.745s          [WAIT] 2.12s to stay under the requests-per-minute limit
+   7.169s          [LLM 4] 1.424s, in 3,024 / out 340 tokens
+                      action:  set_model_response("{\"findings\": [{\"technique_hints\": [\"T1059.001\", \"T1027.010\", \"T1564.003\"], \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-5\"], \"description\": \"Power...)
+   7.170s          [TOOL] set_model_response: returned findings (0.0s)
+   7.173s      < log_network_analyst finished
+   7.173s      [TOOL] log_network_analyst: returned findings (5.693s)
+   7.475s      [WAIT] 0.29s to stay under the requests-per-minute limit
+   8.039s      [LLM 5] 0.563s, in 3,106 / out 38 tokens
+                  action:  threat_intel_analyst({"request": "Map findings to ATT&CK techniques and check past-alert history for HOLD4-17."})
+   8.074s      > threat_intel_analyst started
+  36.828s          [WAIT] 28.74s to stay under the requests-per-minute limit
+  38.091s          [LLM 6] 1.262s, in 2,180 / out 89 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique history and indicator history for indicators and hints. 3. Call get_technique to confirm technique IDs. 4. Submit final assessment using set_model_response.
+  38.092s          [TOOL] get_specialist_findings: success (0.0s)
+  38.092s          [TOOL] get_alert_indicators: success (0.0s)
+  38.092s          [TOOL] record_plan: success (0.0s)
+  44.054s          [WAIT] 5.94s to stay under the requests-per-minute limit
+  44.767s          [LLM 7] 0.713s, in 3,372 / out 107 tokens
+                      action:  get_technique({"technique_id": "T1059.001"})
+                      action:  get_technique({"technique_id": "T1027.010"})
+                      action:  get_technique({"technique_id": "T1564.003"})
+                      action:  check_host_history({"host": "WS-ENG-66"})
+  44.769s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  44.770s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  44.771s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  44.772s          [TOOL] check_host_history: success (0.001s)
+  46.461s          [WAIT] 1.67s to stay under the requests-per-minute limit
+  47.879s          [LLM 8] 1.418s, in 4,004 / out 373 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"summary\": \"Analysis of alert HOLD4-17 on host WS-ENG-66 revealed a PowerShell process spawned via cmd.exe using a bas...)
+  47.880s          [TOOL] set_model_response: returned findings (0.0s)
+  47.882s      < threat_intel_analyst finished
+  47.882s      [TOOL] threat_intel_analyst: returned findings (39.842s)
+  49.063s      [WAIT] 1.16s to stay under the requests-per-minute limit
+  52.545s      [LLM 9] 3.482s, in 4,306 / out 677 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"delegations\": [{\"brief\": \"Analyze process events, command lines, and any related logs for HOLD4-17 (Encoded PowerShell started by a c...)
+  52.546s      [TOOL] set_model_response: None (0.0s)
+  52.549s  < supervisor finished
+  52.582s  [ROUTE] check_findings -> OK
+  52.603s  > report_writer started
+  55.439s      [LLM 10] 2.835s, in 2,286 / out 703 tokens
+                  text:    { "alert_id": "HOLD4-17", "severity": "medium", "summary": "Alert HOLD4-17 on host WS-ENG-66 reports an encoded PowerShell command spawned by a command shell with a hidden window. Analysis of the decoded payload reveals ...
+  55.440s  < report_writer finished
+  55.471s  [CHECK] check_report: 0 issue(s)
+  55.490s  > critic started
+  56.712s      [LLM 11] 1.221s, in 2,065 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  56.713s  < critic finished
+  56.746s  [ROUTE] route_after_critic -> FINAL
+  56.766s  [NODE] finalize done

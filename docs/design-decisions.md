@@ -409,6 +409,28 @@ fixed, then covered by a test.
   v5 does not become the default. The holes get fixed in a successor policy (weighing the
   options first), which is then tested on a new held-out set built after it is frozen.
   Set 4 is not reused for that decision, because its alerts and labels are now known.
+- **Result (runs 2026-12-05, 05:21-12:59 CST; the laptop slept from 05:22 to 12:38):**
+  v5 passed all three pre-registered conditions. Under the amendment above, v3 stays the
+  default.
+  - Exact: v5 19/20, v3 18/20. Missed escalations 0 and 0; false escalations 0 and 0.
+    Mean severity error 0.05 vs 0.10 levels.
+  - The only difference: HOLD4-01 (authorized red-team beacon, label low). v3 found the
+    authorization but rated it informational; v5's ruling said low. Paired: 1 win to 0,
+    sign test p = 1.00.
+  - Subsets: conflict v5 6/6, v3 5/6; partial 2/2 each; control 5/5 each.
+  - The history check ruled on exactly the 6 conflict alerts. `finalize` never had to
+    apply the ruling: the writer and Critic followed HX-1 every time.
+  - Flip-flops 1 each. v5's was HOLD4-12 (control, file-name-only match): the Critic first
+    asked for low, citing the file-name match and the policy sentence about authorized
+    activity, even though HX-1 said the file name doesn't count. The writer complied, then
+    both the code checker and the Critic flagged the low draft, and it ended high
+    (correct). The old policy text still describes the history rule the code now owns.
+  - Both missed HOLD4-10 (rclone exfiltration of a legal share, critical, rated high) with
+    identical evidence: the ceiling caps severity but doesn't raise it.
+  - Cost: v3 244 API calls, v5 61 (its specialist calls replayed from the cache).
+  - **What I'd do next:** a successor that keeps the enforcement path (HX-1, checker,
+    `finalize`), fixes the audit's holes, and removes the history rule from the prompt
+    text. Lay out the options first, then test it on a new set 5 built after it is frozen.
 
 ## 19. Security posture for a tool that ingests attacker-controlled data
 

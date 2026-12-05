@@ -1,0 +1,422 @@
+{
+ "alert_id": "HOLD4-16",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "medium",
+  "reason": "suspicious but no strong behavior: dga"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-16",
+  "severity": "medium",
+  "summary": "Host WS-MKT-71 generated a series of 10 failed DNS queries with high-entropy, random-looking labels within 90 seconds, as reported by the DNS sensor and analyzed via network logs.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a run of failed lookups for random-looking names on host WS-MKT-71 involving ten unfamiliar names looked up in ninety seconds where none resolved.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Network logs show 10 DNS queries between 2026-11-10T14:00:04+00:00 and 2026-11-10T14:01:25+00:00 with 0 process events and 0 network connections.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Specific domain labels such as lefj7853lpg9y, kuh2h4a8zjbx6, 7o24zaw7m4tdy1c, fisk3vl3dq6ahz, 1ht99walj07iqs, 23vmftpfiyk2d8k1l, and 0rtobtjrzjvmp3d exhibit high character entropy and random patterns.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8"
+    ]
+   },
+   {
+    "text": "All 10 lookups returned no address.",
+    "evidence_ids": [
+     "LN-9"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1568.002",
+    "name": "Domain Generation Algorithms",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-1",
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-MKT-71 from the network to prevent potential command-and-control communication.",
+   "Collect memory and process artifacts from host WS-MKT-71 to identify the process responsible for generating the DNS queries.",
+   "Perform a network hunt across the enterprise for similar high-entropy or DGA-like DNS query patterns.",
+   "Tune network monitoring rules to alert on abnormal bursts of failed high-entropy DNS queries."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-MKT-71: 'Run of failed lookups for random-looking names'. Description: 'Ten unfamiliar names looked up in ninety seconds; none resolved.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD4-16 on host WS-MKT-71: 0 process events, 0 network connections, 10 DNS queries between 2026-11-10T14:00:04+00:00 and 2026-11-10T14:01:25+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'lefj7853lpg9y' is long and random-looking (character entropy 3.55): lefj7853lpg9y.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'kuh2h4a8zjbx6' is long and random-looking (character entropy 3.55): kuh2h4a8zjbx6.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '7o24zaw7m4tdy1c' is long and random-looking (character entropy 3.64): 7o24zaw7m4tdy1c.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'fisk3vl3dq6ahz' is long and random-looking (character entropy 3.66): fisk3vl3dq6ahz.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '1ht99walj07iqs' is long and random-looking (character entropy 3.66): 1ht99walj07iqs.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '23vmftpfiyk2d8k1l' is long and random-looking (character entropy 3.73): 23vmftpfiyk2d8k1l.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '0rtobtjrzjvmp3d' is long and random-looking (character entropy 3.51): 0rtobtjrzjvmp3d.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "10 lookups returned no address (DGA malware tries many names): lefj7853lpg9y.example, kuh2h4a8zjbx6.example, p1qruzh6zhznzznl.example, v50d7sx33y32mmu37.example, 7o24zaw7m4tdy1c.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1568.002 'Domain Generation Algorithms' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-16",
+  "severity": "medium",
+  "summary": "Host WS-MKT-71 generated a series of 10 failed DNS queries with high-entropy, random-looking labels within 90 seconds, as reported by the DNS sensor and analyzed via network logs.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a run of failed lookups for random-looking names on host WS-MKT-71 involving ten unfamiliar names looked up in ninety seconds where none resolved.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Network logs show 10 DNS queries between 2026-11-10T14:00:04+00:00 and 2026-11-10T14:01:25+00:00 with 0 process events and 0 network connections.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Specific domain labels such as lefj7853lpg9y, kuh2h4a8zjbx6, 7o24zaw7m4tdy1c, fisk3vl3dq6ahz, 1ht99walj07iqs, 23vmftpfiyk2d8k1l, and 0rtobtjrzjvmp3d exhibit high character entropy and random patterns.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8"
+    ]
+   },
+   {
+    "text": "All 10 lookups returned no address.",
+    "evidence_ids": [
+     "LN-9"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1568.002",
+    "name": "Domain Generation Algorithms",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-1",
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-6",
+     "LN-7",
+     "LN-8",
+     "LN-9",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-MKT-71 from the network to prevent potential command-and-control communication.",
+   "Collect memory and process artifacts from host WS-MKT-71 to identify the process responsible for generating the DNS queries.",
+   "Perform a network hunt across the enterprise for similar high-entropy or DGA-like DNS query patterns.",
+   "Tune network monitoring rules to alert on abnormal bursts of failed high-entropy DNS queries."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-MKT-71: 'Run of failed lookups for random-looking names'. Description: 'Ten unfamiliar names looked up in ninety seconds; none resolved.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD4-16 on host WS-MKT-71: 0 process events, 0 network connections, 10 DNS queries between 2026-11-10T14:00:04+00:00 and 2026-11-10T14:01:25+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'lefj7853lpg9y' is long and random-looking (character entropy 3.55): lefj7853lpg9y.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'kuh2h4a8zjbx6' is long and random-looking (character entropy 3.55): kuh2h4a8zjbx6.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '7o24zaw7m4tdy1c' is long and random-looking (character entropy 3.64): 7o24zaw7m4tdy1c.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'fisk3vl3dq6ahz' is long and random-looking (character entropy 3.66): fisk3vl3dq6ahz.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '1ht99walj07iqs' is long and random-looking (character entropy 3.66): 1ht99walj07iqs.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '23vmftpfiyk2d8k1l' is long and random-looking (character entropy 3.73): 23vmftpfiyk2d8k1l.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label '0rtobtjrzjvmp3d' is long and random-looking (character entropy 3.51): 0rtobtjrzjvmp3d.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "10 lookups returned no address (DGA malware tries many names): lefj7853lpg9y.example, kuh2h4a8zjbx6.example, p1qruzh6zhznzznl.example, v50d7sx33y32mmu37.example, 7o24zaw7m4tdy1c.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1568.002 'Domain Generation Algorithms' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped as no file is included in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze the 10 DNS queries for WS-MKT-71 that failed within 90 seconds, checking for DGA characteristics, entropy, query frequency, and patterns."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review findings from log_network_analyst, check historical alerts, and map to MITRE ATT&CK techniques."
+  }
+ ],
+ "draft_severities": [
+  "medium"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "medium",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "LN-9",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 10,
+  "cached_calls": 0,
+  "tool_calls": 18,
+  "input_tokens": 26691,
+  "output_tokens": 2325,
+  "thinking_tokens": 0,
+  "total_tokens": 29016,
+  "estimated_cost_usd": 0.0138198,
+  "wall_time_s": 52.819,
+  "rate_limit_wait_s": 39.28,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1992,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

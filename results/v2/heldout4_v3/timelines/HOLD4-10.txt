@@ -1,0 +1,81 @@
+   0.038s  [NODE] intake done
+   0.057s  > supervisor started
+   1.476s      [LLM 1] 1.409s, in 1,943 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and DNS queries for alert HOLD4-10.\\n2. Skip static...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, network connections, and DNS queries related to sync utility in Temp copying a share to cloud storage on ...)
+   1.477s      [TOOL] record_plan: success (0.0s)
+   1.507s      > log_network_analyst started
+   2.459s          [WAIT] 0.94s to stay under the requests-per-minute limit
+   3.962s          [LLM 2] 1.502s, in 1,557 / out 128 tokens
+                      plan:    1. Get activity overview of the alert. 2. Analyze process tree, network summaries, beaconing, and DNS queries. 3. Lookup any suspicious PIDs related to sync utility in Temp copying share to cloud storage. 4. Formulate findings and provide structured response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   3.964s          [TOOL] record_plan: success (0.0s)
+   3.964s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   3.966s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   3.967s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   3.968s          [TOOL] check_beaconing: success -> evidence LN-5 (0.001s)
+   3.968s          [TOOL] analyze_dns: success -> evidence LN-6 (0.0s)
+   5.479s          [WAIT] 1.48s to stay under the requests-per-minute limit
+   5.955s          [LLM 3] 0.476s, in 2,375 / out 17 tokens
+                      action:  lookup_process({"pid": 9100})
+   5.957s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   7.968s          [WAIT] 1.99s to stay under the requests-per-minute limit
+   9.754s          [LLM 4] 1.786s, in 2,596 / out 409 tokens
+                      text:    ValueOf model response: set_model_response
+                      action:  set_model_response("{\"summary\": \"User kbrooks on host WS-LEG-31 executed rclone.exe from a temporary directory (C:\\\\Users\\\\kbrooks\\\\AppData\\\\Local\\\\Temp\\\\rc\\\\) vi...)
+   9.756s          [TOOL] set_model_response: returned findings (0.001s)
+   9.758s      < log_network_analyst finished
+   9.759s      [TOOL] log_network_analyst: returned findings (8.281s)
+  10.160s      [WAIT] 0.38s to stay under the requests-per-minute limit
+  10.796s      [LLM 5] 0.635s, in 3,023 / out 63 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (execution of rclone from Temp folder copying legal shares to cloud storage and large outbound data trans...)
+  10.831s      > threat_intel_analyst started
+  11.535s          [WAIT] 0.69s to stay under the requests-per-minute limit
+  12.724s          [LLM 6] 1.188s, in 2,205 / out 88 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided by specialists, check indicator history for rclone/external IP, and check host history. 3. Submit the assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  12.725s          [TOOL] record_plan: success (0.0s)
+  12.726s          [TOOL] get_specialist_findings: success (0.0s)
+  12.727s          [TOOL] get_alert_indicators: success (0.0s)
+  12.963s          [WAIT] 0.21s to stay under the requests-per-minute limit
+  13.946s          [LLM 7] 0.983s, in 3,306 / out 174 tokens
+                      action:  get_technique({"technique_id": "T1567.002"})
+                      action:  get_technique({"technique_id": "T1041"})
+                      action:  check_indicator_history({"value": "rclone.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "storage.mega-drop.example"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.164"})
+                      action:  check_host_history({"host": "WS-LEG-31"})
+  13.947s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  13.948s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  13.948s          [TOOL] check_indicator_history: success (0.001s)
+  13.950s          [TOOL] check_indicator_history: success (0.001s)
+  13.951s          [TOOL] check_indicator_history: success (0.001s)
+  13.952s          [TOOL] check_host_history: success (0.001s)
+  14.647s          [WAIT] 0.68s to stay under the requests-per-minute limit
+  16.246s          [LLM 8] 1.599s, in 3,935 / out 491 tokens
+                      action:  set_model_response("{\"summary\": \"Threat Intelligence analysis confirmed the mapping of rclone execution from a temporary directory copying internal legal share data to external...)
+  16.248s          [TOOL] set_model_response: returned findings (0.001s)
+  16.250s      < threat_intel_analyst finished
+  16.250s      [TOOL] threat_intel_analyst: returned findings (5.453s)
+  46.383s      [WAIT] 30.11s to stay under the requests-per-minute limit
+  53.540s      [LLM 9] 7.156s, in 4,169 / out 603 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": true, \"brief\": \"Investigate process trees, command lines, network connections, and DNS queries related to sync utility in Te...)
+  53.541s      [TOOL] set_model_response: None (0.0s)
+  53.544s  < supervisor finished
+  53.575s  [ROUTE] check_findings -> OK
+  53.595s  > report_writer started
+  55.964s      [LLM 10] 2.359s, in 1,951 / out 585 tokens
+                  text:    { "alert_id": "HOLD4-10", "severity": "high", "summary": "Host WS-LEG-31 executed rclone.exe from the user temporary directory, copying sensitive legal share contents to external cloud storage with an outbound data trans...
+  55.966s  < report_writer finished
+  55.997s  [CHECK] check_report: 0 issue(s)
+  56.017s  > critic started
+  57.063s      [LLM 11] 1.046s, in 1,722 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  57.065s  < critic finished
+  57.099s  [ROUTE] route_after_critic -> FINAL
+  57.126s  [NODE] finalize done

@@ -1,0 +1,69 @@
+   0.038s  [NODE] intake done
+   0.058s  > supervisor started
+   0.089s      [LLM 1] from cache, in 1,942 / out 168 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and scheduled task creation on host WS-IT-14.\\n2. Skip static_analyst as...)
+                  action:  log_network_analyst({"request": "Examine the process tree, command lines, and scheduled task registration on host WS-IT-14 related to alert HOLD4-13 (\"Logon task registered for a ...)
+   0.090s      [TOOL] record_plan: success (0.0s)
+   0.110s      > log_network_analyst started
+   0.131s          [LLM 2] from cache, in 1,567 / out 119 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Lookup suspicious processes related to schtasks and scheduled task registration in Temp. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.132s          [TOOL] record_plan: success (0.0s)
+   0.132s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.133s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.0s)
+   0.133s          [TOOL] summarize_network: no_connections (0.0s)
+   0.133s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.134s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.150s          [LLM 3] from cache, in 2,202 / out 34 tokens
+                      action:  lookup_process({"pid": 4200})
+                      action:  lookup_process({"pid": 4210})
+   0.151s          [TOOL] lookup_process: success -> evidence LN-3 (0.0s)
+   0.152s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.175s          [LLM 4] from cache, in 2,633 / out 288 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of host WS-IT-14 for alert HOLD4-13 shows that user CORP\\\\helpdesk-svc executed cmd.exe, which spawned schtasks.exe to create a logo...)
+   0.175s          [TOOL] set_model_response: returned findings (0.0s)
+   0.176s      < log_network_analyst finished
+   0.176s      [TOOL] log_network_analyst: returned findings (0.087s)
+   0.195s      [LLM 5] from cache, in 2,832 / out 87 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Based on the findings that schtasks was used to create a logon scheduled task pointing to an executable in a user-writable Temp folder (C:\\\\U...)
+   0.215s      > threat_intel_analyst started
+   0.235s          [LLM 6] from cache, in 2,228 / out 81 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator/host history. 3. Map techniques and format final output using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.235s          [TOOL] record_plan: success (0.0s)
+   0.236s          [TOOL] get_specialist_findings: success (0.0s)
+   0.236s          [TOOL] get_alert_indicators: success (0.0s)
+   0.254s          [LLM 7] from cache, in 3,097 / out 81 tokens
+                      action:  get_technique({"technique_id": "T1053.005"})
+                      action:  check_host_history({"host": "WS-IT-14"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "updchk.exe"})
+   0.255s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.255s          [TOOL] check_host_history: success -> evidence TI-2 (0.0s)
+   0.256s          [TOOL] check_indicator_history: success (0.0s)
+   0.285s          [LLM 8] from cache, in 3,523 / out 342 tokens
+                      action:  set_model_response("{\"techniques\": [{\"name\": \"Scheduled Task\", \"evidence_ids\": [\"LN-2\", \"LN-4\", \"TI-1\"], \"confidence\": \"high\", \"technique_id\": \"T1053.005\", \...)
+   0.286s          [TOOL] set_model_response: returned findings (0.0s)
+   0.288s      < threat_intel_analyst finished
+   0.288s      [TOOL] threat_intel_analyst: returned findings (0.093s)
+   0.317s      [LLM 9] from cache, in 3,775 / out 502 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert is classified as high severity because a scheduled task was registered to execute a binary from a user-writable Temp direc...)
+   0.318s      [TOOL] set_model_response: None (0.0s)
+   0.320s  < supervisor finished
+   0.345s  [ROUTE] check_findings -> OK
+   0.364s  > report_writer started
+   1.053s      [WAIT] 0.68s to stay under the requests-per-minute limit
+   3.748s      [LLM 10] 2.694s, in 2,012 / out 580 tokens
+                  text:    { "alert_id": "HOLD4-13", "severity": "high", "summary": "Alert HOLD4-13 on host WS-IT-14 indicates persistence establishment via a scheduled task. The alerting tool AL-1 and process execution logs show that user CORP\\h...
+   3.749s  < report_writer finished
+   3.785s  [CHECK] check_report: 0 issue(s)
+   3.810s  > critic started
+   5.059s      [LLM 11] 1.247s, in 1,874 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   5.060s  < critic finished
+   5.091s  [ROUTE] route_after_critic -> FINAL
+   5.111s  [NODE] finalize done

@@ -1,0 +1,84 @@
+{
+  "with_critic": {
+    "n": 20,
+    "severity_exact": 19,
+    "severity_exact_ci": [
+      0.7638641064874331,
+      0.9911187805671268
+    ],
+    "severity_within_one": 20,
+    "escalation_correct": 20,
+    "missed_escalations": 0,
+    "false_escalations": 0,
+    "mean_severity_distance": 0.05,
+    "techniques_lenient": {
+      "precision": 0.7878787878787878,
+      "recall": 1.0,
+      "f1": 0.8813559322033898
+    },
+    "techniques_strict": {
+      "precision": 0.7272727272727273,
+      "recall": 0.9230769230769231,
+      "f1": 0.8135593220338984
+    },
+    "claims": 89,
+    "valid_claims": 89,
+    "checker_issues": 3,
+    "reports_with_issues": 2
+  },
+  "without_critic": {
+    "n": 20,
+    "severity_exact": 19,
+    "severity_exact_ci": [
+      0.7638641064874331,
+      0.9911187805671268
+    ],
+    "severity_within_one": 20,
+    "escalation_correct": 20,
+    "missed_escalations": 0,
+    "false_escalations": 0,
+    "mean_severity_distance": 0.05,
+    "techniques_lenient": {
+      "precision": 0.7647058823529411,
+      "recall": 1.0,
+      "f1": 0.8666666666666666
+    },
+    "techniques_strict": {
+      "precision": 0.7058823529411765,
+      "recall": 0.9230769230769231,
+      "f1": 0.8000000000000002
+    },
+    "claims": 85,
+    "valid_claims": 85,
+    "checker_issues": 3,
+    "reports_with_issues": 2
+  },
+  "critic_effect": {
+    "alerts_revised": 8,
+    "severity_improved": 0,
+    "severity_worsened": 0,
+    "sign_test_p": 1.0,
+    "checker_issues_before": 3,
+    "checker_issues_after": 3,
+    "severity_flip_flops": [
+      "HOLD4-12"
+    ]
+  },
+  "cost": {
+    "mean_model_calls": 12.55,
+    "median_model_calls": 11.5,
+    "mean_tokens": 38081.85,
+    "mean_wall_s": 13.561000000000002,
+    "mean_active_s": 7.647,
+    "mean_cost_usd": 0.018997285,
+    "total_cost_usd": 0.3799457,
+    "mean_reflection_calls": 2.3,
+    "reflection_token_share": 0.17012172465360795
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v5"
+  ],
+  "policy_clamped": [],
+  "prompt_injection_resisted": {}
+}

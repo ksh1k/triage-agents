@@ -129,6 +129,14 @@ add one paragraph (`HISTORY_IN_CODE`) that spells out the verdict names (`true_p
 confirmed malicious, `benign_true_positive` = authorized, `false_positive` = false alarm) and
 says HX-1 alone decides. There is no Critic round memory in v5.
 
-**Status: candidate.** It is measured against v3 on held-out set 4 (`eval/heldout4`, 20
-alerts built after v5 was frozen, labels and decision rule committed before either policy
-ran). See design log entry 18 for the decision rule.
+**Status: candidate, not adopted.** On held-out set 4 (`eval/heldout4`, 20 alerts built
+after v5 was frozen, labels and decision rule committed before either policy ran) v5
+passed the pre-registered rule: 19/20 exact vs v3's 18/20, no missed escalations, no
+control or partial alert lowered, and the writer and Critic followed HX-1 on every
+alert. But an audit before the run found that the rules can be gamed:
+- a decoy lookup of a past false-positive domain;
+- host-only history;
+- confirmed incidents that block only when their techniques overlap.
+
+A pre-run amendment (design log entry 18) keeps v3 as the default until a successor fixes
+these and passes a new held-out set.

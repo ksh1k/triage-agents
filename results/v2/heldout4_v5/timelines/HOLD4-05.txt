@@ -1,0 +1,83 @@
+   0.039s  [NODE] intake done
+   0.058s  > supervisor started
+   0.079s      [LLM 1] from cache, in 1,936 / out 152 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and network/discovery activity on host WS-IT-14.\\n2. Skip static_analyst...)
+                  action:  log_network_analyst({"request": "Investigate process tree, command lines, and any account/network discovery commands executed on host WS-IT-14 for alert HOLD4-05."})
+   0.079s      [TOOL] record_plan: success (0.0s)
+   0.100s      > log_network_analyst started
+   0.128s          [LLM 2] from cache, in 1,547 / out 119 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up specific PIDs if suspicious processes or command lines are found. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.129s          [TOOL] record_plan: success (0.0s)
+   0.129s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.130s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.0s)
+   0.130s          [TOOL] summarize_network: no_connections (0.0s)
+   0.130s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.131s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.148s          [LLM 3] from cache, in 2,249 / out 34 tokens
+                      action:  lookup_process({"pid": 3900})
+                      action:  lookup_process({"pid": 3910})
+   0.149s          [TOOL] lookup_process: success -> evidence LN-3 (0.0s)
+   0.150s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.168s          [LLM 4] from cache, in 2,713 / out 339 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"IT administrators or helpdesk personnel often run local inventory or diagnostic scripts (`inventory.cmd`) containing standard disc...)
+   0.169s          [TOOL] set_model_response: returned findings (0.0s)
+   0.169s      < log_network_analyst finished
+   0.170s      [TOOL] log_network_analyst: returned findings (0.09s)
+   0.187s      [LLM 5] from cache, in 2,814 / out 53 tokens
+                  action:  threat_intel_analyst({"request": "Map the log analysis findings (discovery commands executed via batch script on host WS-IT-14) to MITRE ATT&CK techniques and check past-alert histo...)
+   0.208s      > threat_intel_analyst started
+   0.224s          [LLM 6] from cache, in 2,195 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and host history, and look up techniques for any hints provided by specialists. 3. Submit the assessment via set_model_response.
+                      action:  get_specialist_findings({})
+   0.225s          [TOOL] record_plan: success (0.0s)
+   0.225s          [TOOL] get_specialist_findings: success (0.0s)
+   0.248s          [LLM 7] from cache, in 3,041 / out 12 tokens
+                      action:  get_alert_indicators({})
+   0.249s          [TOOL] get_alert_indicators: success (0.0s)
+   0.267s          [LLM 8] from cache, in 3,083 / out 119 tokens
+                      action:  check_host_history({"host": "WS-IT-14"})
+                      action:  get_technique({"technique_id": "T1016"})
+                      action:  get_technique({"technique_id": "T1033"})
+                      action:  get_technique({"technique_id": "T1082"})
+                      action:  get_technique({"technique_id": "T1087"})
+   0.269s          [TOOL] check_host_history: success -> evidence TI-1 (0.0s)
+   0.269s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.269s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+   0.270s          [TOOL] get_technique: success -> evidence TI-4 (0.0s)
+   0.270s          [TOOL] get_technique: success -> evidence TI-5 (0.0s)
+   0.288s          [LLM 9] from cache, in 4,060 / out 104 tokens
+                      action:  check_technique_history({"technique_id": "T1016"})
+                      action:  check_technique_history({"technique_id": "T1033"})
+                      action:  check_technique_history({"technique_id": "T1082"})
+                      action:  check_technique_history({"technique_id": "T1087"})
+   0.289s          [TOOL] check_technique_history: success -> evidence TI-6 (0.001s)
+   0.289s          [TOOL] check_technique_history: success -> evidence TI-7 (0.0s)
+   0.290s          [TOOL] check_technique_history: success (0.0s)
+   0.290s          [TOOL] check_technique_history: success -> evidence TI-8 (0.0s)
+   0.307s          [LLM 10] from cache, in 4,688 / out 514 tokens
+                      action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"LN-2\", \"TI-2\"], \"technique_id\": \"T1016\", \"confidence\": \"high\", \"name\": \"System Network Configuration Disc...)
+   0.308s          [TOOL] set_model_response: returned findings (0.0s)
+   0.309s      < threat_intel_analyst finished
+   0.309s      [TOOL] threat_intel_analyst: returned findings (0.121s)
+   0.327s      [LLM 11] from cache, in 4,049 / out 821 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert describes a burst of account and network discovery commands (`whoami /all`, `net user /domain`, `ipconfig /all`, `systemin...)
+   0.328s      [TOOL] set_model_response: None (0.0s)
+   0.329s  < supervisor finished
+   0.350s  [ROUTE] check_findings -> OK
+   0.369s  > report_writer started
+   8.722s      [WAIT] 8.34s to stay under the requests-per-minute limit
+  11.570s      [LLM 12] 2.848s, in 2,566 / out 797 tokens
+                  text:    { "alert_id": "HOLD4-05", "severity": "low", "summary": "Alert HOLD4-05 on host WS-IT-14 reports a burst of account and system discovery commands executed by CORP\\helpdesk-svc via an inventory script (inventory.cmd). Hi...
+  11.572s  < report_writer finished
+  11.608s  [CHECK] check_report: 0 issue(s)
+  11.632s  > critic started
+  13.151s      [LLM 13] 1.518s, in 2,228 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  13.153s  < critic finished
+  13.184s  [ROUTE] route_after_critic -> FINAL
+  13.204s  [NODE] finalize done

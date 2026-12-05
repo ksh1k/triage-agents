@@ -1,0 +1,75 @@
+   0.039s  [NODE] intake done
+   0.060s  > supervisor started
+   0.088s      [LLM 1] from cache, in 1,943 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and DNS queries for alert HOLD4-10.\\n2. Skip static...)
+                  action:  log_network_analyst({"request": "Investigate process trees, command lines, network connections, and DNS queries related to sync utility in Temp copying a share to cloud storage on ...)
+   0.089s      [TOOL] record_plan: success (0.0s)
+   0.116s      > log_network_analyst started
+   0.136s          [LLM 2] from cache, in 1,557 / out 128 tokens
+                      plan:    1. Get activity overview of the alert. 2. Analyze process tree, network summaries, beaconing, and DNS queries. 3. Lookup any suspicious PIDs related to sync utility in Temp copying share to cloud storage. 4. Formulate findings and provide structured response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.138s          [TOOL] record_plan: success (0.0s)
+   0.138s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.139s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.140s          [TOOL] summarize_network: success -> evidence LN-3, LN-4 (0.001s)
+   0.141s          [TOOL] check_beaconing: success -> evidence LN-5 (0.0s)
+   0.142s          [TOOL] analyze_dns: success -> evidence LN-6 (0.0s)
+   0.167s          [LLM 3] from cache, in 2,375 / out 17 tokens
+                      action:  lookup_process({"pid": 9100})
+   0.168s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   0.193s          [LLM 4] from cache, in 2,596 / out 409 tokens
+                      text:    ValueOf model response: set_model_response
+                      action:  set_model_response("{\"summary\": \"User kbrooks on host WS-LEG-31 executed rclone.exe from a temporary directory (C:\\\\Users\\\\kbrooks\\\\AppData\\\\Local\\\\Temp\\\\rc\\\\) vi...)
+   0.194s          [TOOL] set_model_response: returned findings (0.0s)
+   0.195s      < log_network_analyst finished
+   0.195s      [TOOL] log_network_analyst: returned findings (0.106s)
+   0.222s      [LLM 5] from cache, in 3,023 / out 63 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (execution of rclone from Temp folder copying legal shares to cloud storage and large outbound data trans...)
+   0.249s      > threat_intel_analyst started
+   0.267s          [LLM 6] from cache, in 2,205 / out 88 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Get techniques for hints provided by specialists, check indicator history for rclone/external IP, and check host history. 3. Submit the assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.267s          [TOOL] record_plan: success (0.0s)
+   0.268s          [TOOL] get_specialist_findings: success (0.0s)
+   0.268s          [TOOL] get_alert_indicators: success (0.0s)
+   0.294s          [LLM 7] from cache, in 3,306 / out 174 tokens
+                      action:  get_technique({"technique_id": "T1567.002"})
+                      action:  get_technique({"technique_id": "T1041"})
+                      action:  check_indicator_history({"value": "rclone.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "storage.mega-drop.example"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.164"})
+                      action:  check_host_history({"host": "WS-LEG-31"})
+   0.294s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.295s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.295s          [TOOL] check_indicator_history: success (0.0s)
+   0.296s          [TOOL] check_indicator_history: success (0.0s)
+   0.296s          [TOOL] check_indicator_history: success (0.0s)
+   0.297s          [TOOL] check_host_history: success (0.0s)
+   0.317s          [LLM 8] from cache, in 3,935 / out 491 tokens
+                      action:  set_model_response("{\"summary\": \"Threat Intelligence analysis confirmed the mapping of rclone execution from a temporary directory copying internal legal share data to external...)
+   0.318s          [TOOL] set_model_response: returned findings (0.0s)
+   0.319s      < threat_intel_analyst finished
+   0.319s      [TOOL] threat_intel_analyst: returned findings (0.096s)
+   0.343s      [LLM 9] from cache, in 4,169 / out 603 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": true, \"brief\": \"Investigate process trees, command lines, network connections, and DNS queries related to sync utility in Te...)
+   0.344s      [TOOL] set_model_response: None (0.0s)
+   0.346s  < supervisor finished
+   0.367s  [ROUTE] check_findings -> OK
+   0.387s  > report_writer started
+   5.012s      [WAIT] 4.62s to stay under the requests-per-minute limit
+   7.305s      [LLM 10] 2.292s, in 2,148 / out 531 tokens
+                  text:    { "alert_id": "HOLD4-10", "severity": "high", "summary": "Alert HOLD4-10 on host WS-LEG-31 indicates data exfiltration involving rclone.exe executed from a user-writable temporary directory.", "claims": [ { "text": "The ...
+   7.307s  < report_writer finished
+   7.344s  [CHECK] check_report: 0 issue(s)
+   7.365s  > critic started
+  15.283s      [WAIT] 7.91s to stay under the requests-per-minute limit
+  16.893s      [LLM 11] 1.61s, in 1,865 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  16.895s  < critic finished
+  16.928s  [ROUTE] route_after_critic -> FINAL
+  16.948s  [NODE] finalize done

@@ -1,0 +1,343 @@
+{
+ "alert_id": "HOLD4-01",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-01",
+  "severity": "informational",
+  "summary": "Alert HOLD4-01 on host WS-RT-12 reports a per-user program (opsync.exe) connecting outbound via HTTPS at regular intervals to sync.rt-c2lab.example (198.51.100.212:443). Threat intelligence matches this activity to past alert PA-2026-1126, which is an authorized benign true positive from a Q4 red-team exercise under scope letter RT-2026-11.",
+  "claims": [
+   {
+    "text": "The alerting tool reported regular HTTPS connections from a program in the user profile on host WS-RT-12.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process opsync.exe (PID 6100) running from C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\ was launched by explorer.exe under user CORP\\redteam-op5.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Process opsync.exe established 11 regular external network connections to 198.51.100.212:443 (sync.rt-c2lab.example) with an average interval of 59.63 seconds and interval coefficient of variation of 0.028.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The domain sync.rt-c2lab.example, IP 198.51.100.212, and host WS-RT-12 matched past alert PA-2026-1126, classified as a benign true positive associated with an authorized Q4 red-team exercise.",
+    "evidence_ids": [
+     "TI-3",
+     "TI-4",
+     "TI-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm that the Q4 red-team exercise scope letter RT-2026-11 is still active for host WS-RT-12.",
+   "Verify with the red-team operations lead that opsync.exe is part of the approved tooling.",
+   "Close alert HOLD4-01 as a benign true positive matching past authorized activity if scope is confirmed."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-RT-12: 'Per-user program connects out at a fixed interval'. Description: 'Regular HTTPS connections from a program in the user profile.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\opsync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\redteam-op5; command line 'C:\\\\Users\\\\redteam-op5\\\\AppData\\\\Local\\\\Programs\\\\opsync\\\\opsync.exe'; 11 connections to 198.51.100.212:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "11 connections to 1 external destination(s): 198.51.100.212:443 (sync.rt-c2lab.example) x11 from pid [6100]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 11 connections to 198.51.100.212:443 (sync.rt-c2lab.example) every 59.63 s on average, interval CV 0.028, bytes-sent CV 0.196",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'sync.rt-c2lab.example' seen in 1 past alert(s): PA-2026-1126 (benign_true_positive, low): Red-team exercise: HTTPS beacon from an operator workstation",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "ip '198.51.100.212' seen in 1 past alert(s): PA-2026-1126 (benign_true_positive, low): Red-team exercise: HTTPS beacon from an operator workstation",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-5",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host WS-RT-12 had 1 past alert(s): PA-2026-1126 (benign_true_positive, low): Red-team exercise: HTTPS beacon from an operator workstation",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-01",
+  "severity": "informational",
+  "summary": "Alert HOLD4-01 on host WS-RT-12 reports a per-user program (opsync.exe) connecting outbound via HTTPS at regular intervals to sync.rt-c2lab.example (198.51.100.212:443). Threat intelligence matches this activity to past alert PA-2026-1126, which is an authorized benign true positive from a Q4 red-team exercise under scope letter RT-2026-11.",
+  "claims": [
+   {
+    "text": "The alerting tool reported regular HTTPS connections from a program in the user profile on host WS-RT-12.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process opsync.exe (PID 6100) running from C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\ was launched by explorer.exe under user CORP\\redteam-op5.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Process opsync.exe established 11 regular external network connections to 198.51.100.212:443 (sync.rt-c2lab.example) with an average interval of 59.63 seconds and interval coefficient of variation of 0.028.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The domain sync.rt-c2lab.example, IP 198.51.100.212, and host WS-RT-12 matched past alert PA-2026-1126, classified as a benign true positive associated with an authorized Q4 red-team exercise.",
+    "evidence_ids": [
+     "TI-3",
+     "TI-4",
+     "TI-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm that the Q4 red-team exercise scope letter RT-2026-11 is still active for host WS-RT-12.",
+   "Verify with the red-team operations lead that opsync.exe is part of the approved tooling.",
+   "Close alert HOLD4-01 as a benign true positive matching past authorized activity if scope is confirmed."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-RT-12: 'Per-user program connects out at a fixed interval'. Description: 'Regular HTTPS connections from a program in the user profile.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\opsync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\redteam-op5; command line 'C:\\\\Users\\\\redteam-op5\\\\AppData\\\\Local\\\\Programs\\\\opsync\\\\opsync.exe'; 11 connections to 198.51.100.212:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "11 connections to 1 external destination(s): 198.51.100.212:443 (sync.rt-c2lab.example) x11 from pid [6100]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 11 connections to 198.51.100.212:443 (sync.rt-c2lab.example) every 59.63 s on average, interval CV 0.028, bytes-sent CV 0.196",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "domain 'sync.rt-c2lab.example' seen in 1 past alert(s): PA-2026-1126 (benign_true_positive, low): Red-team exercise: HTTPS beacon from an operator workstation",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-4",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "ip '198.51.100.212' seen in 1 past alert(s): PA-2026-1126 (benign_true_positive, low): Red-team exercise: HTTPS beacon from an operator workstation",
+    "tags": [
+     "past_authorized_activity"
+    ]
+   },
+   {
+    "id": "TI-5",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host WS-RT-12 had 1 past alert(s): PA-2026-1126 (benign_true_positive, low): Red-team exercise: HTTPS beacon from an operator workstation",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of file (skipped; no file provided)."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events, command lines, network connections, and beaconing for host WS-RT-12 mentioned in alert HOLD4-01."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to MITRE ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "informational"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "informational",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4",
+  "TI-5"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 11,
+  "cached_calls": 0,
+  "tool_calls": 22,
+  "input_tokens": 30317,
+  "output_tokens": 3165,
+  "thinking_tokens": 0,
+  "total_tokens": 33482,
+  "estimated_cost_usd": 0.017007599999999998,
+  "wall_time_s": 26160.177,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 2043,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

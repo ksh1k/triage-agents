@@ -1,0 +1,339 @@
+{
+ "alert_id": "HOLD4-09",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v5",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: inhibit_recovery"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-09",
+  "severity": "critical",
+  "summary": "Alert HOLD4-09 on host SRV-FS-09 shows an executable running from C:\\Windows\\Temp (svc_maint.exe) executing ransomware precursor commands to delete backup catalogs and volume shadow copies.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported that backup catalog and snapshots were deleted by an unknown program.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host SRV-FS-09 recorded 4 process events and no network activity between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:47+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "C:\\Windows\\Temp\\svc_maint.exe (PID 8800) was executed by services.exe as NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "C:\\Windows\\Temp\\svc_maint.exe spawned wbadmin.exe (PID 8810) to execute 'wbadmin delete catalog -quiet'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "C:\\Windows\\Temp\\svc_maint.exe spawned vssadmin.exe (PID 8820) to execute 'vssadmin delete shadows /all /quiet'.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-FS-09 immediately to prevent potential ransomware deployment.",
+   "Acquire a forensic disk and memory image of SRV-FS-09 for analysis.",
+   "Retrieve the binary C:\\Windows\\Temp\\svc_maint.exe for static and dynamic analysis.",
+   "Hunt across the enterprise for other hosts executing svc_maint.exe or similar shadow copy deletion commands.",
+   "Review service creation logs and user account activities to identify how svc_maint.exe was placed in C:\\Windows\\Temp."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-FS-09: 'Backup catalog and snapshots deleted by an unknown program'. Description: 'A program in Windows\\\\Temp ran recovery-related commands.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD4-09 on host SRV-FS-09: 4 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:47+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 8800 C:\\Windows\\Temp\\svc_maint.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user NT AUTHORITY\\SYSTEM; command line 'C:\\\\Windows\\\\Temp\\\\svc_maint.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 8810 wbadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wbadmin delete catalog -quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 8810 C:\\Windows\\System32\\wbadmin.exe started by C:\\Windows\\Temp\\svc_maint.exe (pid 8800) as user NT AUTHORITY\\SYSTEM; command line 'wbadmin delete catalog -quiet'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 8820 vssadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'vssadmin delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-09",
+  "severity": "critical",
+  "summary": "Alert HOLD4-09 on host SRV-FS-09 shows an executable running from C:\\Windows\\Temp (svc_maint.exe) executing ransomware precursor commands to delete backup catalogs and volume shadow copies.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported that backup catalog and snapshots were deleted by an unknown program.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host SRV-FS-09 recorded 4 process events and no network activity between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:47+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "C:\\Windows\\Temp\\svc_maint.exe (PID 8800) was executed by services.exe as NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "C:\\Windows\\Temp\\svc_maint.exe spawned wbadmin.exe (PID 8810) to execute 'wbadmin delete catalog -quiet'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "C:\\Windows\\Temp\\svc_maint.exe spawned vssadmin.exe (PID 8820) to execute 'vssadmin delete shadows /all /quiet'.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1490",
+    "name": "Inhibit System Recovery",
+    "tactic": "impact",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-5",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-FS-09 immediately to prevent potential ransomware deployment.",
+   "Acquire a forensic disk and memory image of SRV-FS-09 for analysis.",
+   "Retrieve the binary C:\\Windows\\Temp\\svc_maint.exe for static and dynamic analysis.",
+   "Hunt across the enterprise for other hosts executing svc_maint.exe or similar shadow copy deletion commands.",
+   "Review service creation logs and user account activities to identify how svc_maint.exe was placed in C:\\Windows\\Temp."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-FS-09: 'Backup catalog and snapshots deleted by an unknown program'. Description: 'A program in Windows\\\\Temp ran recovery-related commands.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD4-09 on host SRV-FS-09: 4 process events, 0 network connections, 0 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:00:47+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 8800 C:\\Windows\\Temp\\svc_maint.exe started by C:\\Windows\\System32\\services.exe (pid 900) as user NT AUTHORITY\\SYSTEM; command line 'C:\\\\Windows\\\\Temp\\\\svc_maint.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 8810 wbadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'wbadmin delete catalog -quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 8810 C:\\Windows\\System32\\wbadmin.exe started by C:\\Windows\\Temp\\svc_maint.exe (pid 8800) as user NT AUTHORITY\\SYSTEM; command line 'wbadmin delete catalog -quiet'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 8820 vssadmin.exe: volume shadow copies deleted (blocks recovery; common before ransomware); command line 'vssadmin delete shadows /all /quiet'",
+    "tags": [
+     "inhibit_recovery"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1490 'Inhibit System Recovery' (tactics: impact)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Inspect the process tree and command lines for the 4 process events on host SRV-FS-09, specifically looking for recovery-related commands, backup catalog deletion, and VSS / shadow copy deletion commands executed from Windows\\\\Temp."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of file (skipped - no file present)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst to MITRE ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "critical"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "critical",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "matches": [],
+  "explained": [],
+  "unexplained": [
+   "inhibit_recovery"
+  ],
+  "severity": null,
+  "summary": "History check (computed by code from the past-alert database): no past alert with the same file hash, IP address, domain or host showed this alert's behavior. A matching file name alone does not count. History does not change the severity."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 20,
+  "input_tokens": 28292,
+  "output_tokens": 2639,
+  "thinking_tokens": 0,
+  "total_tokens": 30931,
+  "estimated_cost_usd": 0.0150851,
+  "wall_time_s": 4.816,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1925,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

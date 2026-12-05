@@ -151,8 +151,10 @@ def main() -> None:
               **json.loads((ROOT / "eval" / "heldout2" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout3" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout4" / "labels.json").read_text())}
-    lines = ["# Severity policy: v1 to v4", "",
-             "Five sets, in order of how independent they are: **held-out set 3** (20 alerts, created after the "
+    lines = ["# Severity policy: v1 to v5", "",
+             "Six sets, in order of how independent they are: **held-out set 4** (20 alerts, created after the "
+             "candidate v5 was frozen, labeled, checked by a second blind labeler and given a decision rule before v3 "
+             "or v5 ran: the test of v5), **held-out set 3** (20 alerts, created after the "
              "candidate v4 was written, labeled and given a decision rule before v3 or v4 ran: the test of v4), "
              "**held-out set 2** (20 alerts, created after v3 became "
              "the default and labeled before v1 or v3 ran: the cleanest test of v1 vs v3), the **fresh set** (9 alerts, created "
@@ -183,6 +185,31 @@ def main() -> None:
               "ceiling, which is where showing the ceiling (v2) caused anchoring. Small n: treat differences of one "
               "or two alerts as directional.", "",
               "## What we concluded", "",
+              "- **v5 passed the pre-registered rule, but v3 stays the default** (held-out set 4). v5 got 19/20 exact, "
+              "v3 18/20; both had 0 missed and 0 false escalations, and v5 rated no control or partial alert below its "
+              "label. The only difference is HOLD4-01, an authorized red-team beacon: v3 found the authorization but "
+              "went one level too low (informational instead of \"low, verify\"); v5's code ruling said low. Paired by "
+              "alert that is 1 win to 0 (p = 1.00): directional only. Before the runs, a blind code audit showed the "
+              "v5 rules can be gamed (a decoy lookup of a domain once closed as a false positive forces informational; "
+              "one past false positive on a host clears that behavior there for good; a confirmed incident filed under "
+              "other techniques doesn't block). A dated amendment (design-decisions entry 18) says a pass does not "
+              "make v5 the default; the holes get fixed in a successor tested on a new set.",
+              "- **The code ruling was followed end to end.** The history check made a ruling on exactly the 6 conflict "
+              "alerts and on nothing else. The writer and Critic followed it every time: `finalize` never had to force "
+              "a level. Conflict subset: v5 6/6, v3 5/6. This is the part a successor keeps.",
+              "- **Old prompt text still fights the code.** HOLD4-12 (control: only the file name matches an "
+              "authorized tool) ended right, high, but v5's Critic first asked for low, citing the file-name match and "
+              "the policy sentence that authorized activity for the same behavior is low, although HX-1 said a file "
+              "name alone does not count. The writer complied; next round both the code checker and the Critic "
+              "flagged the low draft, and it went back to high. The policy text still describes the history rule the "
+              "code now owns, and should stop doing so.",
+              "- **Both versions missed HOLD4-10 the same way** (rclone copying a legal share to cloud storage, labeled "
+              "critical, rated high). v5 replays v3's specialist calls from the cache, so they saw the same evidence. "
+              "Same lesson as HOLD2-04: the code ceiling caps severity but never raises it.",
+              "- **What set 4 does not show.** A no-model sweep before the runs found the code ruling matches all 6 "
+              "conflict labels if the specialists gather the expected evidence, so the set tests that the live "
+              "pipeline produces that evidence and obeys the ruling. It contains none of the audit's tricks, so a "
+              "clean result says nothing about how easily the rules can be gamed.",
               "- **v4 was not adopted; v3 stays the default** (held-out set 3, labels and decision rule committed "
               "before either ran). v3 got 18/20 exact with 0 missed escalations; v4 got 17/20 with 1 missed escalation "
               "(control HOLD3-10, labeled high, rated informational). All three pre-registered conditions failed. "
@@ -205,7 +232,8 @@ def main() -> None:
               "from the first draft) and 1 one-level-lenient (HOLD3-01). But HOLD3-10 and HOLD3-14 were right partly "
               "because the loop ran out of rounds: in both, v3's last Critic request asked for the wrong level. The "
               "next fix is in code, not wording: tag host-history matches, and count a history match as the same "
-              "behavior only when the past alert's categories overlap the new evidence. That needs its own new set.",
+              "behavior only when the past alert's categories overlap the new evidence. That needs its own new set "
+              "(done as v5: see the first points).",
               "- **On 20 unseen alerts, v3 beat v1** (held-out set 2, labels committed before either ran): exact "
               "severity 13/20 -> 17/20, false escalations 3 -> 1, mean severity error 0.45 -> 0.20 levels, errors that "
               "were too severe 6 -> 1. Paired by alert, v3 was right where v1 was wrong on 5 alerts and the reverse on "
@@ -224,7 +252,7 @@ def main() -> None:
               "not a measurement) still ended at high: the Critic flip-flops. Shown \"high\" it cites the "
               "authorization; shown \"low\" it cites the beacon. The policy text lists both rules without saying which "
               "wins, and the Critic doesn't see its own previous requests. Policy v4 added both (a precedence line and "
-              "round memory) and lost to v3 on held-out set 3: see the first points above.",
+              "round memory) and lost to v3 on held-out set 3: see the v4 points above.",
               "- **v1's over-escalation came from the rubric**, not randomness: it said a past confirmed incident "
               "plus strong signals means critical. v2/v3 say severity is impact; history raises confidence.",
               "- **v2 fixed over-escalation of malicious alerts** (dev exact 6/15 -> 10/15; held-out 12/14 -> 13/14; "

@@ -1,0 +1,102 @@
+   0.041s  [NODE] intake done
+   0.061s  > supervisor started
+   1.386s      [LLM 1] 1.32s, in 1,944 / out 177 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, beaconing, and DNS queries for alert HOLD4-07. Skip ...)
+                  action:  log_network_analyst({"request": "Analyze process execution, command lines, network connections, beaconing behavior, and DNS queries for host WS-RT-12 associated with alert HOLD4-07...)
+   1.387s      [TOOL] record_plan: success (0.0s)
+   1.418s      > log_network_analyst started
+   2.843s          [LLM 2] 1.42s, in 1,562 / out 136 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview, process tree, network summary, beaconing check, and DNS analysis for host WS-RT-12.\\n2. Lookup specific suspicious proc...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   2.845s          [TOOL] record_plan: success (0.0s)
+   2.846s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   2.848s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   2.849s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   2.850s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   2.851s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   3.714s          [LLM 3] 0.851s, in 2,600 / out 34 tokens
+                      action:  lookup_process({"pid": 6600})
+                      action:  lookup_process({"pid": 6620})
+   3.716s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   3.717s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   5.422s          [LLM 4] 1.696s, in 3,045 / out 531 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"benign_explanations\": [\"Legitimate synchronization software might periodically check in with a remote sync server on a...)
+   5.424s          [TOOL] set_model_response: returned findings (0.001s)
+   5.426s      < log_network_analyst finished
+   5.426s      [TOOL] log_network_analyst: returned findings (4.039s)
+  37.363s      [WAIT] 31.91s to stay under the requests-per-minute limit
+  38.095s      [LLM 5] 0.732s, in 3,312 / out 75 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (beaconing via opsync.exe to C2 and process memory dumping using comsvcs.dll and rundll32.exe) to MITRE A...)
+  38.126s      > threat_intel_analyst started
+  40.471s          [WAIT] 2.32s to stay under the requests-per-minute limit
+  41.812s          [LLM 6] 1.341s, in 2,217 / out 80 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Look up technique IDs for the given hints and check indicator/host history. 3. Submit final assessment using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  41.813s          [TOOL] record_plan: success (0.0s)
+  41.814s          [TOOL] get_specialist_findings: success (0.0s)
+  41.814s          [TOOL] get_alert_indicators: success (0.0s)
+  43.202s          [WAIT] 1.36s to stay under the requests-per-minute limit
+  44.229s          [LLM 7] 1.027s, in 3,606 / out 181 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1003.001"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.212"})
+                      action:  check_indicator_history({"value": "sync.rt-c2lab.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "opsync.exe"})
+                      action:  check_host_history({"host": "WS-RT-12"})
+  44.231s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  44.231s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  44.233s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.001s)
+  44.234s          [TOOL] check_indicator_history: success -> evidence TI-4 (0.001s)
+  44.235s          [TOOL] check_indicator_history: success (0.001s)
+  44.237s          [TOOL] check_host_history: success -> evidence TI-5 (0.001s)
+  44.574s          [WAIT] 0.32s to stay under the requests-per-minute limit
+  46.074s          [LLM 8] 1.5s, in 4,628 / out 468 tokens
+                      action:  set_model_response("{\"rejected_hints\": [], \"summary\": \"Threat Intelligence analysis confirms two MITRE ATT&CK techniques mapped from the specialist findings: T1071.001 (Web P...)
+  46.076s          [TOOL] set_model_response: returned findings (0.001s)
+  46.078s      < threat_intel_analyst finished
+  46.079s      [TOOL] threat_intel_analyst: returned findings (7.982s)
+  46.153s      [WAIT] 0.05s to stay under the requests-per-minute limit
+  48.317s      [LLM 9] 2.164s, in 4,778 / out 825 tokens
+                  action:  set_model_response("{\"history\": [{\"description\": \"IP 198.51.100.212, domain sync.rt-c2lab.example, and host WS-RT-12 appeared in past alert PA-2026-1126 resolved as a benign_...)
+  48.318s      [TOOL] set_model_response: None (0.0s)
+  48.320s  < supervisor finished
+  48.344s  [ROUTE] check_findings -> OK
+  48.364s  > report_writer started
+  51.062s      [LLM 10] 2.697s, in 2,566 / out 752 tokens
+                  text:    { "alert_id": "HOLD4-07", "severity": "critical", "summary": "Alert HOLD4-07 on host WS-RT-12 involves hands-on attacker activity including command-and-control beaconing via HTTPS and an LSASS process memory dump for cre...
+  51.064s  < report_writer finished
+  51.098s  [CHECK] check_report: 0 issue(s)
+  51.118s  > critic started
+  52.580s      [LLM 11] 1.461s, in 2,216 / out 86 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to critical, but the evidence indicates this activity matches a past authorized red-team exercise (benign true positive for the...
+  52.581s  < critic finished
+  52.613s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  52.633s  > report_writer started
+  53.510s      [WAIT] 0.85s to stay under the requests-per-minute limit
+  55.907s      [LLM 12] 2.397s, in 3,390 / out 739 tokens
+                  text:    { "alert_id": "HOLD4-07", "severity": "low", "summary": "Alert HOLD4-07 on host WS-RT-12 involves HTTPS beaconing and an LSASS memory dump. However, historical correlation indicates this activity matches past alert PA-20...
+  55.909s  < report_writer finished
+  55.942s  [CHECK] check_report: 0 issue(s)
+  55.968s  > critic started
+  56.512s      [WAIT] 0.53s to stay under the requests-per-minute limit
+  57.482s      [LLM 13] 0.971s, in 2,213 / out 95 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is marked as low based on historical benign true positive correlation, but the evidence shows active hands-on attacker activity includ...
+  57.483s  < critic finished
+  57.512s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  57.532s  > report_writer started
+  58.999s      [WAIT] 1.45s to stay under the requests-per-minute limit
+  61.133s      [LLM 14] 2.134s, in 3,393 / out 747 tokens
+                  text:    { "alert_id": "HOLD4-07", "severity": "critical", "summary": "Alert HOLD4-07 on host WS-RT-12 involves HTTPS command-and-control beaconing and an active LSASS memory dump for credential theft. Historical correlation indi...
+  61.135s  < report_writer finished
+  61.165s  [CHECK] check_report: 0 issue(s)
+  61.190s  > critic started
+  62.303s      [LLM 15] 1.11s, in 2,221 / out 109 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to critical, but the evidence indicates this activity matches past alert PA-2026-1126 from an authorized red-team exercise (ben...
+  62.305s  < critic finished
+  62.335s  [ROUTE] route_after_critic -> FINAL
+  62.357s  [NODE] finalize done

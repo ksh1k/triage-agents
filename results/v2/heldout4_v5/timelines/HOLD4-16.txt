@@ -1,0 +1,76 @@
+   0.040s  [NODE] intake done
+   0.059s  > supervisor started
+   0.080s      [LLM 1] from cache, in 1,946 / out 150 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to review the DNS query logs for the random-looking names and check for potential DGA or DNS tunneling activity. Skip ...)
+                  action:  log_network_analyst({"request": "Analyze the 10 DNS queries for WS-MKT-71 that failed within 90 seconds, checking for DGA characteristics, entropy, query frequency, and patterns."})
+   0.080s      [TOOL] record_plan: success (0.0s)
+   0.103s      > log_network_analyst started
+   0.122s          [LLM 2] from cache, in 1,552 / out 127 tokens
+                      plan:    1. Get activity overview and analyze DNS queries to inspect the 10 failed DNS queries for WS-MKT-71. 2. Run analyze_process_tree and summarize_network to check context. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.123s          [TOOL] record_plan: success (0.0s)
+   0.124s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.125s          [TOOL] analyze_process_tree: no_process_events (0.0s)
+   0.125s          [TOOL] summarize_network: no_connections (0.0s)
+   0.126s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.128s          [TOOL] analyze_dns: success -> evidence LN-2, LN-3, LN-4, LN-5, LN-6, LN-7, LN-8, LN-9 (0.001s)
+   0.149s          [LLM 3] from cache, in 2,737 / out 232 tokens
+                      action:  set_model_response("{\"findings\": [{\"technique_hints\": [\"T1568.002\"], \"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\", \"LN-7\", \"LN-8\", \"LN-...)
+   0.151s          [TOOL] set_model_response: returned findings (0.0s)
+   0.152s      < log_network_analyst finished
+   0.152s      [TOOL] log_network_analyst: returned findings (0.072s)
+   0.173s      [LLM 4] from cache, in 2,997 / out 72 tokens
+                  action:  threat_intel_analyst({"request": "Review the findings from log_network_analyst (DGA-like DNS queries with high entropy on WS-MKT-71), check historical alerts for HOLD4-16 or similar...)
+   0.206s      > threat_intel_analyst started
+   0.241s          [LLM 5] from cache, in 2,214 / out 90 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Review specialist findings and alert indicators. 2. Check technique for DGA (T1568.002 or similar) and check indicator/host history. 3. Submit final assessment via set_model_response.
+   0.242s          [TOOL] get_specialist_findings: success (0.0s)
+   0.243s          [TOOL] get_alert_indicators: success (0.0s)
+   0.243s          [TOOL] record_plan: success (0.0s)
+   0.267s          [LLM 6] from cache, in 3,423 / out 89 tokens
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"value": "lefj7853lpg9y.example", "indicator_type": "domain"})
+                      action:  check_host_history({"host": "WS-MKT-71"})
+   0.268s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.270s          [TOOL] check_indicator_history: success (0.001s)
+   0.271s          [TOOL] check_host_history: success (0.001s)
+   0.293s          [LLM 7] from cache, in 3,803 / out 304 tokens
+                      action:  set_model_response("{\"rejected_hints\": [], \"history\": [{\"description\": \"Domain lefj7853lpg9y.example history checked; no prior alerts found.\", \"signal\": \"benign\", \"ev...)
+   0.294s          [TOOL] set_model_response: returned findings (0.0s)
+   0.296s      < threat_intel_analyst finished
+   0.296s      [TOOL] threat_intel_analyst: returned findings (0.122s)
+   0.319s      [LLM 8] from cache, in 4,072 / out 526 tokens
+                  action:  set_model_response("{\"history\": [], \"alert_id\": \"HOLD4-16\", \"techniques\": [{\"evidence_ids\": [\"LN-1\", \"LN-2\", \"LN-3\", \"LN-4\", \"LN-5\", \"LN-6\", \"LN-7\", \"LN-8...)
+   0.320s      [TOOL] set_model_response: None (0.0s)
+   0.322s  < supervisor finished
+   0.347s  [ROUTE] check_findings -> OK
+   0.366s  > report_writer started
+   1.250s      [WAIT] 0.88s to stay under the requests-per-minute limit
+   3.846s      [LLM 9] 2.595s, in 2,170 / out 717 tokens
+                  text:    { "alert_id": "HOLD4-16", "severity": "medium", "summary": "Host WS-MKT-71 exhibited 10 failed DNS queries featuring high-entropy, random-looking domain labels within a 90-second window, characteristic of Domain Generati...
+   3.848s  < report_writer finished
+   3.878s  [CHECK] check_report: 0 issue(s)
+   3.898s  > critic started
+   4.168s      [WAIT] 0.27s to stay under the requests-per-minute limit
+   5.972s      [LLM 10] 1.804s, in 2,161 / out 79 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "unsupported_claim", "detail": "Claim 4 cites LN-9, but LN-9 lists domains not mentioned in the evidence summary for that claim and asserts 'DGA malware attempting multiple na...
+   5.974s  < critic finished
+   6.005s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   6.025s  > report_writer started
+   8.206s      [LLM 11] 2.181s, in 2,952 / out 778 tokens
+                  text:    { "alert_id": "HOLD4-16", "severity": "medium", "summary": "Host WS-MKT-71 exhibited 10 failed DNS queries featuring high-entropy, random-looking domain labels within a 90-second window, characteristic of Domain Generati...
+   8.208s  < report_writer finished
+   8.241s  [CHECK] check_report: 0 issue(s)
+   8.261s  > critic started
+   8.407s      [WAIT] 0.14s to stay under the requests-per-minute limit
+   9.012s      [LLM 12] 0.605s, in 2,231 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   9.014s  < critic finished
+   9.051s  [ROUTE] route_after_critic -> FINAL
+   9.076s  [NODE] finalize done

@@ -1,0 +1,79 @@
+   0.039s  [NODE] intake done
+   0.059s  > supervisor started
+   2.627s      [WAIT] 2.55s to stay under the requests-per-minute limit
+   4.315s      [LLM 1] 1.688s, in 2,006 / out 159 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect the file month_end.exe metadata, imports, sections, strings, and signature.\\n2. Skip log_network_analyst as pro...)
+                  action:  static_analyst({"request": "Inspect C:\\Users\\nrossi\\Desktop\\month_end.exe for PE metadata, imports, sections, strings, and signature."})
+   4.316s      [TOOL] record_plan: success (0.0s)
+   4.349s      > static_analyst started
+   5.513s          [WAIT] 1.16s to stay under the requests-per-minute limit
+   6.743s          [LLM 2] 1.231s, in 1,747 / out 113 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, sections, and strings. 2. Review findings and invoke decode_powershell or lookup_api if required. 3. Submit final structured response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   6.748s          [TOOL] record_plan: success (0.0s)
+   6.749s          [TOOL] get_file_overview: success -> evidence SA-1 (0.001s)
+   6.750s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   6.750s          [TOOL] analyze_imports: success -> evidence SA-2 (0.001s)
+   6.751s          [TOOL] analyze_sections: success -> evidence SA-3 (0.0s)
+   6.752s          [TOOL] analyze_strings: success -> evidence SA-4, SA-5 (0.001s)
+   7.015s          [WAIT] 0.24s to stay under the requests-per-minute limit
+   8.887s          [LLM 3] 1.871s, in 2,567 / out 428 tokens
+                      action:  set_model_response("{\"gaps\": [\"Full binary sample is not available for deeper heuristic or disassembly analysis.\", \"Behavioral execution logs or sandbox traces are needed to ...)
+   8.888s          [TOOL] set_model_response: returned findings (0.0s)
+   8.889s      < static_analyst finished
+   8.889s      [TOOL] static_analyst: returned findings (4.572s)
+   9.473s      [LLM 4] 0.578s, in 2,977 / out 73 tokens
+                  action:  threat_intel_analyst({"request": "Review static analysis findings for month_end.exe (unsigned PE binary, dynamic API resolution, embedded URL http://198.51.100.33/report/upload). Ma...)
+   9.507s      > threat_intel_analyst started
+   9.699s          [WAIT] 0.18s to stay under the requests-per-minute limit
+  11.278s          [LLM 5] 1.579s, in 2,215 / out 76 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints and indicator history. 3. Map confirmed techniques and submit final response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  11.280s          [TOOL] record_plan: success (0.0s)
+  11.281s          [TOOL] get_specialist_findings: success (0.001s)
+  11.282s          [TOOL] get_alert_indicators: success (0.0s)
+  12.206s          [LLM 6] 0.913s, in 3,232 / out 179 tokens
+                      action:  get_technique({"technique_id": "T1027.007"})
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "b7c2858d8bf64d691b311fda4c53d7d72e4bcb6d7d8e343ac239094cb5277ada"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "month_end.exe"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.33"})
+  12.207s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  12.208s          [TOOL] check_indicator_history: success (0.001s)
+  12.209s          [TOOL] check_indicator_history: success (0.001s)
+  12.210s          [TOOL] check_indicator_history: success (0.001s)
+  12.793s          [LLM 7] 0.568s, in 3,735 / out 56 tokens
+                      action:  search_attack({"tactic": "exfiltration", "query": "exfiltration over web service"})
+                      action:  search_attack({"tactic": "command-and-control", "query": "web protocol"})
+  12.795s          [TOOL] search_attack: success (0.001s)
+  12.796s          [TOOL] search_attack: success (0.001s)
+  13.107s          [WAIT] 0.3s to stay under the requests-per-minute limit
+  15.243s          [LLM 8] 2.136s, in 4,915 / out 583 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  set_model_response("{\"techniques\": [{\"confidence\": \"high\", \"name\": \"Dynamic API Resolution\", \"tactic\": \"stealth\", \"evidence_ids\": [\"SA-2\", \"TI-1\"], \"technique...)
+  15.245s          [TOOL] get_technique: success -> evidence TI-2 (0.001s)
+  15.246s          [TOOL] set_model_response: returned findings (0.001s)
+  15.249s      < threat_intel_analyst finished
+  15.249s      [TOOL] threat_intel_analyst: returned findings (5.775s)
+  15.832s      [WAIT] 0.56s to stay under the requests-per-minute limit
+  18.283s      [LLM 9] 2.451s, in 4,052 / out 858 tokens
+                  action:  set_model_response("{\"alert_id\": \"HOLD4-19\", \"conflicts\": [], \"history\": [{\"description\": \"SHA256 hash b7c2858d8bf64d691b311fda4c53d7d72e4bcb6d7d8e343ac239094cb5277ada ...)
+  18.284s      [TOOL] set_model_response: None (0.0s)
+  18.287s  < supervisor finished
+  18.321s  [ROUTE] check_findings -> OK
+  18.346s  > report_writer started
+  20.836s      [LLM 10] 2.489s, in 2,212 / out 647 tokens
+                  text:    { "alert_id": "HOLD4-19", "severity": "low", "summary": "Alert HOLD4-19 reports an unsigned file, month_end.exe, on user desktop WS-ACC-28 with weak signals including dynamic API resolution and a hardcoded URL.", "claims...
+  20.837s  < report_writer finished
+  20.858s  [CHECK] check_report: 0 issue(s)
+  20.879s  > critic started
+  46.910s      [WAIT] 26.02s to stay under the requests-per-minute limit
+  48.037s      [LLM 11] 1.127s, in 1,670 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  48.039s  < critic finished
+  48.069s  [ROUTE] route_after_critic -> FINAL
+  48.089s  [NODE] finalize done

@@ -1,0 +1,336 @@
+{
+ "alert_id": "HOLD4-14",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v5",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: credential_theft"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-14",
+  "severity": "critical",
+  "summary": "Alert HOLD4-14 on host WS-FIN-90 indicates hands-on attacker activity involving credential theft via LSASS memory dumping using a Sysinternals utility (procdump64.exe) executed from a user-writable Downloads folder.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported a Sysinternals tool used against a system process on host WS-FIN-90.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process explorer.exe (PID 2000) spawned cmd.exe (PID 5600), and cmd.exe spawned procdump64.exe (PID 5610) from the user's Downloads folder.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "procdump64.exe attempted to dump the memory of the Local Security Authority Subsystem Service (LSASS) via the command line 'C:\\Users\\jwalsh\\Downloads\\procdump64.exe -accepteula -ma lsass.exe C:\\Users\\jwalsh\\out.dmp'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "History check HX-1 confirms that history does not change the severity, as no past alert matches this specific behavior.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1003.001",
+    "name": "LSASS Memory",
+    "tactic": "credential-access",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-90 immediately from the network to prevent potential credential abuse and further attacker movement.",
+   "Collect the created dump file C:\\Users\\jwalsh\\out.dmp and any forensic artifacts from host WS-FIN-90 for analysis.",
+   "Review authentication logs for user CORP\\jwalsh to check for lateral movement or unauthorized access following the LSASS dump.",
+   "Reset credentials for user CORP\\jwalsh as a precautionary measure against credential theft.",
+   "Tune EDR detection rules to alert on unauthorized executions of Sysinternals utilities from user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-90: 'Sysinternals tool used against a system process'. Description: 'procdump64.exe ran from Downloads with a process name argument.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5610 C:\\Users\\jwalsh\\Downloads\\procdump64.exe started by C:\\Windows\\System32\\cmd.exe (pid 5600) as user CORP\\jwalsh; command line 'C:\\\\Users\\\\jwalsh\\\\Downloads\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\jwalsh\\\\out.dmp'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5600 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\jwalsh; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5610 procdump64.exe: attempt to dump LSASS memory (credential theft); command line 'C:\\\\Users\\\\jwalsh\\\\Downloads\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\jwalsh\\\\out.dmp'",
+    "tags": [
+     "credential_theft"
+    ]
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database): no past alert with the same file hash, IP address, domain or host showed this alert's behavior. A matching file name alone does not count. History does not change the severity.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1003.001 'LSASS Memory' (tactics: credential-access)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 1,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-14",
+  "severity": "critical",
+  "summary": "Alert HOLD4-14 on host WS-FIN-90 indicates hands-on attacker activity involving credential theft via LSASS memory dumping using a Sysinternals utility (procdump64.exe) executed from a user-writable Downloads folder.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported a Sysinternals tool used against a system process on host WS-FIN-90.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process explorer.exe (PID 2000) spawned cmd.exe (PID 5600), which executed procdump64.exe (PID 5610) from the user's Downloads folder.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5"
+    ]
+   },
+   {
+    "text": "procdump64.exe attempted to dump the memory of the Local Security Authority Subsystem Service (LSASS) via the command line 'C:\\Users\\jwalsh\\Downloads\\procdump64.exe -accepteula -ma lsass.exe C:\\Users\\jwalsh\\out.dmp'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3"
+    ]
+   },
+   {
+    "text": "History check HX-1 confirms that history does not change the severity, as no past alert matches this specific behavior.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1003.001",
+    "name": "LSASS Memory",
+    "tactic": "credential-access",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-FIN-90 immediately from the network to prevent potential credential abuse and further attacker movement.",
+   "Collect the created dump file C:\\Users\\jwalsh\\out.dmp and any forensic artifacts from host WS-FIN-90 for analysis.",
+   "Review authentication logs for user CORP\\jwalsh to check for lateral movement or unauthorized access following the LSASS dump.",
+   "Reset credentials for user CORP\\jwalsh as a precautionary measure against credential theft.",
+   "Tune EDR detection rules to alert on unauthorized executions of Sysinternals utilities from user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-FIN-90: 'Sysinternals tool used against a system process'. Description: 'procdump64.exe ran from Downloads with a process name argument.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5610 C:\\Users\\jwalsh\\Downloads\\procdump64.exe started by C:\\Windows\\System32\\cmd.exe (pid 5600) as user CORP\\jwalsh; command line 'C:\\\\Users\\\\jwalsh\\\\Downloads\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\jwalsh\\\\out.dmp'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5600 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\jwalsh; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2000 C:\\Windows\\explorer.exe started by pid 640 (not in log) as user CORP\\jwalsh; command line 'C:\\\\Windows\\\\Explorer.EXE'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 5610 procdump64.exe: attempt to dump LSASS memory (credential theft); command line 'C:\\\\Users\\\\jwalsh\\\\Downloads\\\\procdump64.exe -accepteula -ma lsass.exe C:\\\\Users\\\\jwalsh\\\\out.dmp'",
+    "tags": [
+     "credential_theft"
+    ]
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database): no past alert with the same file hash, IP address, domain or host showed this alert's behavior. A matching file name alone does not count. History does not change the severity.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1003.001 'LSASS Memory' (tactics: credential-access)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events, command lines, and process tree for HOLD4-14 on host WS-FIN-90 where procdump64.exe ran from Downloads with a process name argument. Look closely at process creation, arguments, and target processes."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "No file included in alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst to MITRE ATT&CK techniques, and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "critical",
+  "critical"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "critical",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "unsupported_claim",
+     "detail": "Claim 2 states explorer.exe (PID 2000) spawned cmd.exe (PID 5600), but evidence LN-5 shows explorer.exe PID 2000 was started by PID 640, and LN-4 shows cmd.exe PID 5600 was started by explorer.exe (PID 2000), omitting the claim that PID 2000 spawned PID 5600 directly in that specific direction with those role mappings."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "critical",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "matches": [],
+  "explained": [],
+  "unexplained": [
+   "credential_theft"
+  ],
+  "severity": null,
+  "summary": "History check (computed by code from the past-alert database): no past alert with the same file hash, IP address, domain or host showed this alert's behavior. A matching file name alone does not count. History does not change the severity."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 13,
+  "api_calls": 4,
+  "cached_calls": 9,
+  "tool_calls": 21,
+  "input_tokens": 33782,
+  "output_tokens": 3298,
+  "thinking_tokens": 0,
+  "total_tokens": 37080,
+  "estimated_cost_usd": 0.0183796,
+  "wall_time_s": 21.901,
+  "rate_limit_wait_s": 14.37,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 3,
+  "reflection_tokens": 7748,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 2,
+   "critic": 2
+  }
+ }
+}
