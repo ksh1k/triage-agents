@@ -344,6 +344,13 @@ fixed, then covered by a test.
   clarification before any run: a behavior is a category ("discovery commands"), not a
   single technique. Known artifact, shared with sets 2 and 3: the alerts' timestamps
   (2026-11-10) precede the new past alerts' close dates; the rules ignore dates.
+  Disclosed before any run: while building the set, HOLD4-04 first used a hyphenated
+  vendor domain that the DGA tool scored as machine-generated. That added an unexplained
+  "dga" behavior, so v5 made no ruling. I renamed the domain (alert and seed entry
+  PA-2026-1129) to `telemetry.netwatch.example` after the no-model sweep showed this.
+  This shaped one alert around a known v5 limit: a benign domain that trips the DGA
+  check blocks a history ruling. That fails safe (nothing is lowered), but the conflict
+  subset slightly overstates how often v5 can rule in practice.
   Subsets (`subsets.json`):
   - 6 conflict cases, history explains everything, matched by host (HOLD4-01, -02, -05),
     hash, IP and a parent domain: 4 low, 2 informational;
@@ -373,6 +380,35 @@ fixed, then covered by a test.
   - With n = 20, a difference of one or two alerts is directional, not significant.
   - Cost: the supervisor and specialist calls are identical under v3 and v5, so v5's run
     replays them from the response cache; only the writer and Critic calls are new.
+- **Pre-run amendment (2026-12-04 19:40 CST, before any set 4 run): a security audit
+  found design holes, so a pass no longer makes v5 the default.** A separate review agent
+  that never saw set 4 audited the v5 code. It found that the code follows rules 1-4, but
+  the rules let an attacker force a real attack down to low or informational. I reproduced
+  the top three on the real seed:
+  - **Decoy indicator:** a beacon to an unknown server from a new host, plus one DNS query
+    for a domain once closed as a false positive, is forced to informational. A domain or
+    IP is as attacker-controlled as a file name, and nothing checks that the matched
+    indicator is the one doing the suspicious thing.
+  - **Host-only history:** one past false positive or red-team alert on a host explains
+    every later instance of that behavior there (MON-01: any beacon becomes informational;
+    WS-RT-12: any beacon becomes low).
+  - **Confirmed incidents block only when their techniques overlap:** a beacon to the IP
+    of a confirmed incident recorded under other techniques is still lowered.
+
+  Also found, not reproduced by me: shared parent domains (`github.io`, `co.uk`) match;
+  coarse technique groups explain a critical combination piece by piece; old history never
+  expires; the 20-row lookup limit can hide an old confirmed incident; IPv6 spellings are
+  compared as strings; a host-less alert crashes the check (all 20 set 4 alerts have a
+  host, so tonight is unaffected). v5 is a deterministic version of the same failure the
+  model had in v4: it still trusts history too easily, but now always.
+
+  **Decision:** run set 4 tonight as registered, with no code change, because it still
+  measures what any successor needs: whether the live specialists produce the evidence the
+  check reads, and whether the writer and Critic follow a ruling made in code. The free
+  quota resets daily, so not running saves nothing. **Amended rule:** whatever the result,
+  v5 does not become the default. The holes get fixed in a successor policy (weighing the
+  options first), which is then tested on a new held-out set built after it is frozen.
+  Set 4 is not reused for that decision, because its alerts and labels are now known.
 
 ## 19. Security posture for a tool that ingests attacker-controlled data
 

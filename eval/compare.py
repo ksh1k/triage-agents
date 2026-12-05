@@ -133,7 +133,10 @@ def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str,
                not lowered)]
     labels_in = [a for a in labels if a.startswith(f"HOLD{n}-")]
     complete = len(both) == len(labels_in) == s3["n"] == sc["n"]
-    verdict = (f"{c} becomes the default" if all(ok for _, ok in checks) else "v3 stays the default") \
+    # Entry 18 pre-run amendment: the audit found design holes, so a v5 pass no longer changes the default.
+    passed = ("v5 passes the original rule, but v3 stays the default (pre-run amendment, entry 18)"
+              if c == "v5" else f"{c} becomes the default")
+    verdict = (passed if all(ok for _, ok in checks) else "v3 stays the default") \
         if complete else f"incomplete: {len(both)} of {len(labels_in)} alerts have both runs"
     lines += ["", "**Decision rule (written before the runs):**",
               *(f"- [{'pass' if ok else 'FAIL'}] {text}" for text, ok in checks),
