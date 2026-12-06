@@ -61,6 +61,7 @@ Each version was measured on alerts created *after* it and labeled before it ran
 
 | Set (alerts) | Comparison | Exact severity | False escalations | Missed escalations | Mean error (levels) |
 |---|---|---|---|---|---|
+| Held-out 5 (23, pre-registered, 7 adversarial) | v3 → v6 candidate (failed one condition) | 20 → **22** | 0 → 0 | 3 → **0** | 0.35 → **0.04** |
 | Held-out 4 (20, pre-registered) | v3 → v5 candidate (passed, not adopted) | 18 → **19** | 0 → 0 | 0 → 0 | 0.10 → **0.05** |
 | Held-out 3 (20, pre-registered) | v3 → v4 candidate (rejected) | **18** → 17 | **1** → 2 | **0** → 1 | **0.15** → 0.40 |
 | **Held-out 2 (20, cleanest v1 test)** | **v1 → v3** | 13 → **17** | 3 → **1** | 0 → 1 | 0.45 → **0.20** |
@@ -99,8 +100,18 @@ Each version was measured on alerts created *after* it and labeled before it ran
   positive was enough to force a real beacon to informational. A dated note committed
   before the run says v5 stays a candidate until those holes are fixed and retested on
   new alerts. Moving a rule into code made it consistent, not correct.
+- **The hardened version beat v3 but missed the rule by one alert.** Policy v6 ties each
+  piece of history to the behavior it explains (the same destination, the file's own
+  hash, recent authorized activity on the host), and was attacked by two blind audits
+  before its test. On 23 new pre-registered alerts, 7 of them built from the audits'
+  tricks, it got 22 exact vs v3's 20, with 0 missed escalations vs 3. v3 rated three
+  attacks low because history about something else excused them, including two critical
+  ones. But v6 failed one of the five conditions written before the run: on a control
+  alert, its Critic mistook DNS tunneling (high) for DGA-like lookups (medium). So v3
+  stays the default. The history code held; the remaining weakness is the Critic's
+  reading of DNS behavior.
 - Full comparison: [results/v2/README.md](results/v2/README.md). Design log: entries
-  14–18 in [docs/design-decisions.md](docs/design-decisions.md).
+  14–19 in [docs/design-decisions.md](docs/design-decisions.md).
 
 What one run looks like (EVAL-04, trimmed from [results/timelines/EVAL-04.txt](results/timelines/EVAL-04.txt)):
 
@@ -279,18 +290,19 @@ tests/                 offline tests with a scripted fake model; opt-in live tes
   the round cap, not the Critic.
 - **Host-history matches aren't tagged.** The ceiling and the checker only see history
   that matched by indicator. On authorized activity matched by host alone, the checker's
-  "strong signal but low severity" rule still fires against the policy. (v5 handles
-  this in code, but isn't the default; see the next point.)
-- **History rules in code can be gamed.** v5's history check trusts any matching IP,
-  domain or host, and lowers severity when that history explains every suspicious
-  behavior. An attacker can borrow clean history with a decoy lookup, and one past false
-  positive on a host clears that behavior there for good. A confirmed incident filed
-  under other techniques doesn't block. Fixing this comes before v5 (or a successor) can
-  become the default.
+  "strong signal but low severity" rule still fires against the policy. (v5 and v6
+  handle this in code, but neither is the default; see the next point.)
+- **History rules in code can be gamed, and the default still can be.** v5's history
+  check trusted any matching IP, domain or host. v6 closes the holes two audits found,
+  and on held-out set 5 the default (v3, where the model judges history) fell for three
+  of them. v6 isn't the default yet because of a separate Critic error (next point).
+- **The Critic misreads DNS tunneling.** Under v6 it twice called tunneling lookups
+  DGA-like or weak signals and argued the level down (HOLD5-05, HOLD5-12). Nothing in code
+  sets a minimum level for a behavior.
 - **The ceiling caps severity but never raises it.** HOLD2-04 (beaconing plus discovery)
   had a code ceiling of critical, and the model said high. In two cases (FRESH-06,
   HOLD2-14), the code clamp, not the model, produced the right level.
-- **Synthetic, small evaluation.** 98 alerts across six sets, written and labeled by the
+- **Synthetic, small evaluation.** 121 scored alerts across seven sets, written and labeled by the
   same project. Treat the numbers as directional (the 95% intervals are wide). Real EDR
   telemetry is noisier, and labels from independent analysts would be a stronger test.
 - **One model.** Results are for `gemini-3.5-flash-lite`, chosen for availability and the

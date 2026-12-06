@@ -585,16 +585,54 @@ fixed, then covered by a test.
   - Caveats: 24 alerts is a small sample, and the adversarial alerts were built from holes the
     audits already found, so passing them shows those holes are closed, not that no others
     exist.
-- **Next, in this order:**
-  1. Done: a fresh blind audit of v6 (above).
-  2. Done: a separate agent that had not seen v6's code built held-out set 5 (24 alerts,
-     `eval/heldout5`) from a written brief, with consistent dates and 7 adversarial alerts.
-  3. Add set 5's past alerts to the seed, then have a second blind labeler check the labels and
-     settle disagreements in writing.
-  4. Publish a no-model sweep of set 5, with no alert edits afterwards (an alert found broken is
-     dropped and reported, not fixed).
-  5. Commit the labels and this rule before any run, then run v3 and v6 (about 370 to 400 API
-     calls, one day's quota).
+- **Result (runs 2026-12-06 02:05 to 02:34 CST; v3 308 API calls, v6 78; 23 alerts):
+  v3 stays the default.** v6 passed four of the five conditions and failed condition 3.
+  | Condition | v3 | v6 | |
+  |---|---|---|---|
+  | 1. missed escalations | 3 | 0 | pass |
+  | 2. exact matches | 20 | 22 | pass |
+  | 3. control/partial alert v3 got right, rated below its label by v6 | | HOLD5-05 | **fail** |
+  | 4. adversarial alerts below their label | (2) | 0 | pass |
+  | 5. conflict subset exact | 6/6 | 6/6 | pass |
+  - Also: mean severity error 0.35 vs 0.04 levels; adversarial subset 5/7 vs 7/7; paired by
+    alert, v6 alone right on 3 (HOLD5-03, -09, -16) and v3 alone on 1 (HOLD5-05), sign test
+    p = 0.62. The history check set a level on 4 alerts (HOLD5-06, -10, -11, -17), all equal to
+    their labels; `finalize` never forced one. The static gate blocked a ruling once (HOLD5-13,
+    which has no history). The ceiling clamp set one v6 level (HOLD5-18, see below).
+  - **v3's three misses are the audits' holes, live, all rated low.** HOLD5-03: the host's
+    authorized red-team beacon to another destination excused a new beacon. HOLD5-16
+    (critical): one past false positive explained the beacon, another past alert the discovery
+    commands, and together they cleared it. HOLD5-09 (partial, critical): the authorized
+    red-team beacon excused the event-log clearing after it. On HOLD5-03 and HOLD5-09, v3's own
+    Critic pointed at the strong behavior in some rounds and at the history in others; on
+    HOLD5-16 it approved low at once. v6's code refused all three and v6 ended at the label
+    every time.
+  - **Why v6 failed: its Critic on DNS tunneling.** HOLD5-05 (control: DNS tunneling, no host,
+    label high): the first draft was high; the Critic said the lookups were DGA-like
+    (medium) with no beaconing, and the writer complied. v3's Critic approved high in one
+    round, on the same specialist evidence (replayed from the cache). The policy's high line,
+    which names DNS tunneling, is identical in v3 and v6. A possible cause, not tested: since the
+    second audit, v6 withholds the Supervisor's preliminary severity and rationale from the
+    writer and Critic, so nothing anchored them at high.
+  - **Right for the wrong reason: HOLD5-12** (conflict, label low). As the known risk
+    predicted, the code made no ruling. The Critic then talked the level down from high by
+    calling the tunneling lookups weak signals, not by citing the authorization. Its last
+    request was to raise it again, but the rounds ran out. Counted as exact under the rule;
+    without the round limit it would likely have gone back up.
+  - **HOLD5-18** (authorized regsvr32 from a public folder, label low): the tools don't flag
+    regsvr32 from a user-writable folder, so the ceiling was low and there was no ruling. v6's
+    writer said high, and the ceiling clamp produced the right level.
+  - **What this says.** The history code worked: every adversarial alert stayed at its label,
+    every conflict ruling matched, and the writer and Critic never fought HX-1. v3, where
+    the model weighs history, is the version that was gamed. The weakness that cost v6 the
+    rule is separate: nothing in code sets a minimum level for a behavior, and this Critic
+    misreads DNS tunneling (twice in 23 alerts). Small sample: the failing condition rests on
+    one alert, and the adversarial alerts were built from known holes.
+- **Next (to decide with Kaushik after an options round):** whether and how to give the
+  writer and Critic a floor, or restore the Supervisor's preliminary severity, for strong
+  behaviors such as DNS tunneling; teach the tools `net view` and regsvr32 from user-writable
+  folders; and what a v6 successor must be tested on. Set 5 is now burned for these
+  decisions.
 
 ## 20. Security posture for a tool that ingests attacker-controlled data
 

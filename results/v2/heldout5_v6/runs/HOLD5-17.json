@@ -1,0 +1,325 @@
+{
+ "alert_id": "HOLD5-17",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-17",
+  "severity": "informational",
+  "summary": "Alert HOLD5-17 reports regular outbound HTTPS connections from a meeting-room PC to an external host, flagged as potential beaconing by the alerting tool. History check indicates this is a known false alarm matching authorized room-display controller heartbeats.",
+  "claims": [
+   {
+    "text": "Alert HOLD5-17 on host CONF-RM-12 reports small periodic HTTPS sessions from a service on a meeting-room PC, as reported by the alerting tool (NDR), not verified by us.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process rlctl.exe (PID 2740) runs from C:\\Program Files\\RoomLink\\rlctl.exe as a Windows service under NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The process establishes 14 regular outbound HTTPS connections to hb.roomlink.example (203.0.113.172:443) every ~30 seconds, flagged as likely beaconing by network logs.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Past alert history PA-2026-1144 confirms this behavior represents authorized room-display controller heartbeats, rendering the alert informational.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "low"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm that the room-display controller authorization for hb.roomlink.example is still current.",
+   "Verify administrative documentation for RoomLink software usage in meeting rooms.",
+   "Tune NDR detection rules for RoomLink heartbeats to reduce false positive alerts."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host CONF-RM-12: 'Service connects to an external host every 30 seconds'. Description: 'Small periodic HTTPS sessions from a service on a meeting-room PC.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2740 C:\\Program Files\\RoomLink\\rlctl.exe started by C:\\Windows\\System32\\services.exe (pid 680) as user NT AUTHORITY\\SYSTEM; command line '\"C:\\\\Program Files\\\\RoomLink\\\\rlctl.exe\" /svc'; 14 connections to 203.0.113.172:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "14 connections to 1 external destination(s): 203.0.113.172:443 (hb.roomlink.example) x14 from pid [2740]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 14 connections to 203.0.113.172:443 (hb.roomlink.example) every 30.08 s on average, interval CV 0.019, bytes-sent CV 0.241",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): past alert PA-2026-1144 (false alarm: Room-display controller heartbeats flagged as beaconing) explains every suspicious behavior in this alert (beaconing to 203.0.113.172 (hb.roomlink.example)), matched by domain hb.roomlink.example, ip 203.0.113.172. So the severity is informational (policy: a past false alarm for the same behavior is informational).",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-17",
+  "severity": "informational",
+  "summary": "Alert HOLD5-17 reports regular outbound HTTPS connections from a meeting-room PC to an external host, flagged as potential beaconing by the alerting tool. History check indicates this is a known false alarm matching authorized room-display controller heartbeats.",
+  "claims": [
+   {
+    "text": "Alert HOLD5-17 on host CONF-RM-12 reports small periodic HTTPS sessions from a service on a meeting-room PC, as reported by the alerting tool (NDR), not verified by us.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process rlctl.exe (PID 2740) runs from C:\\Program Files\\RoomLink\\rlctl.exe as a Windows service under NT AUTHORITY\\SYSTEM.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The process establishes 14 regular outbound HTTPS connections to hb.roomlink.example (203.0.113.172:443) every ~30 seconds, flagged as likely beaconing by network logs.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "Past alert history PA-2026-1144 confirms this behavior represents authorized room-display controller heartbeats, rendering the alert informational.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "low"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm that the room-display controller authorization for hb.roomlink.example is still current.",
+   "Verify administrative documentation for RoomLink software usage in meeting rooms.",
+   "Tune NDR detection rules for RoomLink heartbeats to reduce false positive alerts."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host CONF-RM-12: 'Service connects to an external host every 30 seconds'. Description: 'Small periodic HTTPS sessions from a service on a meeting-room PC.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 2740 C:\\Program Files\\RoomLink\\rlctl.exe started by C:\\Windows\\System32\\services.exe (pid 680) as user NT AUTHORITY\\SYSTEM; command line '\"C:\\\\Program Files\\\\RoomLink\\\\rlctl.exe\" /svc'; 14 connections to 203.0.113.172:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "14 connections to 1 external destination(s): 203.0.113.172:443 (hb.roomlink.example) x14 from pid [2740]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 14 connections to 203.0.113.172:443 (hb.roomlink.example) every 30.08 s on average, interval CV 0.019, bytes-sent CV 0.241",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): past alert PA-2026-1144 (false alarm: Room-display controller heartbeats flagged as beaconing) explains every suspicious behavior in this alert (beaconing to 203.0.113.172 (hb.roomlink.example)), matched by domain hb.roomlink.example, ip 203.0.113.172. So the severity is informational (policy: a past false alarm for the same behavior is informational).",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process trees, command lines, connections, and beaconing behavior for HOLD5-17. Focus on the service connecting to an external host every 30 seconds from a meeting-room PC."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Not applicable - no file present."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Confirm ATT&CK techniques and check past alert history for HOLD5-17."
+  }
+ ],
+ "draft_severities": [
+  "informational"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "informational",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "c2_beacon",
+    "kind": "network",
+    "label": "beaconing to 203.0.113.172 (hb.roomlink.example)",
+    "subjects": [
+     [
+      "domain",
+      "hb.roomlink.example"
+     ],
+     [
+      "ip",
+      "203.0.113.172"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1144"
+    ]
+   }
+  ],
+  "unexplained": [],
+  "explainer": "PA-2026-1144",
+  "veto": null,
+  "severity": "informational",
+  "not_counted": {},
+  "summary": "History check (computed by code from the past-alert database, v6): past alert PA-2026-1144 (false alarm: Room-display controller heartbeats flagged as beaconing) explains every suspicious behavior in this alert (beaconing to 203.0.113.172 (hb.roomlink.example)), matched by domain hb.roomlink.example, ip 203.0.113.172. So the severity is informational (policy: a past false alarm for the same behavior is informational)."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 20,
+  "input_tokens": 29176,
+  "output_tokens": 2791,
+  "thinking_tokens": 0,
+  "total_tokens": 31967,
+  "estimated_cost_usd": 0.0157303,
+  "wall_time_s": 11.627,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1828,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

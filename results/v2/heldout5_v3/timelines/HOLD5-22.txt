@@ -1,0 +1,81 @@
+   0.040s  [NODE] intake done
+   0.060s  > supervisor started
+   0.823s      [WAIT] 0.75s to stay under the requests-per-minute limit
+   2.435s      [LLM 1] 1.612s, in 1,945 / out 174 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, network connections, beaconing, and DNS anomalies for alert HOLD5-22.\\n2. Sk...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, network connections, beaconing, and DNS queries for alert HOLD5-22 on host WS-ENG-52. Focus on the program ru...)
+   2.436s      [TOOL] record_plan: success (0.0s)
+   2.462s      > log_network_analyst started
+   4.116s          [LLM 2] 1.65s, in 1,563 / out 116 tokens
+                      plan:    1. Get activity overview, process tree, network summary, beaconing check, and DNS analysis. 2. Look up specific suspicious PIDs if needed. 3. Submit structured findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.117s          [TOOL] record_plan: success (0.0s)
+   4.117s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   4.118s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   4.119s          [TOOL] summarize_network: success -> evidence LN-3 (0.0s)
+   4.120s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   4.121s          [TOOL] analyze_dns: success -> evidence LN-5 (0.0s)
+   4.758s          [LLM 3] 0.63s, in 2,577 / out 17 tokens
+                      action:  lookup_process({"pid": 6488})
+   4.760s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   5.946s          [WAIT] 1.18s to stay under the requests-per-minute limit
+   7.470s          [LLM 4] 1.524s, in 2,775 / out 413 tokens
+                      action:  set_model_response("{\"summary\": \"Analysis of host WS-ENG-52 shows that updsvc.exe (PID 6488) running from C:\\\\Users\\\\okim\\\\AppData\\\\Local\\\\Temp spawned via explorer.e...)
+   7.472s          [TOOL] set_model_response: returned findings (0.001s)
+   7.474s      < log_network_analyst finished
+   7.475s      [TOOL] log_network_analyst: returned findings (5.038s)
+   8.673s      [LLM 5] 1.186s, in 3,053 / out 95 tokens
+                  action:  threat_intel_analyst({"request": "Review log_network_analyst findings for alert HOLD5-22: updsvc.exe running from AppData\\Local\\Temp beaconing every ~60 seconds via HTTPS to 203.0...)
+   8.706s      > threat_intel_analyst started
+  20.170s          [WAIT] 11.44s to stay under the requests-per-minute limit
+  21.577s          [LLM 6] 1.407s, in 2,237 / out 80 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator history. 3. Map techniques with evidence and submit response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  21.579s          [TOOL] record_plan: success (0.0s)
+  21.579s          [TOOL] get_specialist_findings: success (0.0s)
+  21.581s          [TOOL] get_alert_indicators: success (0.001s)
+  30.329s          [WAIT] 8.73s to stay under the requests-per-minute limit
+  31.650s          [LLM 7] 1.32s, in 3,390 / out 200 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1204"})
+                      action:  get_technique({"technique_id": "T1543"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "updsvc.exe"})
+                      action:  check_indicator_history({"value": "203.0.113.36", "indicator_type": "ip"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "telemetry.edge-cdnsvc.example"})
+                      action:  check_host_history({"host": "WS-ENG-52"})
+  31.651s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  31.652s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  31.653s          [TOOL] get_technique: success -> evidence TI-3 (0.0s)
+  31.654s          [TOOL] check_indicator_history: success (0.001s)
+  31.655s          [TOOL] check_indicator_history: success (0.001s)
+  31.656s          [TOOL] check_indicator_history: success (0.001s)
+  31.657s          [TOOL] check_host_history: success (0.001s)
+  38.856s          [WAIT] 7.18s to stay under the requests-per-minute limit
+  40.724s          [LLM 8] 1.869s, in 4,309 / out 536 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"signal\": \"benign\", \"evidence_ids\": [\"TI-1\", \"TI-2\", \"TI-3\"], \"description\": \"Filename upds...)
+  40.727s          [TOOL] set_model_response: returned findings (0.001s)
+  40.729s      < threat_intel_analyst finished
+  40.729s      [TOOL] threat_intel_analyst: returned findings (32.056s)
+  45.382s      [WAIT] 4.64s to stay under the requests-per-minute limit
+  47.578s      [LLM 9] 2.196s, in 4,320 / out 802 tokens
+                  action:  set_model_response("{\"delegations\": [{\"brief\": \"Skipped: no file included in the alert.\", \"agent\": \"static_analyst\", \"called\": false}, {\"called\": true, \"agent\": \"...)
+  47.580s      [TOOL] set_model_response: None (0.0s)
+  47.582s  < supervisor finished
+  47.612s  [ROUTE] check_findings -> OK
+  47.633s  > report_writer started
+  48.601s      [WAIT] 0.97s to stay under the requests-per-minute limit
+  51.212s      [LLM 10] 2.611s, in 2,312 / out 635 tokens
+                  text:    { "alert_id": "HOLD5-22", "severity": "high", "summary": "Alert HOLD5-22 on host WS-ENG-52 shows an unrecognized process, updsvc.exe, running from the user AppData\\Local\\Temp directory and spawned by explorer.exe, exhi...
+  51.214s  < report_writer finished
+  51.246s  [CHECK] check_report: 0 issue(s)
+  51.270s  > critic started
+  52.678s      [LLM 11] 1.407s, in 1,832 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  52.679s  < critic finished
+  52.713s  [ROUTE] route_after_critic -> FINAL
+  52.733s  [NODE] finalize done

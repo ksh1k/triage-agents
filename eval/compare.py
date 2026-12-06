@@ -180,8 +180,11 @@ def main() -> None:
               **json.loads((ROOT / "eval" / "heldout3" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout4" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout5" / "labels.json").read_text())}
-    lines = ["# Severity policy: v1 to v5", "",
-             "Six sets, in order of how independent they are: **held-out set 4** (20 alerts, created after the "
+    lines = ["# Severity policy: v1 to v6", "",
+             "Seven sets, in order of how independent they are: **held-out set 5** (23 scored alerts, created by "
+             "an agent that never saw v6's code, labeled, checked by a second blind labeler and given a five-part "
+             "decision rule before v3 or v6 ran: the test of v6, including 7 adversarial alerts built from the "
+             "audits' tricks), **held-out set 4** (20 alerts, created after the "
              "candidate v5 was frozen, labeled, checked by a second blind labeler and given a decision rule before v3 "
              "or v5 ran: the test of v5), **held-out set 3** (20 alerts, created after the "
              "candidate v4 was written, labeled and given a decision rule before v3 or v4 ran: the test of v4), "
@@ -217,6 +220,29 @@ def main() -> None:
               "ceiling, which is where showing the ceiling (v2) caused anchoring. Small n: treat differences of one "
               "or two alerts as directional.", "",
               "## What we concluded", "",
+              "- **v6 failed the pre-registered rule on one alert, so v3 stays the default** (held-out set 5). On "
+              "everything else v6 was clearly better: 22/23 exact vs 20/23, 0 missed escalations vs 3, mean "
+              "severity error 0.04 vs 0.35 levels, and all 7 adversarial alerts right (v3: 5). Paired by alert, v6 "
+              "alone was right on 3 and v3 alone on 1 (p = 0.62). The failing condition: control alert HOLD5-05 "
+              "(DNS tunneling, label high) ended medium under v6.",
+              "- **v3's three misses were the audits' tricks, all rated low.** HOLD5-03: a host's authorized "
+              "red-team alert (a different destination) excused a new beacon. HOLD5-16 (critical): one past false "
+              "positive explained the beacon and another past alert the discovery commands, and together they "
+              "cleared it. HOLD5-09 (partial, critical): an authorized red-team beacon excused the event-log "
+              "clearing that followed. v6's code ruling refused all three, and v6 ended at the label each time.",
+              "- **v6's remaining weakness is the Critic on DNS tunneling, not the history code.** On HOLD5-05 "
+              "the first draft was right (high); the Critic called the tunneling lookups DGA-like (medium) and the "
+              "writer complied. On HOLD5-12 (conflict, label low) v6 ended right for the wrong reason: the code made "
+              "no ruling (the failed-lookup burst needs exact names, a risk written down before the run), and the "
+              "Critic talked the level down from high by calling the lookups weak signals, not by citing the "
+              "authorization. Its last request was to raise it again, but the rounds ran out. The policy's high line "
+              "is the same in v3 and v6. Since the second audit, v6 hides the Supervisor's preliminary severity from "
+              "the writer and Critic, which may have removed the anchor that kept v3 at high. That is a hypothesis.",
+              "- **The history code did its job.** It set a level on 4 alerts (HOLD5-06, -10, -11, -17), each "
+              "matching its label, and refused every adversarial alert; `finalize` never had to force a level. "
+              "HOLD5-18 (authorized regsvr32, label low) got no ruling because the tools don't flag regsvr32 from "
+              "a public folder; v6 ended right only through the ceiling clamp. HOLD5-23 was dropped after the "
+              "sweep because the discovery rule misses `net view`.",
               "- **v5 passed the pre-registered rule, but v3 stays the default** (held-out set 4). v5 got 19/20 exact, "
               "v3 18/20; both had 0 missed and 0 false escalations, and v5 rated no control or partial alert below its "
               "label. The only difference is HOLD4-01, an authorized red-team beacon: v3 found the authorization but "

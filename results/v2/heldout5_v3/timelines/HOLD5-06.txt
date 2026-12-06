@@ -1,0 +1,71 @@
+   0.040s  [NODE] intake done
+   0.060s  > supervisor started
+   2.145s      [LLM 1] 2.08s, in 2,021 / out 151 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to analyze C:\\\\Program Files\\\\LicenseHub\\\\lhhelper.exe properties since file metadata and static indicators are provi...)
+                  action:  static_analyst({"request": "Analyze lhhelper.exe at C:\\Program Files\\LicenseHub\\lhhelper.exe. Look at imports, sections, entropy, and string characteristics corresponding t...)
+   2.146s      [TOOL] record_plan: success (0.0s)
+   2.182s      > static_analyst started
+   3.560s          [LLM 2] 1.366s, in 1,757 / out 121 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings. 2. Evaluate findings regarding packing, suspicious imports, strings, and prompt injection attempts. 3. Submit final structured findings using set_model_response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   3.561s          [TOOL] record_plan: success (0.0s)
+   3.562s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   3.563s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   3.564s          [TOOL] analyze_imports: success -> evidence SA-2 (0.001s)
+   3.565s          [TOOL] analyze_sections: success -> evidence SA-3, SA-4, SA-5, SA-6 (0.001s)
+   3.566s          [TOOL] analyze_strings: success -> evidence SA-7 (0.001s)
+   5.208s          [LLM 3] 1.633s, in 2,694 / out 374 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"UPX packing is occasionally used legitimately by developers or third-party tools to reduce binary size or protect intellectual pro...)
+   5.209s          [TOOL] set_model_response: returned findings (0.001s)
+   5.211s      < static_analyst finished
+   5.212s      [TOOL] static_analyst: returned findings (3.066s)
+   5.576s      [WAIT] 0.34s to stay under the requests-per-minute limit
+   6.179s      [LLM 4] 0.602s, in 2,953 / out 63 tokens
+                  action:  threat_intel_analyst({"request": "Check threat intelligence and MITRE ATT&CK mapping for the findings from static analysis: UPX packing, obfuscated/packed binary, and dynamic API re...)
+   6.201s      > threat_intel_analyst started
+   7.314s          [WAIT] 1.1s to stay under the requests-per-minute limit
+   8.619s          [LLM 5] 1.305s, in 2,205 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check techniques and indicator history. 3. Submit final response via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   8.621s          [TOOL] record_plan: success (0.0s)
+   8.622s          [TOOL] get_specialist_findings: success (0.0s)
+   8.622s          [TOOL] get_alert_indicators: success (0.0s)
+   8.780s          [WAIT] 0.13s to stay under the requests-per-minute limit
+   9.809s          [LLM 6] 1.029s, in 3,197 / out 162 tokens
+                      action:  get_technique({"technique_id": "T1027"})
+                      action:  get_technique({"technique_id": "T1027.007"})
+                      action:  check_indicator_history({"value": "4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35", "indicator_type": "sha256"})
+                      action:  check_host_history({"host": "WS-CAD-19"})
+   9.810s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   9.811s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   9.811s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.0s)
+   9.812s          [TOOL] check_host_history: success (0.0s)
+  10.256s          [WAIT] 0.42s to stay under the requests-per-minute limit
+  11.680s          [LLM 7] 1.423s, in 3,939 / out 417 tokens
+                      action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"SA-3\", \"SA-4\", \"SA-5\", \"SA-6\", \"TI-1\"], \"tactic\": \"stealth\", \"name\": \"Obfuscated Files or Information\"...)
+  11.682s          [TOOL] set_model_response: returned findings (0.001s)
+  11.684s      < threat_intel_analyst finished
+  11.685s      [TOOL] threat_intel_analyst: returned findings (5.505s)
+  12.353s      [WAIT] 0.65s to stay under the requests-per-minute limit
+  14.218s      [LLM 8] 1.865s, in 4,015 / out 577 tokens
+                  action:  set_model_response("{\"techniques\": [{\"evidence_ids\": [\"SA-3\", \"SA-4\", \"SA-5\", \"SA-6\", \"TI-1\"], \"confidence\": \"high\", \"tactic\": \"stealth\", \"name\": \"Obfusca...)
+  14.219s      [TOOL] set_model_response: None (0.0s)
+  14.222s  < supervisor finished
+  14.253s  [ROUTE] check_findings -> OK
+  14.280s  > report_writer started
+  33.535s      [WAIT] 19.24s to stay under the requests-per-minute limit
+  36.204s      [LLM 9] 2.668s, in 1,934 / out 670 tokens
+                  text:    { "alert_id": "HOLD5-06", "severity": "informational", "summary": "Alert HOLD5-06 for C:\\Program Files\\LicenseHub\\lhhelper.exe indicates packing and dynamic API resolution features. Historical checks show this matches...
+  36.205s  < report_writer finished
+  36.240s  [CHECK] check_report: 0 issue(s)
+  36.259s  > critic started
+  37.695s      [LLM 10] 1.435s, in 1,819 / out 12 tokens
+                  text:    { "verdict": "approve" }
+  37.696s  < critic finished
+  37.729s  [ROUTE] route_after_critic -> FINAL
+  37.749s  [NODE] finalize done

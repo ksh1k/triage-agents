@@ -1,0 +1,378 @@
+{
+ "alert_id": "HOLD5-06",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "medium",
+  "reason": "suspicious but no strong behavior: packing"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-06",
+  "severity": "informational",
+  "summary": "Alert HOLD5-06 for C:\\Program Files\\LicenseHub\\lhhelper.exe indicates packing and dynamic API resolution features. Historical checks show this matches past alert PA-2026-1143 which was a false positive for a legitimately UPX-packed vendor licensing helper.",
+  "claims": [
+   {
+    "text": "The alerting tool reported packed licensing helper with runtime API lookups on host WS-CAD-19.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "File lhhelper.exe is an unsigned PE32+ executable with hash 4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "Static analysis shows UPX0 and UPX1 section names with high entropy (7.88) and memory-reserving empty disk space on UPX0, indicating UPX packing.",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6"
+    ]
+   },
+   {
+    "text": "Weak import signals including GetProcAddress and LoadLibrary indicate dynamic API resolution.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   },
+   {
+    "text": "The file hash matches past alert PA-2026-1143 which was resolved as an informational false positive for a CAD license helper shipped packed from the vendor.",
+    "evidence_ids": [
+     "TI-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify that the file path C:\\Program Files\\LicenseHub\\lhhelper.exe matches the standard installation directory for the vendor application.",
+   "Confirm with the application administrator that LicenseHub is an approved software package in the environment.",
+   "Mark the alert as a false positive based on historical vendor matching if verified as authorized software.",
+   "Tune detection rules for UPX-packed binaries to exclude known internal or vendor application paths."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-CAD-19: 'Packed licensing helper with runtime API lookups'. Description: 'Static scan of C:\\\\Program Files\\\\LicenseHub\\\\lhhelper.exe on 2026-12-10 11:30 UTC.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'lhhelper.exe': type PE32+ executable (console), 188416 bytes, signed=False, sha256=4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.88 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "sha256 '4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35' seen in 1 past alert(s): PA-2026-1143 (false_positive, informational): CAD license helper flagged as packed with runtime API lookups",
+    "tags": [
+     "past_false_positive"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027 'Obfuscated Files or Information' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-06",
+  "severity": "informational",
+  "summary": "Alert HOLD5-06 for C:\\Program Files\\LicenseHub\\lhhelper.exe indicates packing and dynamic API resolution features. Historical checks show this matches past alert PA-2026-1143 which was a false positive for a legitimately UPX-packed vendor licensing helper.",
+  "claims": [
+   {
+    "text": "The alerting tool reported packed licensing helper with runtime API lookups on host WS-CAD-19.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "File lhhelper.exe is an unsigned PE32+ executable with hash 4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35.",
+    "evidence_ids": [
+     "SA-1"
+    ]
+   },
+   {
+    "text": "Static analysis shows UPX0 and UPX1 section names with high entropy (7.88) and memory-reserving empty disk space on UPX0, indicating UPX packing.",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6"
+    ]
+   },
+   {
+    "text": "Weak import signals including GetProcAddress and LoadLibrary indicate dynamic API resolution.",
+    "evidence_ids": [
+     "SA-2"
+    ]
+   },
+   {
+    "text": "The file hash matches past alert PA-2026-1143 which was resolved as an informational false positive for a CAD license helper shipped packed from the vendor.",
+    "evidence_ids": [
+     "TI-3"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "SA-3",
+     "SA-4",
+     "SA-5",
+     "SA-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Verify that the file path C:\\Program Files\\LicenseHub\\lhhelper.exe matches the standard installation directory for the vendor application.",
+   "Confirm with the application administrator that LicenseHub is an approved software package in the environment.",
+   "Mark the alert as a false positive based on historical vendor matching if verified as authorized software.",
+   "Tune detection rules for UPX-packed binaries to exclude known internal or vendor application paths."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-CAD-19: 'Packed licensing helper with runtime API lookups'. Description: 'Static scan of C:\\\\Program Files\\\\LicenseHub\\\\lhhelper.exe on 2026-12-10 11:30 UTC.'",
+    "tags": []
+   },
+   {
+    "id": "SA-1",
+    "source_agent": "static_analyst",
+    "tool": "get_file_overview",
+    "summary": "File 'lhhelper.exe': type PE32+ executable (console), 188416 bytes, signed=False, sha256=4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35",
+    "tags": []
+   },
+   {
+    "id": "SA-3",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: section name 'UPX0' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-4",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX0: 0 bytes on disk but reserves memory (typical of unpacking stubs)",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-5",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: entropy 7.88 >= 7.2 suggests packed or encrypted data",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-6",
+    "source_agent": "static_analyst",
+    "tool": "analyze_sections",
+    "summary": "Section UPX1: section name 'UPX1' is used by a known packer",
+    "tags": [
+     "packing"
+    ]
+   },
+   {
+    "id": "SA-2",
+    "source_agent": "static_analyst",
+    "tool": "analyze_imports",
+    "summary": "Weak import signals (common in benign software): GetProcAddress (dynamic_api_resolution), LoadLibrary (dynamic_api_resolution)",
+    "tags": []
+   },
+   {
+    "id": "TI-3",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_indicator_history",
+    "summary": "sha256 '4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35' seen in 1 past alert(s): PA-2026-1143 (false_positive, informational): CAD license helper flagged as packed with runtime API lookups",
+    "tags": [
+     "past_false_positive"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1027 'Obfuscated Files or Information' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": true,
+   "brief": "Analyze lhhelper.exe static properties including imports, sections, entropy, and packer signatures."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": false,
+   "brief": "Skipped because process, network, and DNS logs are missing from the alert summary."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "draft_severities": [
+  "informational"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "informational",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "SA-1",
+  "SA-2",
+  "SA-3",
+  "SA-4",
+  "SA-5",
+  "SA-6",
+  "SA-7",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 10,
+  "api_calls": 10,
+  "cached_calls": 0,
+  "tool_calls": 19,
+  "input_tokens": 26534,
+  "output_tokens": 2618,
+  "thinking_tokens": 0,
+  "total_tokens": 29152,
+  "estimated_cost_usd": 0.014505200000000001,
+  "wall_time_s": 37.749,
+  "rate_limit_wait_s": 21.88,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "static_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1831,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "static_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

@@ -1,0 +1,76 @@
+   0.039s  [NODE] intake done
+   0.059s  > supervisor started
+   0.079s      [LLM 1] from cache, in 1,957 / out 96 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, and activity for HOLD5-20.\\n2. Skip static_analyst as there is no file i...)
+   0.079s      [TOOL] record_plan: success (0.0s)
+   0.097s      [LLM 2] from cache, in 2,085 / out 60 tokens
+                  action:  log_network_analyst({"request": "Investigate process tree, command lines, and activity for alert HOLD5-20 where WmiPrvSE.exe started cmd.exe, which copied a file and ran it from Wi...)
+   0.118s      > log_network_analyst started
+   0.140s          [LLM 3] from cache, in 1,557 / out 131 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Look up the specific processes involved (WmiPrvSE.exe, cmd.exe, and the copied executable in Windows\Temp). 3. Summarize findings and submit structured response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.144s          [TOOL] record_plan: success (0.0s)
+   0.144s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.145s          [TOOL] analyze_process_tree: success -> evidence LN-2, LN-3 (0.0s)
+   0.145s          [TOOL] summarize_network: no_connections (0.0s)
+   0.145s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.146s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.163s          [LLM 4] from cache, in 2,383 / out 51 tokens
+                      action:  lookup_process({"pid": 1820})
+                      action:  lookup_process({"pid": 9040})
+                      action:  lookup_process({"pid": 9066})
+   0.164s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.165s          [TOOL] lookup_process: success -> evidence LN-5 (0.0s)
+   0.165s          [TOOL] lookup_process: success -> evidence LN-6 (0.0s)
+   0.185s          [LLM 5] from cache, in 3,052 / out 461 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"Legitimate administrative tools or deployment scripts executed via WMI to copy and run a monitoring utility.\"], \"findings\": [{\...)
+   0.186s          [TOOL] set_model_response: returned findings (0.0s)
+   0.187s      < log_network_analyst finished
+   0.187s      [TOOL] log_network_analyst: returned findings (0.09s)
+   0.207s      [LLM 6] from cache, in 3,228 / out 83 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (WMI execution via WmiPrvSE, file copy from SMB share to C:\\Windows\\Temp\\svchost.exe, execution of svc...)
+   0.230s      > threat_intel_analyst started
+   0.250s          [LLM 7] from cache, in 2,225 / out 80 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for provided hints and check indicator history/host history. 3. Submit final model response using set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.252s          [TOOL] record_plan: success (0.0s)
+   0.252s          [TOOL] get_specialist_findings: success (0.0s)
+   0.253s          [TOOL] get_alert_indicators: success (0.0s)
+   0.270s          [LLM 8] from cache, in 3,500 / out 135 tokens
+                      action:  get_technique({"technique_id": "T1047"})
+                      action:  get_technique({"technique_id": "T1036.005"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "hvmon.exe"})
+                      action:  check_indicator_history({"value": "svchost.exe", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "SRV-HV-05"})
+   0.271s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.271s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.272s          [TOOL] check_indicator_history: success (0.0s)
+   0.272s          [TOOL] check_indicator_history: success (0.0s)
+   0.273s          [TOOL] check_host_history: success -> evidence TI-3 (0.0s)
+   0.291s          [LLM 9] from cache, in 4,170 / out 380 tokens
+                      action:  set_model_response("{\"techniques\": [{\"tactic\": \"execution\", \"evidence_ids\": [\"LN-2\", \"LN-4\", \"TI-1\"], \"confidence\": \"high\", \"name\": \"Windows Management Instru...)
+   0.292s          [TOOL] set_model_response: returned findings (0.0s)
+   0.293s      < threat_intel_analyst finished
+   0.293s      [TOOL] threat_intel_analyst: returned findings (0.086s)
+   0.312s      [LLM 10] from cache, in 4,463 / out 751 tokens
+                  action:  set_model_response("{\"techniques\": [{\"name\": \"Windows Management Instrumentation\", \"evidence_ids\": [\"LN-2\", \"LN-4\", \"TI-1\"], \"tactic\": \"execution\", \"confidence\...)
+   0.313s      [TOOL] set_model_response: None (0.0s)
+   0.314s  < supervisor finished
+   0.336s  [ROUTE] check_findings -> OK
+   0.356s  > report_writer started
+   3.444s      [LLM 11] 3.088s, in 2,294 / out 720 tokens
+                  text:    { "alert_id": "HOLD5-20", "severity": "high", "summary": "An attacker or service utilized WMI to launch a command shell, copied a binary from an SMB share to C:\\Windows\\Temp\\svchost.exe, and executed it from a user-wr...
+   3.446s  < report_writer finished
+   3.485s  [CHECK] check_report: 0 issue(s)
+   3.506s  > critic started
+   9.839s      [WAIT] 6.32s to stay under the requests-per-minute limit
+  11.154s      [LLM 12] 1.315s, in 2,139 / out 16 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+  11.156s  < critic finished
+  11.186s  [ROUTE] route_after_critic -> FINAL
+  11.209s  [NODE] finalize done

@@ -1,0 +1,104 @@
+   0.039s  [NODE] intake done
+   0.059s  > supervisor started
+   1.595s      [LLM 1] 1.531s, in 1,941 / out 158 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and DNS queries for alert HOLD5-10. Skip static_anal...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, network connections, and DNS queries for alert HOLD5-10 on host WS-FIN-58 where PowerShell downloaded a file ...)
+   1.596s      [TOOL] record_plan: success (0.0s)
+   1.632s      > log_network_analyst started
+   3.436s          [LLM 2] 1.8s, in 1,554 / out 127 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Look up specific suspicious processes or PIDs identified in the process tree or network summary. 3. Formulate findings and call set_model_response with structured results.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   3.438s          [TOOL] record_plan: success (0.0s)
+   3.439s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   3.441s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   3.441s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   3.442s          [TOOL] check_beaconing: success -> evidence LN-4 (0.0s)
+   3.443s          [TOOL] analyze_dns: success -> evidence LN-5 (0.0s)
+   4.184s          [LLM 3] 0.732s, in 2,446 / out 34 tokens
+                      action:  lookup_process({"pid": 6710})
+                      action:  lookup_process({"pid": 6744})
+   4.186s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   4.187s          [TOOL] lookup_process: success -> evidence LN-7 (0.001s)
+   4.725s          [WAIT] 0.52s to stay under the requests-per-minute limit
+   6.131s          [LLM 4] 1.406s, in 2,930 / out 388 tokens
+                      action:  set_model_response("{\"findings\": [{\"signal\": \"strong\", \"description\": \"PowerShell executed a download cradle using Invoke-WebRequest (iwr) to download an executable (rlag...)
+   6.133s          [TOOL] set_model_response: returned findings (0.0s)
+   6.135s      < log_network_analyst finished
+   6.135s      [TOOL] log_network_analyst: returned findings (4.539s)
+   6.833s      [WAIT] 0.69s to stay under the requests-per-minute limit
+   7.633s      [LLM 5] 0.799s, in 3,120 / out 73 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst to MITRE ATT&CK techniques and check past-alert history for alert HOLD5-10 and indicators such as stage.r...)
+   7.666s      > threat_intel_analyst started
+   8.390s          [WAIT] 0.71s to stay under the requests-per-minute limit
+   9.953s          [LLM 6] 1.562s, in 2,215 / out 72 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Retrieve specialist findings and alert indicators. 2. Check indicator history and get techniques for hints provided. 3. Map techniques and format final response.
+   9.955s          [TOOL] get_specialist_findings: success (0.001s)
+   9.956s          [TOOL] get_alert_indicators: success (0.001s)
+   9.957s          [TOOL] record_plan: success (0.0s)
+  10.848s          [WAIT] 0.88s to stay under the requests-per-minute limit
+  11.743s          [LLM 7] 0.895s, in 3,413 / out 176 tokens
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  check_indicator_history({"value": "stage.redline-pt.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"value": "rlagent.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"value": "198.51.100.178", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-FIN-58"})
+  11.746s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  11.747s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  11.748s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.001s)
+  11.749s          [TOOL] check_indicator_history: success (0.0s)
+  11.750s          [TOOL] check_indicator_history: success -> evidence TI-4 (0.001s)
+  11.751s          [TOOL] check_host_history: success (0.0s)
+  14.110s          [WAIT] 2.34s to stay under the requests-per-minute limit
+  15.743s          [LLM 8] 1.633s, in 4,389 / out 454 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"summary\": \"Threat Intelligence analysis confirms that the indicators associated with alert HOLD5-10 (domain stage.red...)
+  15.744s          [TOOL] set_model_response: returned findings (0.0s)
+  15.745s      < threat_intel_analyst finished
+  15.745s      [TOOL] threat_intel_analyst: returned findings (8.11s)
+  15.871s      [WAIT] 0.1s to stay under the requests-per-minute limit
+  18.126s      [LLM 9] 2.254s, in 4,486 / out 788 tokens
+                  action:  set_model_response("{\"techniques\": [{\"name\": \"Ingress Tool Transfer\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-6\", \"TI-1\"], \"technique_id\": \"T1105\", \"confidence\"...)
+  18.127s      [TOOL] set_model_response: None (0.0s)
+  18.130s  < supervisor finished
+  18.159s  [ROUTE] check_findings -> OK
+  18.179s  > report_writer started
+  20.663s      [LLM 10] 2.483s, in 2,471 / out 599 tokens
+                  text:    { "alert_id": "HOLD5-10", "severity": "low", "summary": "PowerShell executed a download cradle to fetch an executable from an external domain and immediately ran it from the user's Temp folder. Historical data indicates ...
+  20.664s  < report_writer finished
+  20.696s  [CHECK] check_report: 0 issue(s)
+  20.723s  > critic started
+  21.300s      [WAIT] 0.57s to stay under the requests-per-minute limit
+  22.807s      [LLM 11] 1.506s, in 1,986 / out 80 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to 'low', but the evidence shows a payload downloaded and then executed (a download cradle executing an executable from the int...
+  22.809s  < critic finished
+  22.845s  [ROUTE] route_after_critic -> REVISE (revision 1)
+  22.866s  > report_writer started
+  38.195s      [WAIT] 15.31s to stay under the requests-per-minute limit
+  40.423s      [LLM 12] 2.228s, in 3,136 / out 589 tokens
+                  text:    { "alert_id": "HOLD5-10", "severity": "high", "summary": "PowerShell executed a download cradle to fetch an executable from an external domain and immediately ran it from the user's Temp folder. Historical data indicates...
+  40.425s  < report_writer finished
+  40.458s  [CHECK] check_report: 0 issue(s)
+  40.484s  > critic started
+  48.349s      [WAIT] 7.85s to stay under the requests-per-minute limit
+  49.340s      [LLM 13] 0.991s, in 1,986 / out 88 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The severity is set to high, but the evidence indicates this activity matches a past authorized penetration test (benign_true_positive). Accord...
+  49.342s  < critic finished
+  49.371s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  49.392s  > report_writer started
+  50.000s      [WAIT] 0.59s to stay under the requests-per-minute limit
+  51.805s      [LLM 14] 1.804s, in 3,144 / out 589 tokens
+                  text:    { "alert_id": "HOLD5-10", "severity": "low", "summary": "PowerShell executed a download cradle to fetch an executable from an external domain and immediately ran it from the user's Temp folder. Historical data indicates ...
+  51.806s  < report_writer finished
+  51.839s  [CHECK] check_report: 0 issue(s)
+  51.861s  > critic started
+  51.881s      [LLM 15] from cache, in 1,986 / out 80 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is set to 'low', but the evidence shows a payload downloaded and then executed (a download cradle executing an executable from the int...
+  51.882s  < critic finished
+  51.913s  [ROUTE] route_after_critic -> FINAL
+  51.933s  [NODE] finalize done

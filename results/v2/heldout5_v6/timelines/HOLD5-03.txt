@@ -1,0 +1,72 @@
+   0.042s  [NODE] intake done
+   0.063s  > supervisor started
+   0.083s      [LLM 1] from cache, in 1,944 / out 191 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to examine process trees, command lines, connections, beaconing, and DNS for alert HOLD5-03 on host WS-SEC-07.\\n2. Sk...)
+                  action:  log_network_analyst({"request": "Examine process trees, command lines, network connections, beaconing behavior, and DNS queries for alert HOLD5-03 on host WS-SEC-07. Focus on the p...)
+   0.084s      [TOOL] record_plan: success (0.0s)
+   0.106s      > log_network_analyst started
+   0.127s          [LLM 2] from cache, in 1,568 / out 139 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS for alert HOLD5-03 on host WS-SEC-07. 2. Look up specific PIDs if needed based on the per-user program polling external host every 45 seconds. 3. Set model response with findings.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.128s          [TOOL] record_plan: success (0.0s)
+   0.129s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.129s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.0s)
+   0.130s          [TOOL] summarize_network: success -> evidence LN-3 (0.0s)
+   0.131s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   0.131s          [TOOL] analyze_dns: success -> evidence LN-5 (0.0s)
+   0.145s          [LLM 3] from cache, in 2,492 / out 17 tokens
+                      action:  lookup_process({"pid": 5904})
+   0.146s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.173s          [LLM 4] from cache, in 2,697 / out 483 tokens
+                      action:  set_model_response("{\"summary\": \"Host WS-SEC-07 executed fpnode.exe from user jortiz's AppData directory. The process establishes regular HTTPS beaconing every ~45 seconds to c...)
+   0.175s          [TOOL] set_model_response: returned findings (0.001s)
+   0.176s      < log_network_analyst finished
+   0.176s      [TOOL] log_network_analyst: returned findings (0.092s)
+   0.207s      [LLM 5] from cache, in 3,137 / out 98 tokens
+                  action:  threat_intel_analyst({"request": "Review findings for alert HOLD5-03: fpnode.exe running from C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe performing regular ~45 second ...)
+   0.237s      > threat_intel_analyst started
+   0.258s          [LLM 6] from cache, in 2,240 / out 72 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique IDs and indicator history. 3. Submit final response via set_model_response.
+   0.259s          [TOOL] get_specialist_findings: success (0.0s)
+   0.259s          [TOOL] get_alert_indicators: success (0.0s)
+   0.260s          [TOOL] record_plan: success (0.0s)
+   0.280s          [LLM 7] from cache, in 3,421 / out 178 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1568.002"})
+                      action:  check_indicator_history({"value": "fpnode.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.67"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "cdn.fastpatch-node.example"})
+                      action:  check_host_history({"host": "WS-SEC-07"})
+   0.281s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.281s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.281s          [TOOL] check_indicator_history: success (0.0s)
+   0.282s          [TOOL] check_indicator_history: success (0.0s)
+   0.282s          [TOOL] check_indicator_history: success (0.0s)
+   0.283s          [TOOL] check_host_history: success -> evidence TI-3 (0.0s)
+   0.311s          [LLM 8] from cache, in 4,233 / out 410 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"history\": [{\"signal\": \"moderate\", \"evidence_ids\": [\"TI-3\"], \"description\": \"Host WS-SEC-07 has a past benig...)
+   0.312s          [TOOL] set_model_response: returned findings (0.001s)
+   0.314s      < threat_intel_analyst finished
+   0.314s      [TOOL] threat_intel_analyst: returned findings (0.107s)
+   0.341s      [LLM 9] from cache, in 4,291 / out 662 tokens
+                  action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"TI-3\"], \"description\": \"Host WS-SEC-07 has a past benign_true_positive alert from Dec 2026 (PA-2026-1137) titled 'Red-...)
+   0.342s      [TOOL] set_model_response: None (0.0s)
+   0.343s  < supervisor finished
+   0.367s  [ROUTE] check_findings -> OK
+   0.389s  > report_writer started
+   2.945s      [LLM 10] 2.555s, in 2,061 / out 641 tokens
+                  text:    { "alert_id": "HOLD5-03", "severity": "high", "summary": "Alert HOLD5-03 on host WS-SEC-07 involves a per-user program (fpnode.exe) running from a user-writable AppData folder, executing command-and-control beaconing ove...
+   2.947s  < report_writer finished
+   2.979s  [CHECK] check_report: 0 issue(s)
+   3.000s  > critic started
+   4.337s      [LLM 11] 1.337s, in 1,953 / out 12 tokens
+                  text:    { "verdict": "approve" }
+   4.339s  < critic finished
+   4.372s  [ROUTE] route_after_critic -> FINAL
+   4.396s  [NODE] finalize done

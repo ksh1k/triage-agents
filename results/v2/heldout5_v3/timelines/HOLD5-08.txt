@@ -1,0 +1,81 @@
+   0.040s  [NODE] intake done
+   0.059s  > supervisor started
+   1.336s      [LLM 1] 1.272s, in 1,955 / out 106 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and beaconing for rundll32.exe.\\n2. Skip static_ana...)
+   1.338s      [TOOL] record_plan: success (0.0s)
+  20.268s      [WAIT] 18.91s to stay under the requests-per-minute limit
+  20.983s      [LLM 2] 0.715s, in 2,093 / out 60 tokens
+                  action:  log_network_analyst({"request": "Analyze process execution of rundll32.exe from the roaming profile on host WS-MKT-23, command lines, network connections, periodic outbound HTTPS c...)
+  21.019s      > log_network_analyst started
+  22.993s          [WAIT] 1.96s to stay under the requests-per-minute limit
+  24.617s          [LLM 3] 1.623s, in 1,557 / out 140 tokens
+                      action:  record_plan("{\"plan\": \"1. Get activity overview and analyze process tree to check rundll32.exe execution from roaming profile.\\n2. Summarize network connections, check ...)
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+  24.618s          [TOOL] record_plan: success (0.0s)
+  24.619s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+  24.620s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+  24.621s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+  24.623s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+  24.624s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+  24.735s          [WAIT] 0.09s to stay under the requests-per-minute limit
+  25.225s          [LLM 4] 0.49s, in 2,531 / out 17 tokens
+                      action:  lookup_process({"pid": 6044})
+  25.227s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+  37.928s          [WAIT] 12.69s to stay under the requests-per-minute limit
+  39.949s          [LLM 5] 2.02s, in 2,738 / out 437 tokens
+                      action:  set_model_response("{\"benign_explanations\": [\"Legitimate software occasionally uses user profile directories for plugin or cache storage, though loading via rundll32 from Roami...)
+  39.951s          [TOOL] set_model_response: returned findings (0.001s)
+  39.953s      < log_network_analyst finished
+  39.953s      [TOOL] log_network_analyst: returned findings (18.969s)
+  40.885s      [WAIT] 0.91s to stay under the requests-per-minute limit
+  41.596s      [LLM 6] 0.711s, in 3,115 / out 63 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (rundll32 loading DLL from user roaming profile + regular C2 beaconing over HTTPS) to MITRE ATT&CK techni...)
+  41.634s      > threat_intel_analyst started
+  45.027s          [WAIT] 3.38s to stay under the requests-per-minute limit
+  46.359s          [LLM 7] 1.332s, in 2,205 / out 70 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique definitions and indicator history for the findings. 3. Submit final structured response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  46.361s          [TOOL] record_plan: success (0.0s)
+  46.362s          [TOOL] get_specialist_findings: success (0.0s)
+  46.363s          [TOOL] get_alert_indicators: success (0.001s)
+  46.864s          [WAIT] 0.48s to stay under the requests-per-minute limit
+  48.040s          [LLM 8] 1.175s, in 3,383 / out 178 tokens
+                      action:  get_technique({"technique_id": "T1218.011"})
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.61"})
+                      action:  check_indicator_history({"value": "edge.content-mirror.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "thumbs.dll"})
+                      action:  check_host_history({"host": "WS-MKT-23"})
+  48.041s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  48.042s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  48.043s          [TOOL] check_indicator_history: success (0.001s)
+  48.044s          [TOOL] check_indicator_history: success (0.001s)
+  48.045s          [TOOL] check_indicator_history: success (0.001s)
+  48.046s          [TOOL] check_host_history: success (0.001s)
+  48.991s          [WAIT] 0.93s to stay under the requests-per-minute limit
+  50.520s          [LLM 9] 1.528s, in 4,119 / out 497 tokens
+                      action:  set_model_response("{\"summary\": \"The log and network findings indicate that rundll32.exe executed a DLL from a user-writable roaming profile path (C:\\\\Users\\\\snakamura\\\\A...)
+  50.521s          [TOOL] set_model_response: returned findings (0.0s)
+  50.522s      < threat_intel_analyst finished
+  50.522s      [TOOL] threat_intel_analyst: returned findings (8.925s)
+  52.924s      [LLM 10] 2.396s, in 4,317 / out 827 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"signal\": \"strong\", \"evidence_ids\": [\"LN-2\", \"LN-6\"], \"description\": \"rundll32.exe executed from explorer.exe loading a DLL l...)
+  52.925s      [TOOL] set_model_response: None (0.0s)
+  52.927s  < supervisor finished
+  52.960s  [ROUTE] check_findings -> OK
+  52.988s  > report_writer started
+  56.219s      [LLM 11] 3.23s, in 2,360 / out 991 tokens
+                  text:    { "alert_id": "HOLD5-08", "severity": "high", "summary": "Host WS-MKT-23 executed rundll32.exe from explorer.exe loading a DLL located in a user-writable roaming profile path (C:\\Users\\snakamura\\AppData\\Roaming\\Adob...
+  56.220s  < report_writer finished
+  56.241s  [CHECK] check_report: 0 issue(s)
+  56.260s  > critic started
+  57.724s      [LLM 12] 1.463s, in 2,181 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  57.725s  < critic finished
+  57.761s  [ROUTE] route_after_critic -> FINAL
+  57.787s  [NODE] finalize done

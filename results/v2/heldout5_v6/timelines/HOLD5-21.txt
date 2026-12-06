@@ -1,0 +1,93 @@
+   0.041s  [NODE] intake done
+   0.062s  > supervisor started
+   0.085s      [LLM 1] from cache, in 2,026 / out 170 tokens
+                  action:  record_plan("{\"plan\": \"1. Call static_analyst to inspect the metadata and characteristics of the file mavinject.exe mentioned in the alert. Skip log_network_analyst beca...)
+                  action:  static_analyst({"request": "Inspect metadata and file characteristics for C:\\Windows\\System32\\mavinject.exe as noted in the alert, focusing on its legitimacy as a signed Wi...)
+   0.086s      [TOOL] record_plan: success (0.0s)
+   0.109s      > static_analyst started
+   0.138s          [LLM 2] from cache, in 1,757 / out 131 tokens
+                      plan:    1. Get file overview, parse sample binary, analyze imports, analyze sections, and analyze strings for C:\Windows\System32\mavinject.exe. 2. Review findings regarding signature, imports, sections, and strings to determine legitimacy vs anomalies. 3. Submit final structured response.
+                      action:  get_file_overview({})
+                      action:  parse_sample_binary({})
+                      action:  analyze_imports({})
+                      action:  analyze_sections({})
+                      action:  analyze_strings({})
+   0.139s          [TOOL] record_plan: success (0.0s)
+   0.139s          [TOOL] get_file_overview: success -> evidence SA-1 (0.0s)
+   0.140s          [TOOL] parse_sample_binary: no_sample (0.0s)
+   0.140s          [TOOL] analyze_imports: success -> evidence SA-2, SA-3, SA-4, SA-5, SA-6, SA-7 (0.0s)
+   0.141s          [TOOL] analyze_sections: success -> evidence SA-8 (0.0s)
+   0.142s          [TOOL] analyze_strings: success -> evidence SA-9 (0.001s)
+   0.162s          [LLM 3] from cache, in 2,840 / out 409 tokens
+                      action:  set_model_response("{\"gaps\": [\"Full binary file was not available for direct parsing or deep string analysis (metadata analysis only).\"], \"agent\": \"static_analyst\", \"beni...)
+   0.163s          [TOOL] set_model_response: returned findings (0.0s)
+   0.164s      < static_analyst finished
+   0.164s      [TOOL] static_analyst: returned findings (0.078s)
+   0.186s      [LLM 4] from cache, in 3,124 / out 70 tokens
+                  action:  threat_intel_analyst({"request": "Review static analysis findings for mavinject.exe, confirm ATT&CK techniques (Process Injection T1055, Access Token Manipulation T1134), and check ...)
+   0.212s      > threat_intel_analyst started
+   0.230s          [LLM 5] from cache, in 2,212 / out 101 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique history and look up techniques T1055 and T1134. 3. Check indicator history for file hash, host, or other indicators. 4. Set model response with findings and ATT&CK mappings.
+   0.231s          [TOOL] get_specialist_findings: success (0.0s)
+   0.231s          [TOOL] get_alert_indicators: success (0.0s)
+   0.232s          [TOOL] record_plan: success (0.0s)
+   0.250s          [LLM 6] from cache, in 3,377 / out 187 tokens
+                      action:  get_technique({"technique_id": "T1055"})
+                      action:  get_technique({"technique_id": "T1134"})
+                      action:  check_indicator_history({"indicator_type": "sha256", "value": "6b52b4ce901d786e04f5684f95e0a9bdd0c8d1d0670064e7d5a5143ae8eea6e1"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "mavinject.exe"})
+                      action:  check_host_history({"host": "WS-HR-26"})
+   0.250s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.251s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.251s          [TOOL] check_indicator_history: success (0.0s)
+   0.252s          [TOOL] check_indicator_history: success (0.0s)
+   0.252s          [TOOL] check_host_history: success (0.0s)
+   0.273s          [LLM 7] from cache, in 4,060 / out 543 tokens
+                      action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"SA-1\"], \"description\": \"SHA-256 hash 6b52b4ce901d786e04f5684f95e0a9bdd0c8d1d0670064e7d5a5143ae8eea6e1 for mavinject.ex...)
+   0.274s          [TOOL] set_model_response: returned findings (0.0s)
+   0.275s      < threat_intel_analyst finished
+   0.275s      [TOOL] threat_intel_analyst: returned findings (0.088s)
+   0.294s      [LLM 8] from cache, in 4,317 / out 588 tokens
+                  action:  set_model_response("{\"severity_rationale\": \"The alert flags C:\\\\Windows\\\\System32\\\\mavinject.exe due to process injection imports. Static analysis confirms the file is a ...)
+   0.295s      [TOOL] set_model_response: None (0.0s)
+   0.296s  < supervisor finished
+   0.318s  [ROUTE] check_findings -> OK
+   0.337s  > report_writer started
+   0.670s      [WAIT] 0.33s to stay under the requests-per-minute limit
+   3.055s      [LLM 9] 2.385s, in 2,023 / out 584 tokens
+                  text:    { "alert_id": "HOLD5-21", "severity": "informational", "summary": "Alert HOLD5-21 flagged C:\\Windows\\System32\\mavinject.exe due to process-injection imports. Static analysis confirms this is a valid Microsoft-signed W...
+   3.056s  < report_writer finished
+   3.089s  [CHECK] check_report: 3 issue(s) (severity_mismatch, wrong_tactic)
+   3.119s  > critic started
+   3.457s      [WAIT] 0.32s to stay under the requests-per-minute limit
+   5.097s      [LLM 10] 1.64s, in 1,999 / out 188 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1055 'Process Injection' belongs to stealth, privilege-escalation in ATT&CK v20.1, not 'defense-evasion'." }, { "kind": "wrong_tactic", "detail": "...
+   5.099s  < critic finished
+   5.135s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   5.155s  > report_writer started
+  23.581s      [WAIT] 18.42s to stay under the requests-per-minute limit
+  25.493s      [LLM 11] 1.912s, in 2,928 / out 572 tokens
+                  text:    { "alert_id": "HOLD5-21", "severity": "high", "summary": "Alert HOLD5-21 flagged C:\\Windows\\System32\\mavinject.exe on host WS-HR-26 due to process-injection imports. Static analysis confirms it is a valid Microsoft-si...
+  25.494s  < report_writer finished
+  25.524s  [CHECK] check_report: 0 issue(s)
+  25.546s  > critic started
+  26.872s      [WAIT] 1.32s to stay under the requests-per-minute limit
+  27.934s      [LLM 12] 1.062s, in 1,820 / out 106 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The severity is set to 'high', but the evidence only shows a signed system file (mavinject.exe) with standard imports and no execution or hands...
+  27.936s  < critic finished
+  27.966s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  27.992s  > report_writer started
+  29.763s      [WAIT] 1.76s to stay under the requests-per-minute limit
+  31.440s      [LLM 13] 1.677s, in 2,696 / out 571 tokens
+                  text:    { "alert_id": "HOLD5-21", "severity": "informational", "summary": "Alert HOLD5-21 flagged C:\\Windows\\System32\\mavinject.exe on host WS-HR-26 due to process-injection imports. Static analysis confirms it is a valid Mic...
+  31.442s  < report_writer finished
+  31.477s  [CHECK] check_report: 2 issue(s) (wrong_tactic)
+  31.501s  > critic started
+  32.473s      [WAIT] 0.97s to stay under the requests-per-minute limit
+  33.586s      [LLM 14] 1.113s, in 1,918 / out 133 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "wrong_tactic", "detail": "T1055 'Process Injection' belongs to stealth, privilege-escalation in ATT&CK v20.1, not 'defense-evasion'." }, { "kind": "wrong_tactic", "detail": "...
+  33.587s  < critic finished
+  33.619s  [ROUTE] route_after_critic -> FINAL
+  33.639s  [NODE] finalize done

@@ -1,0 +1,92 @@
+   0.046s  [NODE] intake done
+   0.066s  > supervisor started
+   0.099s      [LLM 1] from cache, in 1,949 / out 175 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and DNS activity for the HOLD5-18 alert.\\n2. Skip static_an...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, and any related activity for alert HOLD5-18 where regsvr32.exe loaded a DLL from C:\\Users\\Public on host PK...)
+   0.100s      [TOOL] record_plan: success (0.0s)
+   0.124s      > log_network_analyst started
+   0.144s          [LLM 2] from cache, in 1,559 / out 121 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Inspect suspicious process details using lookup_process for regsvr32 or related processes. 3. Synthesize findings and submit structured model response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.145s          [TOOL] record_plan: success (0.0s)
+   0.146s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.147s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.147s          [TOOL] summarize_network: no_connections (0.0s)
+   0.148s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.148s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.165s          [LLM 3] from cache, in 2,078 / out 34 tokens
+                      action:  lookup_process({"pid": 5577})
+                      action:  lookup_process({"pid": 5560})
+   0.166s          [TOOL] lookup_process: success -> evidence LN-3 (0.0s)
+   0.166s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.185s          [LLM 4] from cache, in 2,481 / out 258 tokens
+                      action:  set_model_response("{\"gaps\": [\"No network activity or further child processes recorded to determine if C2 communication or secondary payloads occurred.\"], \"agent\": \"log_net...)
+   0.186s          [TOOL] set_model_response: returned findings (0.0s)
+   0.187s      < log_network_analyst finished
+   0.187s      [TOOL] log_network_analyst: returned findings (0.086s)
+   0.203s      [LLM 5] from cache, in 2,767 / out 61 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (regsvr32 executing a DLL from C:\\Users\\Public via command line) to MITRE ATT&CK techniques, and check ...)
+   0.222s      > threat_intel_analyst started
+   0.247s          [LLM 6] from cache, in 2,203 / out 75 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique hints and indicator history. 3. Map techniques and format final response using set_model_response.
+   0.248s          [TOOL] get_specialist_findings: success (0.0s)
+   0.249s          [TOOL] get_alert_indicators: success (0.0s)
+   0.249s          [TOOL] record_plan: success (0.0s)
+   0.280s          [LLM 7] from cache, in 2,988 / out 82 tokens
+                      action:  get_technique({"technique_id": "T1218.010"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "ctxmenu64.dll"})
+                      action:  check_host_history({"host": "PKG-WS-02"})
+   0.281s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.282s          [TOOL] check_indicator_history: success (0.001s)
+   0.283s          [TOOL] check_host_history: success -> evidence TI-2 (0.001s)
+   0.305s          [LLM 8] from cache, in 3,432 / out 331 tokens
+                      action:  set_model_response("{\"techniques\": [{\"tactic\": \"stealth\", \"confidence\": \"high\", \"evidence_ids\": [\"LN-3\", \"TI-1\"], \"name\": \"Regsvr32\", \"technique_id\": \"T1218...)
+   0.306s          [TOOL] set_model_response: returned findings (0.0s)
+   0.308s      < threat_intel_analyst finished
+   0.308s      [TOOL] threat_intel_analyst: returned findings (0.105s)
+   0.335s      [LLM 9] from cache, in 3,633 / out 622 tokens
+                  action:  set_model_response("{\"conflicts\": [], \"history\": [{\"evidence_ids\": [\"TI-2\"], \"signal\": \"benign\", \"description\": \"Past alert PA-2026-1146 on host PKG-WS-02 for app-p...)
+   0.336s      [TOOL] set_model_response: None (0.0s)
+   0.337s  < supervisor finished
+   0.361s  [ROUTE] check_findings -> OK
+   0.381s  > report_writer started
+   3.100s      [LLM 10] 2.718s, in 1,715 / out 534 tokens
+                  text:    { "alert_id": "HOLD5-18", "severity": "high", "summary": "Alert HOLD5-18 reported by EDR indicates regsvr32.exe loaded a DLL from a public user-writable folder (C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll) via cmd.e...
+   3.101s  < report_writer finished
+   3.137s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+   3.156s  > critic started
+   4.866s      [LLM 11] 1.709s, in 1,667 / out 41 tokens
+                  text:    {"verdict":"revise","issues":[{"kind":"severity_mismatch","detail":"Severity is set to high, but regsvr32 loading a DLL alone is a low signal under the policy."}]}
+   4.868s  < critic finished
+   4.899s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   4.923s  > report_writer started
+  23.286s      [WAIT] 18.36s to stay under the requests-per-minute limit
+  25.151s      [LLM 12] 1.865s, in 2,346 / out 515 tokens
+                  text:    { "alert_id": "HOLD5-18", "severity": "low", "summary": "Alert HOLD5-18 reported by EDR indicates regsvr32.exe loaded a DLL from a public user-writable folder via cmd.exe on host PKG-WS-02.", "claims": [ { "text": "AL-1 ...
+  25.152s  < report_writer finished
+  25.185s  [CHECK] check_report: 0 issue(s)
+  25.205s  > critic started
+  26.580s      [WAIT] 1.37s to stay under the requests-per-minute limit
+  27.916s      [LLM 13] 1.335s, in 1,611 / out 77 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "The severity is set to 'low', but according to the severity policy, a LOLBin running code from a user-writable folder requires a severity of 'h...
+  27.917s  < critic finished
+  27.946s  [ROUTE] route_after_critic -> REVISE (revision 2)
+  27.967s  > report_writer started
+  29.469s      [WAIT] 1.49s to stay under the requests-per-minute limit
+  31.341s      [LLM 14] 1.871s, in 2,300 / out 515 tokens
+                  text:    { "alert_id": "HOLD5-18", "severity": "high", "summary": "Alert HOLD5-18 reported by EDR indicates regsvr32.exe loaded a DLL from a public user-writable folder via cmd.exe on host PKG-WS-02.", "claims": [ { "text": "AL-1...
+  31.342s  < report_writer finished
+  31.369s  [CHECK] check_report: 1 issue(s) (severity_mismatch)
+  31.389s  > critic started
+  32.181s      [WAIT] 0.79s to stay under the requests-per-minute limit
+  33.009s      [LLM 15] 0.828s, in 1,648 / out 77 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity is high, but under the severity policy the evidence supports at most low (only weak signals). A match with a past confirmed incident r...
+  33.010s  < critic finished
+  33.045s  [ROUTE] route_after_critic -> FINAL
+  33.065s  [NODE] finalize done

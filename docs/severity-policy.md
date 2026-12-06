@@ -178,6 +178,8 @@ is forced.
 - Process-only behavior on a host with authorized activity for it in the last 90 days. This ends
   at "low, confirm", never informational.
 
-**Status: candidate.** Chosen from an options round, then hardened after a second blind audit
-(design log entry 19). To be measured against v3 on held-out set 5 under a five-condition rule
-written before the run (entry 19).
+**Status: candidate, not adopted.** Chosen from an options round, then hardened after a second
+blind audit (design log entry 19). On held-out set 5 it beat v3 (22 vs 20 exact of 23, 0 vs 3
+missed escalations, all 7 adversarial alerts right) but failed one of the five pre-registered
+conditions: on control alert HOLD5-05 its Critic argued DNS tunneling down to medium. v3 stays
+the default.

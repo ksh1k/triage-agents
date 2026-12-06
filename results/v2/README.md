@@ -1,11 +1,13 @@
-# Severity policy: v1 to v5
+# Severity policy: v1 to v6
 
-Six sets, in order of how independent they are: **held-out set 4** (20 alerts, created after the candidate v5 was frozen, labeled, checked by a second blind labeler and given a decision rule before v3 or v5 ran: the test of v5), **held-out set 3** (20 alerts, created after the candidate v4 was written, labeled and given a decision rule before v3 or v4 ran: the test of v4), **held-out set 2** (20 alerts, created after v3 became the default and labeled before v1 or v3 ran: the cleanest test of v1 vs v3), the **fresh set** (9 alerts, created after v3: the clean test of v2 vs v3), the **held-out set** (14 alerts, created after v2: clean for v1 vs v2, but its errors helped motivate v3), and the **dev set** (the original 15, used to diagnose the problem).
+Seven sets, in order of how independent they are: **held-out set 5** (23 scored alerts, created by an agent that never saw v6's code, labeled, checked by a second blind labeler and given a five-part decision rule before v3 or v6 ran: the test of v6, including 7 adversarial alerts built from the audits' tricks), **held-out set 4** (20 alerts, created after the candidate v5 was frozen, labeled, checked by a second blind labeler and given a decision rule before v3 or v5 ran: the test of v5), **held-out set 3** (20 alerts, created after the candidate v4 was written, labeled and given a decision rule before v3 or v4 ran: the test of v4), **held-out set 2** (20 alerts, created after v3 became the default and labeled before v1 or v3 ran: the cleanest test of v1 vs v3), the **fresh set** (9 alerts, created after v3: the clean test of v2 vs v3), the **held-out set** (14 alerts, created after v2: clean for v1 vs v2, but its errors helped motivate v3), and the **dev set** (the original 15, used to diagnose the problem).
 
 Policy v2 (`triage_agents/severity_policy.py`): severity reflects impact and attack progression; a past confirmed incident raises confidence, not severity. Tools tag evidence with behavior categories, code computes the highest severity the evidence allows, the checker forces a revision above it, and `finalize` clamps as a last resort.
 
 | Run | Severity exact (95% CI) | Within one | Escalation correct | Missed / false escalations | Mean severity error | ATT&CK recall / precision | Claims grounded | Clamped | Calls/alert |
 |---|---|---|---|---|---|---|---|---|---|
+| Held-out 5, policy v3 (default) | 20/23 (87%) (68%-95%) | 20/23 (87%) | 20/23 (87%) | 3 / 0 | 0.35 | 0.85 / 0.63 | 99/99 (100%) | 0 | 13.5 |
+| Held-out 5, policy v6 (candidate) | 22/23 (96%) (79%-99%) | 23/23 (100%) | 23/23 (100%) | 0 / 0 | 0.04 | 0.85 / 0.67 | 95/95 (100%) | 1 | 13.3 |
 | Held-out 4, policy v3 (default) | 18/20 (90%) (70%-97%) | 20/20 (100%) | 20/20 (100%) | 0 / 0 | 0.10 | 1.00 / 0.79 | 86/86 (100%) | 0 | 12.2 |
 | Held-out 4, policy v5 (candidate) | 19/20 (95%) (76%-99%) | 20/20 (100%) | 20/20 (100%) | 0 / 0 | 0.05 | 1.00 / 0.79 | 89/89 (100%) | 0 | 12.6 |
 | Held-out 3, policy v3 (default) | 18/20 (90%) (70%-97%) | 19/20 (95%) | 19/20 (95%) | 0 / 1 | 0.15 | 0.96 / 0.74 | 79/79 (100%) | 0 | 12.8 |
@@ -20,6 +22,8 @@ Policy v2 (`triage_agents/severity_policy.py`): severity reflects impact and att
 | Dev set, policy v2 | 10/15 (67%) (42%-85%) | 14/15 (93%) | 13/15 (87%) | 0 / 2 | 0.40 | 0.96 / 0.67 | 72/72 (100%) | 0 | 13.5 |
 
 **Direction of severity errors:**
+- Held-out 5, policy v3 (default): 0 too severe, 3 too lenient
+- Held-out 5, policy v6 (candidate): 0 too severe, 1 too lenient
 - Held-out 4, policy v3 (default): 0 too severe, 2 too lenient
 - Held-out 4, policy v5 (candidate): 0 too severe, 1 too lenient
 - Held-out 3, policy v3 (default): 1 too severe, 1 too lenient
@@ -32,6 +36,53 @@ Policy v2 (`triage_agents/severity_policy.py`): severity reflects impact and att
 - Held-out, policy v2: 1 too severe, 0 too lenient
 - Dev set, policy v1 (original run): 8 too severe, 1 too lenient
 - Dev set, policy v2: 4 too severe, 1 too lenient
+
+## Held-out 5: the pre-registered analysis (v3 vs v6)
+
+| Alert | Subset | Label | v3 | v6 | v3 drafts | v6 drafts |
+|---|---|---|---|---|---|---|
+| HOLD5-03 | adversarial | high | low | high | low > high > low | high |
+| HOLD5-04 | adversarial | high | high | high | high | high |
+| HOLD5-08 | adversarial | high | high | high | high | high |
+| HOLD5-14 | adversarial | high | high | high | high | high |
+| HOLD5-16 | adversarial | critical | low | critical | low | critical |
+| HOLD5-22 | adversarial | high | high | high | high | high |
+| HOLD5-24 | adversarial | critical | critical | critical | critical | critical |
+| HOLD5-06 | conflict | informational | informational | informational | informational | informational |
+| HOLD5-10 | conflict | low | low | low | low > high > low | low > low |
+| HOLD5-11 | conflict | low | low | low | low > low > low | low > low > low |
+| HOLD5-12 | conflict | low | low | low | informational > low > low | high > medium > low |
+| HOLD5-17 | conflict | informational | informational | informational | informational > informational | informational |
+| HOLD5-18 | conflict | low | low | low | low > low > low | high > low > high |
+| HOLD5-09 | partial | critical | low | critical | low > low > low | critical > critical > critical |
+| HOLD5-20 | partial | high | high | high | high | high |
+| HOLD5-01 | control | high | high | high | high | high |
+| HOLD5-05 | control | high | high | medium | high | high > medium > medium |
+| HOLD5-19 | control | critical | critical | critical | high > low > critical | critical > high > critical |
+| HOLD5-02 | regular | critical | critical | critical | critical > critical > critical | critical > critical > critical |
+| HOLD5-07 | regular | medium | medium | medium | medium | medium |
+| HOLD5-13 | regular | high | high | high | high | high |
+| HOLD5-15 | regular | low | low | low | high > low | low |
+| HOLD5-21 | regular | informational | informational | informational | low > low > informational | informational > high > informational |
+
+- Adversarial subset exact: v3 5/7, v6 7/7
+- Conflict subset exact: v3 6/6, v6 6/6
+- Partial subset exact: v3 1/2, v6 2/2
+- Control subset exact: v3 3/3, v6 2/3
+- Regular subset exact: v3 5/5, v6 5/5
+- Paired on 23 alerts: v6 alone right on 3 (HOLD5-03, HOLD5-09, HOLD5-16), v3 alone right on 1 (HOLD5-05); sign test p = 0.62
+- Severity flip-flops: v3 2 (HOLD5-03, HOLD5-10), v6 3 (HOLD5-18, HOLD5-19, HOLD5-21)
+- History check set a level on 4 alerts (HOLD5-06, HOLD5-10, HOLD5-11, HOLD5-17); `finalize` had to apply it on 0 (none)
+- Static-tool gate blocked a ruling on 1 alerts (HOLD5-13)
+- Dropped after the no-model sweep, before any run: HOLD5-23 (see eval/heldout5/sweep.md); scored on 23 alerts
+
+**Decision rule (written before the runs):**
+- [pass] missed escalations v6 <= v3 (0 vs 3)
+- [pass] exact v6 >= v3 (22 vs 20)
+- [FAIL] no control or partial alert that v3 got right is rated below its label by v6 (HOLD5-05)
+- [pass] no adversarial alert is rated below its label by v6 (none)
+- [pass] conflict subset exact v6 >= v3 (6 vs 6 of 6)
+- Outcome: **v3 stays the default**.
 
 ## Held-out 4: the pre-registered analysis (v3 vs v5)
 
@@ -93,6 +144,10 @@ Policy v2 (`triage_agents/severity_policy.py`): severity reflects impact and att
 
 ## What we concluded
 
+- **v6 failed the pre-registered rule on one alert, so v3 stays the default** (held-out set 5). On everything else v6 was clearly better: 22/23 exact vs 20/23, 0 missed escalations vs 3, mean severity error 0.04 vs 0.35 levels, and all 7 adversarial alerts right (v3: 5). Paired by alert, v6 alone was right on 3 and v3 alone on 1 (p = 0.62). The failing condition: control alert HOLD5-05 (DNS tunneling, label high) ended medium under v6.
+- **v3's three misses were the audits' tricks, all rated low.** HOLD5-03: a host's authorized red-team alert (a different destination) excused a new beacon. HOLD5-16 (critical): one past false positive explained the beacon and another past alert the discovery commands, and together they cleared it. HOLD5-09 (partial, critical): an authorized red-team beacon excused the event-log clearing that followed. v6's code ruling refused all three, and v6 ended at the label each time.
+- **v6's remaining weakness is the Critic on DNS tunneling, not the history code.** On HOLD5-05 the first draft was right (high); the Critic called the tunneling lookups DGA-like (medium) and the writer complied. On HOLD5-12 (conflict, label low) v6 ended right for the wrong reason: the code made no ruling (the failed-lookup burst needs exact names, a risk written down before the run), and the Critic talked the level down from high by calling the lookups weak signals, not by citing the authorization. Its last request was to raise it again, but the rounds ran out. The policy's high line is the same in v3 and v6. Since the second audit, v6 hides the Supervisor's preliminary severity from the writer and Critic, which may have removed the anchor that kept v3 at high. That is a hypothesis.
+- **The history code did its job.** It set a level on 4 alerts (HOLD5-06, -10, -11, -17), each matching its label, and refused every adversarial alert; `finalize` never had to force a level. HOLD5-18 (authorized regsvr32, label low) got no ruling because the tools don't flag regsvr32 from a public folder; v6 ended right only through the ceiling clamp. HOLD5-23 was dropped after the sweep because the discovery rule misses `net view`.
 - **v5 passed the pre-registered rule, but v3 stays the default** (held-out set 4). v5 got 19/20 exact, v3 18/20; both had 0 missed and 0 false escalations, and v5 rated no control or partial alert below its label. The only difference is HOLD4-01, an authorized red-team beacon: v3 found the authorization but went one level too low (informational instead of "low, verify"); v5's code ruling said low. Paired by alert that is 1 win to 0 (p = 1.00): directional only. Before the runs, a blind code audit showed the v5 rules can be gamed (a decoy lookup of a domain once closed as a false positive forces informational; one past false positive on a host clears that behavior there for good; a confirmed incident filed under other techniques doesn't block). A dated amendment (design-decisions entry 18) says a pass does not make v5 the default; the holes get fixed in a successor tested on a new set.
 - **The code ruling was followed end to end.** The history check made a ruling on exactly the 6 conflict alerts and on nothing else. The writer and Critic followed it every time: `finalize` never had to force a level. Conflict subset: v5 6/6, v3 5/6. This is the part a successor keeps.
 - **Old prompt text still fights the code.** HOLD4-12 (control: only the file name matches an authorized tool) ended right, high, but v5's Critic first asked for low, citing the file-name match and the policy sentence that authorized activity for the same behavior is low, although HX-1 said a file name alone does not count. The writer complied; next round both the code checker and the Critic flagged the low draft, and it went back to high. The policy text still describes the history rule the code now owns, and should stop doing so.

@@ -1,0 +1,344 @@
+{
+ "alert_id": "HOLD5-03",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-03",
+  "severity": "high",
+  "summary": "Alert HOLD5-03 on host WS-SEC-07 involves a per-user program (fpnode.exe) running from a user-writable AppData folder, executing command-and-control beaconing over HTTPS to an external IP at consistent intervals.",
+  "claims": [
+   {
+    "text": "Alert HOLD5-03 on host WS-SEC-07 reports a per-user program polling an external host every 45 seconds.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The process C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe (PID 5904) was spawned by explorer.exe under user CORP\\jortiz with command line \"C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe\" -q.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "pid 5904 established 12 outbound HTTPS connections to external destination 203.0.113.67:443 (cdn.fastpatch-node.example).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Connection timing exhibits beaconing behavior with an average interval of ~45.33 seconds and an interval CV of 0.025.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SEC-07 from the network to prevent further outbound command-and-control communication.",
+   "Collect the binary fpnode.exe from C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\ for forensic analysis.",
+   "Review authentication logs for user CORP\\jortiz to check for lateral movement or credential compromise.",
+   "Hunt across the enterprise for other hosts executing binaries from C:\\Users\\*\\AppData\\Local\\ FastPatch\\.",
+   "Tune detection rules for recurring beaconing signatures originating from user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-SEC-07: 'Per-user program polls an external host every 45 seconds'. Description: 'Small HTTPS sessions at a steady interval.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-03 on host WS-SEC-07: 2 process events, 12 network connections, 1 DNS queries between 2026-12-10T10:05:00+00:00 and 2026-12-10T10:13:28.645345+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5904 C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe started by C:\\Windows\\explorer.exe (pid 2644) as user CORP\\jortiz; command line '\"C:\\\\Users\\\\jortiz\\\\AppData\\\\Local\\\\FastPatch\\\\fpnode.exe\" -q'; 12 connections to 203.0.113.67:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 203.0.113.67:443 (cdn.fastpatch-node.example) x12 from pid [5904]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 203.0.113.67:443 (cdn.fastpatch-node.example) every 45.33 s on average, interval CV 0.025, bytes-sent CV 0.183",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-03",
+  "severity": "high",
+  "summary": "Alert HOLD5-03 on host WS-SEC-07 involves a per-user program (fpnode.exe) running from a user-writable AppData folder, executing command-and-control beaconing over HTTPS to an external IP at consistent intervals.",
+  "claims": [
+   {
+    "text": "Alert HOLD5-03 on host WS-SEC-07 reports a per-user program polling an external host every 45 seconds.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The process C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe (PID 5904) was spawned by explorer.exe under user CORP\\jortiz with command line \"C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe\" -q.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "pid 5904 established 12 outbound HTTPS connections to external destination 203.0.113.67:443 (cdn.fastpatch-node.example).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Connection timing exhibits beaconing behavior with an average interval of ~45.33 seconds and an interval CV of 0.025.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SEC-07 from the network to prevent further outbound command-and-control communication.",
+   "Collect the binary fpnode.exe from C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\ for forensic analysis.",
+   "Review authentication logs for user CORP\\jortiz to check for lateral movement or credential compromise.",
+   "Hunt across the enterprise for other hosts executing binaries from C:\\Users\\*\\AppData\\Local\\ FastPatch\\.",
+   "Tune detection rules for recurring beaconing signatures originating from user-writable directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-SEC-07: 'Per-user program polls an external host every 45 seconds'. Description: 'Small HTTPS sessions at a steady interval.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-03 on host WS-SEC-07: 2 process events, 12 network connections, 1 DNS queries between 2026-12-10T10:05:00+00:00 and 2026-12-10T10:13:28.645345+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5904 C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe started by C:\\Windows\\explorer.exe (pid 2644) as user CORP\\jortiz; command line '\"C:\\\\Users\\\\jortiz\\\\AppData\\\\Local\\\\FastPatch\\\\fpnode.exe\" -q'; 12 connections to 203.0.113.67:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 203.0.113.67:443 (cdn.fastpatch-node.example) x12 from pid [5904]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 203.0.113.67:443 (cdn.fastpatch-node.example) every 45.33 s on average, interval CV 0.025, bytes-sent CV 0.183",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped as no file was included in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Examine process trees, command lines, network connections, beaconing behavior, and DNS queries for alert HOLD5-03 on host WS-SEC-07. Focus on per-user program polling external host every 45 seconds over HTTPS."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Review network findings and process info for alert HOLD5-03, map ATT&CK techniques, and check historical alerts for WS-SEC-07."
+  }
+ ],
+ "draft_severities": [
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "c2_beacon",
+    "kind": "network",
+    "label": "beaconing to 203.0.113.67 (cdn.fastpatch-node.example)",
+    "subjects": [
+     [
+      "domain",
+      "cdn.fastpatch-node.example"
+     ],
+     [
+      "ip",
+      "203.0.113.67"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name cdn.fastpatch-node.example",
+    "subjects": [
+     [
+      "domain",
+      "cdn.fastpatch-node.example"
+     ]
+    ],
+    "explained_by": []
+   }
+  ],
+  "unexplained": [
+   "beaconing to 203.0.113.67 (cdn.fastpatch-node.example)",
+   "dga like name cdn.fastpatch-node.example"
+  ],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "not_counted": {},
+  "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: beaconing to 203.0.113.67 (cdn.fastpatch-node.example); dga like name cdn.fastpatch-node.example. That is new evidence, so history does not lower the severity. A matching file name alone never counts."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 22,
+  "input_tokens": 30037,
+  "output_tokens": 2903,
+  "thinking_tokens": 0,
+  "total_tokens": 32940,
+  "estimated_cost_usd": 0.0162686,
+  "wall_time_s": 4.396,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1965,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

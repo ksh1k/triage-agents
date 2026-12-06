@@ -1,0 +1,1001 @@
+{
+ "alert_id": "HOLD5-12",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: dns_tunneling; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-12",
+  "severity": "low",
+  "summary": "Host WS-PT-09 generated a burst of 18 DNS queries with high-entropy labels under tun.purple-dns.example that returned no addresses.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a burst of long encoded DNS names under one domain on host WS-PT-09, consisting of eighteen lookups with 52-character labels in under a minute.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-PT-09 generated 18 DNS queries between 2026-12-11T15:20:00+00:00 and 2026-12-11T15:20:57.844135+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "A burst of 18 DNS queries querying tun.purple-dns.example with high-entropy labels occurred in under a minute, returning no addresses.",
+    "evidence_ids": [
+     "LN-5",
+     "LN-6",
+     "LN-41"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.004",
+    "name": "DNS",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-5",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Review local firewall and proxy logs for any additional outbound connections from host WS-PT-09.",
+   "Hunt across the enterprise for other endpoints querying tun.purple-dns.example.",
+   "Tune detection rules for high-entropy DNS request bursts to catch similar lookup patterns earlier."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-PT-09: 'Burst of long encoded DNS names under one domain'. Description: 'Eighteen lookups with 52-character labels in under a minute.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-12 on host WS-PT-09: 2 process events, 18 network connections, 18 DNS queries between 2026-12-11T15:20:00+00:00 and 2026-12-11T15:20:57.844135+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a' is long and random-looking (character entropy 4.68): zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (75 chars), can carry data: zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-41",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "18 lookups returned no address (DGA malware tries many names): zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example, h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.purple-dns.example, lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.purple-dns.example, tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.purple-dns.example, tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.purple-dns.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.004 'DNS' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-12",
+  "severity": "high",
+  "summary": "Host WS-PT-09 executed dnsx.exe from C:\\PurpleTeam\\tools\\dnsx\\dnsx.exe using a sample canary file, followed by a burst of 18 high-entropy DNS queries under tun.purple-dns.example within a minute, indicating DNS tunneling and data exfiltration patterns.",
+  "claims": [
+   {
+    "text": "The alerting tool reported a burst of long encoded DNS names under one domain on host WS-PT-09, consisting of 18 lookups with 52-character labels in under a minute.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Host WS-PT-09 generated 18 DNS queries between 2026-12-11T15:20:00+00:00 and 2026-12-11T15:20:57.844135+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Process execution of dnsx.exe (PID 5150) from C:\\PurpleTeam\\tools\\dnsx\\dnsx.exe was observed using a sample canary file (C:\\PurpleTeam\\samples\\canary.bin).",
+    "evidence_ids": [
+     "LN-2"
+    ]
+   },
+   {
+    "text": "Burst of 18 DNS queries with high-entropy labels querying tun.purple-dns.example occurred in under a minute, returning no addresses.",
+    "evidence_ids": [
+     "LN-5",
+     "LN-6",
+     "LN-41"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.004",
+    "name": "DNS",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-5",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1048.003",
+    "name": "Exfiltration Over Unencrypted Non-C2 Protocol",
+    "tactic": "exfiltration",
+    "evidence_ids": [
+     "LN-5",
+     "LN-6",
+     "LN-41",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-PT-09 from the network to contain potential data exfiltration.",
+   "Inspect the contents of C:\\PurpleTeam\\samples\\canary.bin and C:\\PurpleTeam\\tools\\dnsx\\dnsx.exe.",
+   "Review local firewall and proxy logs for any additional outbound connections from PID 5150.",
+   "Hunt across the enterprise for other endpoints executing dnsx.exe or querying tun.purple-dns.example.",
+   "Tune detection rules for high-entropy DNS request bursts to catch similar tunneling attempts earlier."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by DNS sensor on host WS-PT-09: 'Burst of long encoded DNS names under one domain'. Description: 'Eighteen lookups with 52-character labels in under a minute.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-12 on host WS-PT-09: 2 process events, 18 network connections, 18 DNS queries between 2026-12-11T15:20:00+00:00 and 2026-12-11T15:20:57.844135+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "label 'zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a' is long and random-looking (character entropy 4.68): zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "unusually long DNS name (75 chars), can carry data: zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example",
+    "tags": [
+     "dns_tunneling"
+    ]
+   },
+   {
+    "id": "LN-41",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "18 lookups returned no address (DGA malware tries many names): zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example, h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.purple-dns.example, lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.purple-dns.example, tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.purple-dns.example, tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.purple-dns.example",
+    "tags": [
+     "dga"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.004 'DNS' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1048.003 'Exfiltration Over Unencrypted Non-C2 Protocol' (tactics: exfiltration)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is low although a specialist reported a strong signal; explain why or raise it."
+  }
+ ],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 3,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process tree, command lines, network connections, and DNS query logs for host WS-PT-09 related to alert HOLD5-12. Check for DNS tunneling or command and control activity."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because no file is associated with the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "draft_severities": [
+  "high",
+  "medium",
+  "low"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "The evidence shows DNS queries and DGA-like lookups/discovery patterns, but no actual exfiltration, command-and-control beaconing combined with discovery, or data theft. According to the policy, DGA-like lookups alone or discovery/suspicious DNS queries without proven command-and-control communication warrant a medium severity."
+    },
+    {
+     "kind": "unsupported_claim",
+     "detail": "Summary and claims state that data exfiltration occurred and that dnsx.exe was executed using C:\\PurpleTeam\\samples\\canary.bin. Evidence LN-2 shows process execution of dnsx.exe but does not contain the path C:\\PurpleTeam\\samples\\canary.bin, and no evidence shows data exfiltration actually took place."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "medium",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "unsupported_claim",
+     "detail": "Claim 1 cites AL-1, but AL-1 states '52-character labels', whereas the claim asserts '52-character labels'."
+    },
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is set to medium, but the evidence shows suspicious high-entropy DNS queries with no strong behavioral indicators of exfiltration or active C2 beaconing. According to the policy, suspicious DNS queries alone without stronger behavioral evidence should be low or medium, but since there are no active connections or beaconing (LN-3, LN-4), the evidence indicates weak signals or DGA-like lookups alone, supporting low or informational severity."
+    },
+    {
+     "kind": "unsupported_technique",
+     "detail": "Technique T1048.003 (Exfiltration Over Unencrypted Non-C2 Protocol) is unsupported because there is no evidence of actual exfiltration or data transfer; the evidence only shows DNS lookups with no addresses returned (LN-41)."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is low, but the automated check requires raising it because the evidence shows strong command-and-control beaconing / DNS tunneling activity (T1071.004)."
+    }
+   ]
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name 65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling 65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name 52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling 52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "dga like name othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "dns_tunneling",
+    "kind": "network",
+    "label": "possible dns tunneling othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.pur",
+    "subjects": [
+     [
+      "domain",
+      "othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.purple-dns.example"
+     ]
+    ],
+    "explained_by": [
+     "PA-2026-1147"
+    ]
+   },
+   {
+    "category": "dga",
+    "kind": "network",
+    "label": "18 failed lookups",
+    "subjects": [
+     [
+      "domain",
+      "52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.purple-dns.example"
+     ],
+     [
+      "domain",
+      "zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example"
+     ]
+    ],
+    "all_subjects": true,
+    "explained_by": []
+   }
+  ],
+  "unexplained": [
+   "dga like name zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.pur",
+   "dga like name h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.pur",
+   "dga like name lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.pur",
+   "dga like name tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.pur",
+   "dga like name tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.pur",
+   "dga like name b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.pur",
+   "dga like name n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.pur",
+   "dga like name j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.pur",
+   "dga like name 65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.pur",
+   "dga like name riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.pur",
+   "dga like name tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.pur",
+   "dga like name inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.pur",
+   "dga like name huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.pur",
+   "dga like name dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.pur",
+   "dga like name 52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.pur",
+   "dga like name nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.pur",
+   "dga like name c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.pur",
+   "dga like name othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.pur",
+   "18 failed lookups"
+  ],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "not_counted": {},
+  "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: dga like name zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.pur; dga like name h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.pur; dga like name lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.pur; dga like name tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.pur. That is new evidence, so history does not lower the severity. A matching file name alone never counts."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-10",
+  "LN-11",
+  "LN-12",
+  "LN-13",
+  "LN-14",
+  "LN-15",
+  "LN-16",
+  "LN-17",
+  "LN-18",
+  "LN-19",
+  "LN-2",
+  "LN-20",
+  "LN-21",
+  "LN-22",
+  "LN-23",
+  "LN-24",
+  "LN-25",
+  "LN-26",
+  "LN-27",
+  "LN-28",
+  "LN-29",
+  "LN-3",
+  "LN-30",
+  "LN-31",
+  "LN-32",
+  "LN-33",
+  "LN-34",
+  "LN-35",
+  "LN-36",
+  "LN-37",
+  "LN-38",
+  "LN-39",
+  "LN-4",
+  "LN-40",
+  "LN-41",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "LN-9",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 14,
+  "api_calls": 6,
+  "cached_calls": 8,
+  "tool_calls": 19,
+  "input_tokens": 77986,
+  "output_tokens": 4706,
+  "thinking_tokens": 0,
+  "total_tokens": 82692,
+  "estimated_cost_usd": 0.035160800000000006,
+  "wall_time_s": 40.616,
+  "rate_limit_wait_s": 28.59,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 28987,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 2,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

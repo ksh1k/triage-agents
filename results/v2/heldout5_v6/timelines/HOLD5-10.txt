@@ -1,0 +1,85 @@
+   0.040s  [NODE] intake done
+   0.060s  > supervisor started
+   0.080s      [LLM 1] from cache, in 1,941 / out 158 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, network connections, and DNS queries for alert HOLD5-10. Skip static_anal...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, network connections, and DNS queries for alert HOLD5-10 on host WS-FIN-58 where PowerShell downloaded a file ...)
+   0.081s      [TOOL] record_plan: success (0.0s)
+   0.111s      > log_network_analyst started
+   0.135s          [LLM 2] from cache, in 1,554 / out 127 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Look up specific suspicious processes or PIDs identified in the process tree or network summary. 3. Formulate findings and call set_model_response with structured results.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.136s          [TOOL] record_plan: success (0.0s)
+   0.137s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.137s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.0s)
+   0.138s          [TOOL] summarize_network: success -> evidence LN-3 (0.0s)
+   0.138s          [TOOL] check_beaconing: success -> evidence LN-4 (0.0s)
+   0.139s          [TOOL] analyze_dns: success -> evidence LN-5 (0.0s)
+   0.155s          [LLM 3] from cache, in 2,446 / out 34 tokens
+                      action:  lookup_process({"pid": 6710})
+                      action:  lookup_process({"pid": 6744})
+   0.156s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.157s          [TOOL] lookup_process: success -> evidence LN-7 (0.0s)
+   0.243s          [LLM 4] from cache, in 2,930 / out 388 tokens
+                      action:  set_model_response("{\"findings\": [{\"signal\": \"strong\", \"description\": \"PowerShell executed a download cradle using Invoke-WebRequest (iwr) to download an executable (rlag...)
+   0.244s          [TOOL] set_model_response: returned findings (0.0s)
+   0.245s      < log_network_analyst finished
+   0.245s      [TOOL] log_network_analyst: returned findings (0.164s)
+   0.268s      [LLM 5] from cache, in 3,120 / out 73 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst to MITRE ATT&CK techniques and check past-alert history for alert HOLD5-10 and indicators such as stage.r...)
+   0.289s      > threat_intel_analyst started
+   0.307s          [LLM 6] from cache, in 2,215 / out 72 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Retrieve specialist findings and alert indicators. 2. Check indicator history and get techniques for hints provided. 3. Map techniques and format final response.
+   0.308s          [TOOL] get_specialist_findings: success (0.0s)
+   0.308s          [TOOL] get_alert_indicators: success (0.0s)
+   0.309s          [TOOL] record_plan: success (0.0s)
+   0.333s          [LLM 7] from cache, in 3,413 / out 176 tokens
+                      action:  get_technique({"technique_id": "T1105"})
+                      action:  get_technique({"technique_id": "T1204.002"})
+                      action:  check_indicator_history({"value": "stage.redline-pt.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"value": "rlagent.exe", "indicator_type": "filename"})
+                      action:  check_indicator_history({"value": "198.51.100.178", "indicator_type": "ip"})
+                      action:  check_host_history({"host": "WS-FIN-58"})
+   0.334s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.335s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.335s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.001s)
+   0.336s          [TOOL] check_indicator_history: success (0.0s)
+   0.337s          [TOOL] check_indicator_history: success -> evidence TI-4 (0.0s)
+   0.337s          [TOOL] check_host_history: success (0.0s)
+   0.358s          [LLM 8] from cache, in 4,389 / out 454 tokens
+                      action:  set_model_response("{\"agent\": \"threat_intel_analyst\", \"summary\": \"Threat Intelligence analysis confirms that the indicators associated with alert HOLD5-10 (domain stage.red...)
+   0.359s          [TOOL] set_model_response: returned findings (0.0s)
+   0.360s      < threat_intel_analyst finished
+   0.360s      [TOOL] threat_intel_analyst: returned findings (0.092s)
+   0.440s      [LLM 9] from cache, in 4,486 / out 788 tokens
+                  action:  set_model_response("{\"techniques\": [{\"name\": \"Ingress Tool Transfer\", \"evidence_ids\": [\"LN-2\", \"LN-3\", \"LN-6\", \"TI-1\"], \"technique_id\": \"T1105\", \"confidence\"...)
+   0.441s      [TOOL] set_model_response: None (0.0s)
+   0.443s  < supervisor finished
+   0.474s  [ROUTE] check_findings -> OK
+   0.494s  > report_writer started
+   0.845s      [WAIT] 0.35s to stay under the requests-per-minute limit
+   3.678s      [LLM 10] 2.833s, in 2,247 / out 693 tokens
+                  text:    { "alert_id": "HOLD5-10", "severity": "low", "summary": "Alert HOLD5-10 on host WS-FIN-58 involved PowerShell downloading and executing a file named rlagent.exe from stage.redline-pt.example. Per historical check HX-1, t...
+   3.680s  < report_writer finished
+   3.710s  [CHECK] check_report: 0 issue(s)
+   3.730s  > critic started
+   6.007s      [LLM 11] 2.277s, in 2,129 / out 271 tokens
+                  text:    { "verdict": "revise", "issues": [ { "kind": "severity_mismatch", "detail": "Severity should be judged from behavior evidence unless HX-1 explicitly dictates a level, but HX-1 states the severity is low due to authorized...
+   6.009s  < critic finished
+   6.043s  [ROUTE] route_after_critic -> REVISE (revision 1)
+   6.062s  > report_writer started
+   8.234s      [LLM 12] 2.172s, in 3,182 / out 732 tokens
+                  text:    { "alert_id": "HOLD5-10", "severity": "low", "summary": "Alert HOLD5-10 on host WS-FIN-58 involved PowerShell downloading and executing a file named rlagent.exe from stage.redline-pt.example. Per historical check HX-1, t...
+   8.235s  < report_writer finished
+   8.265s  [CHECK] check_report: 0 issue(s)
+   8.292s  > critic started
+   9.131s      [LLM 13] 0.838s, in 2,178 / out 12 tokens
+                  text:    { "verdict": "approve" }
+   9.133s  < critic finished
+   9.165s  [ROUTE] route_after_critic -> FINAL
+   9.185s  [NODE] finalize done

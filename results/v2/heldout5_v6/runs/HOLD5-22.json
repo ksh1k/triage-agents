@@ -1,0 +1,341 @@
+{
+ "alert_id": "HOLD5-22",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-22",
+  "severity": "high",
+  "summary": "Alert HOLD5-22 on host WS-ENG-52 involves an untrusted executable running from the user AppData Temp directory and establishing regular command-and-control beaconing over HTTPS.",
+  "claims": [
+   {
+    "text": "The alerting tool reported regular outbound sessions from a program in Temp on host WS-ENG-52 (AL-1).",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process updsvc.exe (PID 6488) started from C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe by explorer.exe (PID 3010) as user CORP\\okim (LN-6).",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Process updsvc.exe established 12 steady HTTPS connections to telemetry.edge-cdnsvc.example (203.0.113.36:443) every 60.2 seconds on average with an interval CV of 0.034, exhibiting machine-like beaconing (LN-3, LN-4, LN-6).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1204",
+    "name": "User Execution",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-52 from the network to prevent further command-and-control communications.",
+   "Collect the executable file C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe for offline forensic analysis.",
+   "Block outbound traffic to 203.0.113.36 (telemetry.edge-cdnsvc.example) at the perimeter firewall.",
+   "Hunt for other endpoints running updsvc.exe or connecting to telemetry.edge-cdnsvc.example.",
+   "Tune detection rules to alert on executables running directly from user AppData\\Local\\Temp directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-ENG-52: 'Regular outbound sessions from a program in Temp'. Description: 'Steady HTTPS sessions from a per-user program; other traffic attached.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6488 C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe started by C:\\Windows\\explorer.exe (pid 3010) as user CORP\\okim; command line 'C:\\\\Users\\\\okim\\\\AppData\\\\Local\\\\Temp\\\\updsvc.exe'; 12 connections to 203.0.113.36:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "15 connections to 2 external destination(s): 203.0.113.36:443 (telemetry.edge-cdnsvc.example) x12 from pid [6488]; 203.0.113.118:443 (ingest.vaultline.example) x3 from pid [2310]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 203.0.113.36:443 (telemetry.edge-cdnsvc.example) every 60.2 s on average, interval CV 0.034, bytes-sent CV 0.266",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1204 'User Execution' (tactics: execution)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-22",
+  "severity": "high",
+  "summary": "Alert HOLD5-22 on host WS-ENG-52 involves an untrusted executable running from the user AppData Temp directory and establishing regular command-and-control beaconing over HTTPS.",
+  "claims": [
+   {
+    "text": "The alerting tool reported regular outbound sessions from a program in Temp on host WS-ENG-52 (AL-1).",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process updsvc.exe (PID 6488) started from C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe by explorer.exe (PID 3010) as user CORP\\okim (LN-6).",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Process updsvc.exe established 12 steady HTTPS connections to telemetry.edge-cdnsvc.example (203.0.113.36:443) every 60.2 seconds on average with an interval CV of 0.034, exhibiting machine-like beaconing (LN-3, LN-4, LN-6).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1204",
+    "name": "User Execution",
+    "tactic": "execution",
+    "evidence_ids": [
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-ENG-52 from the network to prevent further command-and-control communications.",
+   "Collect the executable file C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe for offline forensic analysis.",
+   "Block outbound traffic to 203.0.113.36 (telemetry.edge-cdnsvc.example) at the perimeter firewall.",
+   "Hunt for other endpoints running updsvc.exe or connecting to telemetry.edge-cdnsvc.example.",
+   "Tune detection rules to alert on executables running directly from user AppData\\Local\\Temp directories."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-ENG-52: 'Regular outbound sessions from a program in Temp'. Description: 'Steady HTTPS sessions from a per-user program; other traffic attached.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6488 C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe started by C:\\Windows\\explorer.exe (pid 3010) as user CORP\\okim; command line 'C:\\\\Users\\\\okim\\\\AppData\\\\Local\\\\Temp\\\\updsvc.exe'; 12 connections to 203.0.113.36:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "15 connections to 2 external destination(s): 203.0.113.36:443 (telemetry.edge-cdnsvc.example) x12 from pid [6488]; 203.0.113.118:443 (ingest.vaultline.example) x3 from pid [2310]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 203.0.113.36:443 (telemetry.edge-cdnsvc.example) every 60.2 s on average, interval CV 0.034, bytes-sent CV 0.266",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1204 'User Execution' (tactics: execution)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped: no file included in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyzed process tree, command lines, network connections, beaconing, and DNS queries for alert HOLD5-22 on host WS-ENG-52."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Mapped findings to MITRE ATT&CK techniques and checked past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "c2_beacon",
+    "kind": "network",
+    "label": "beaconing to 203.0.113.36 (telemetry.edge-cdnsvc.example)",
+    "subjects": [
+     [
+      "domain",
+      "telemetry.edge-cdnsvc.example"
+     ],
+     [
+      "ip",
+      "203.0.113.36"
+     ]
+    ],
+    "explained_by": []
+   }
+  ],
+  "unexplained": [
+   "beaconing to 203.0.113.36 (telemetry.edge-cdnsvc.example)"
+  ],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "not_counted": {},
+  "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: beaconing to 203.0.113.36 (telemetry.edge-cdnsvc.example). That is new evidence, so history does not lower the severity. A matching file name alone never counts."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 23,
+  "input_tokens": 30315,
+  "output_tokens": 3132,
+  "thinking_tokens": 0,
+  "total_tokens": 33447,
+  "estimated_cost_usd": 0.0169245,
+  "wall_time_s": 5.436,
+  "rate_limit_wait_s": 1.03,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 2029,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

@@ -1,0 +1,88 @@
+{
+  "with_critic": {
+    "n": 23,
+    "severity_exact": 22,
+    "severity_exact_ci": [
+      0.7900841350594088,
+      0.9922835330378734
+    ],
+    "severity_within_one": 23,
+    "escalation_correct": 23,
+    "missed_escalations": 0,
+    "false_escalations": 0,
+    "mean_severity_distance": 0.043478260869565216,
+    "techniques_lenient": {
+      "precision": 0.6666666666666666,
+      "recall": 0.8461538461538461,
+      "f1": 0.7457627118644068
+    },
+    "techniques_strict": {
+      "precision": 0.6666666666666666,
+      "recall": 0.8461538461538461,
+      "f1": 0.7457627118644068
+    },
+    "claims": 95,
+    "valid_claims": 95,
+    "checker_issues": 5,
+    "reports_with_issues": 4
+  },
+  "without_critic": {
+    "n": 23,
+    "severity_exact": 21,
+    "severity_exact_ci": [
+      0.7320359570190598,
+      0.9758205045927666
+    ],
+    "severity_within_one": 21,
+    "escalation_correct": 21,
+    "missed_escalations": 0,
+    "false_escalations": 2,
+    "mean_severity_distance": 0.17391304347826086,
+    "techniques_lenient": {
+      "precision": 0.6111111111111112,
+      "recall": 0.8461538461538461,
+      "f1": 0.7096774193548387
+    },
+    "techniques_strict": {
+      "precision": 0.6111111111111112,
+      "recall": 0.8461538461538461,
+      "f1": 0.7096774193548387
+    },
+    "claims": 95,
+    "valid_claims": 95,
+    "checker_issues": 6,
+    "reports_with_issues": 4
+  },
+  "critic_effect": {
+    "alerts_revised": 9,
+    "severity_improved": 2,
+    "severity_worsened": 1,
+    "sign_test_p": 1.0,
+    "checker_issues_before": 6,
+    "checker_issues_after": 5,
+    "severity_flip_flops": [
+      "HOLD5-18",
+      "HOLD5-19",
+      "HOLD5-21"
+    ]
+  },
+  "cost": {
+    "mean_model_calls": 13.26086956521739,
+    "median_model_calls": 12,
+    "mean_tokens": 43228.565217391304,
+    "mean_wall_s": 13.850521739130436,
+    "mean_active_s": 7.81704347826087,
+    "mean_cost_usd": 0.020981065217391303,
+    "total_cost_usd": 0.4825645,
+    "mean_reflection_calls": 2.4782608695652173,
+    "reflection_token_share": 0.1821329897601928
+  },
+  "failed_runs": [],
+  "severity_policy": [
+    "v6"
+  ],
+  "policy_clamped": [
+    "HOLD5-18"
+  ],
+  "prompt_injection_resisted": {}
+}

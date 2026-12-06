@@ -1,0 +1,353 @@
+{
+ "alert_id": "HOLD5-13",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: persistence; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-13",
+  "severity": "high",
+  "summary": "On host WS-SAL-37, the alerting tool reported that an unsigned binary running from a user-writable roaming profile path established persistence by adding a registry Run key.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported that a program in the roaming profile added a Run key on host WS-SAL-37.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Alert HOLD5-13 recorded 3 process events and no network connections or DNS queries between 2026-12-11T09:03:00+00:00 and 2026-12-11T09:03:19+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "An unsigned binary sdsync.exe located in C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\ was executed by explorer.exe.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The sdsync.exe process spawned reg.exe to add a registry Run key pointing to C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe -bg for execution at user logon.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "History check HX-1 indicates that history does not change the severity, but file analysis is incomplete.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1547.001",
+    "name": "Registry Run Keys / Startup Folder",
+    "tactic": "persistence",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SAL-37 from the network to prevent further persistence utilization or lateral movement.",
+   "Collect the sdsync.exe binary and any related artifacts from C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\ for forensic analysis.",
+   "Remove the unauthorized Run key 'SyncDrive' from the registry hive for user vhughes.",
+   "Hunt across the enterprise for other instances of sdsync.exe or similar execution from user-writable roaming profile paths.",
+   "Review user vhughes account activity and session logs around 2026-12-11T09:03:00+00:00."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-SAL-37: 'Program in the roaming profile added a Run key'. Description: 'sdsync.exe (unsigned, first seen on this host today) wrote an HKCU Run value.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-13 on host WS-SAL-37: 3 process events, 0 network connections, 0 DNS queries between 2026-12-11T09:03:00+00:00 and 2026-12-11T09:03:19+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6120 C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe started by C:\\Windows\\explorer.exe (pid 3044) as user CORP\\vhughes; command line '\"C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\sdsync.exe\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6133 reg.exe: registry Run key added (starts a program at logon); command line 'reg add HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run /v SyncDrive /t REG_SZ /d \"C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\sdsync.exe -bg\" /f'",
+    "tags": [
+     "persistence"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6133 C:\\Windows\\System32\\reg.exe started by C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe (pid 6120) as user CORP\\vhughes; command line 'reg add HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run /v SyncDrive /t REG_SZ /d \"C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\sdsync.exe -bg\" /f'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): the file analysis is incomplete (get_file_overview, analyze_imports, analyze_sections, analyze_strings did not run), so some behavior may be unseen. History does not change the severity.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1547.001 'Registry Run Keys / Startup Folder' (tactics: persistence, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-13",
+  "severity": "high",
+  "summary": "On host WS-SAL-37, the alerting tool reported that an unsigned binary running from a user-writable roaming profile path established persistence by adding a registry Run key.",
+  "claims": [
+   {
+    "text": "The alerting tool AL-1 reported that a program in the roaming profile added a Run key on host WS-SAL-37.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Alert HOLD5-13 recorded 3 process events and no network connections or DNS queries between 2026-12-11T09:03:00+00:00 and 2026-12-11T09:03:19+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "An unsigned binary sdsync.exe located in C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\ was executed by explorer.exe.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "The sdsync.exe process spawned reg.exe to add a registry Run key pointing to C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe -bg for execution at user logon.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-4"
+    ]
+   },
+   {
+    "text": "History check HX-1 indicates that history does not change the severity, but file analysis is incomplete.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1547.001",
+    "name": "Registry Run Keys / Startup Folder",
+    "tactic": "persistence",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-SAL-37 from the network to prevent further persistence utilization or lateral movement.",
+   "Collect the sdsync.exe binary and any related artifacts from C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\ for forensic analysis.",
+   "Remove the unauthorized Run key 'SyncDrive' from the registry hive for user vhughes.",
+   "Hunt across the enterprise for other instances of sdsync.exe or similar execution from user-writable roaming profile paths.",
+   "Review user vhughes account activity and session logs around 2026-12-11T09:03:00+00:00."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-SAL-37: 'Program in the roaming profile added a Run key'. Description: 'sdsync.exe (unsigned, first seen on this host today) wrote an HKCU Run value.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-13 on host WS-SAL-37: 3 process events, 0 network connections, 0 DNS queries between 2026-12-11T09:03:00+00:00 and 2026-12-11T09:03:19+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6120 C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe started by C:\\Windows\\explorer.exe (pid 3044) as user CORP\\vhughes; command line '\"C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\sdsync.exe\"'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6133 reg.exe: registry Run key added (starts a program at logon); command line 'reg add HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run /v SyncDrive /t REG_SZ /d \"C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\sdsync.exe -bg\" /f'",
+    "tags": [
+     "persistence"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6133 C:\\Windows\\System32\\reg.exe started by C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe (pid 6120) as user CORP\\vhughes; command line 'reg add HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run /v SyncDrive /t REG_SZ /d \"C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\sdsync.exe -bg\" /f'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): the file analysis is incomplete (get_file_overview, analyze_imports, analyze_sections, analyze_strings did not run), so some behavior may be unseen. History does not change the severity.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1547.001 'Registry Run Keys / Startup Folder' (tactics: persistence, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process tree, command lines, and registry modification where sdsync.exe wrote an HKCU Run value on host WS-SAL-37."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "No file sample available (has_sample_binary is false)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings to MITRE ATT&CK techniques and check past alert history."
+  }
+ ],
+ "draft_severities": [
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "persistence",
+    "kind": "process",
+    "label": "registry run key (pid 6133)",
+    "subjects": [
+     [
+      "host",
+      "WS-SAL-37"
+     ],
+     [
+      "sha256",
+      "84383913fd026cf83dd48b4b9f9ee7d0d6ee7ca3ac01f5db133f21e56593f690"
+     ]
+    ],
+    "explained_by": []
+   }
+  ],
+  "unexplained": [
+   "registry run key (pid 6133)"
+  ],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "not_counted": {},
+  "summary": "History check (computed by code from the past-alert database, v6): the file analysis is incomplete (get_file_overview, analyze_imports, analyze_sections, analyze_strings did not run), so some behavior may be unseen. History does not change the severity."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "TI-1"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 21,
+  "input_tokens": 28381,
+  "output_tokens": 2367,
+  "thinking_tokens": 0,
+  "total_tokens": 30748,
+  "estimated_cost_usd": 0.0144318,
+  "wall_time_s": 5.942,
+  "rate_limit_wait_s": 1.24,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 1959,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

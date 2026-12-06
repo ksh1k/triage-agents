@@ -1,0 +1,335 @@
+{
+ "alert_id": "HOLD5-18",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "low",
+  "reason": "only weak signals"
+ },
+ "policy_clamped": true,
+ "report": {
+  "alert_id": "HOLD5-18",
+  "severity": "low",
+  "summary": "Alert HOLD5-18 reported by EDR indicates regsvr32.exe loaded a DLL from a public user-writable folder via cmd.exe on host PKG-WS-02.",
+  "claims": [
+   {
+    "text": "AL-1 reported by EDR on host PKG-WS-02 that regsvr32 registered a DLL from a public folder.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "LN-3 shows pid 5577 regsvr32.exe started by cmd.exe as user CORP\\pkg-mbell with command line 'regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll' with zero network connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "LN-4 shows cmd.exe started by explorer.exe as user CORP\\pkg-mbell.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "HX-1 history check determined history does not change the severity.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1218.010",
+    "name": "Regsvr32",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host PKG-WS-02 to prevent potential lateral movement or further execution.",
+   "Collect C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll for static analysis and artifact preservation.",
+   "Hunt for similar regsvr32 executions referencing user-writable directories across the enterprise.",
+   "Tune detection rules around regsvr32 executions referencing C:\\Users\\Public."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host PKG-WS-02: 'regsvr32 registered a DLL from a public folder'. Description: 'regsvr32.exe loaded a DLL from C:\\\\Users\\\\Public.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5577 C:\\Windows\\System32\\regsvr32.exe started by C:\\Windows\\System32\\cmd.exe (pid 5560) as user CORP\\pkg-mbell; command line 'regsvr32.exe /s C:\\\\Users\\\\Public\\\\pkgtest\\\\build\\\\ctxmenu64.dll'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5560 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2480) as user CORP\\pkg-mbell; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): the tools found no suspicious behavior for history to explain. History does not change the severity.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1218.010 'Regsvr32' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": [
+   "Severity lowered from high to low by the severity policy: only weak signals."
+  ]
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-18",
+  "severity": "high",
+  "summary": "Alert HOLD5-18 reported by EDR indicates regsvr32.exe loaded a DLL from a public user-writable folder (C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll) via cmd.exe on host PKG-WS-02.",
+  "claims": [
+   {
+    "text": "AL-1 reported by EDR on host PKG-WS-02 that regsvr32 registered a DLL from a public folder.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "LN-3 shows pid 5577 regsvr32.exe started by cmd.exe as user CORP\\pkg-mbell with command line 'regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll' with zero network connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "LN-4 shows cmd.exe started by explorer.exe as user CORP\\pkg-mbell.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "HX-1 history check determined history does not change the severity.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1218.010",
+    "name": "Regsvr32",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Contain host PKG-WS-02 to prevent potential lateral movement or further execution.",
+   "Collect C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll for static analysis and artifact preservation.",
+   "Hunt for similar regsvr32 executions referencing user-writable directories across the enterprise.",
+   "Tune detection rules around regsvr32 executions referencing C:\\Users\\Public."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host PKG-WS-02: 'regsvr32 registered a DLL from a public folder'. Description: 'regsvr32.exe loaded a DLL from C:\\\\Users\\\\Public.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5577 C:\\Windows\\System32\\regsvr32.exe started by C:\\Windows\\System32\\cmd.exe (pid 5560) as user CORP\\pkg-mbell; command line 'regsvr32.exe /s C:\\\\Users\\\\Public\\\\pkgtest\\\\build\\\\ctxmenu64.dll'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5560 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2480) as user CORP\\pkg-mbell; command line 'cmd.exe'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): the tools found no suspicious behavior for history to explain. History does not change the severity.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1218.010 'Regsvr32' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is high, but under the severity policy the evidence supports at most low (only weak signals). A match with a past confirmed incident raises confidence, not severity."
+  }
+ ],
+ "final_issues": [
+  {
+   "kind": "severity_mismatch",
+   "detail": "Severity is high, but under the severity policy the evidence supports at most low (only weak signals). A match with a past confirmed incident raises confidence, not severity."
+  }
+ ],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process trees, command lines, connections, and DNS activity for alert HOLD5-18."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of a file (skipped as no file is present)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map ATT&CK techniques and check historical alerts against findings."
+  }
+ ],
+ "draft_severities": [
+  "high",
+  "low",
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is set to high, but regsvr32 loading a DLL alone is a low signal under the policy."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "The severity is set to 'low', but according to the severity policy, a LOLBin running code from a user-writable folder requires a severity of 'high'."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "severity": "high",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "severity_mismatch",
+     "detail": "Severity is high, but under the severity policy the evidence supports at most low (only weak signals). A match with a past confirmed incident raises confidence, not severity."
+    }
+   ]
+  }
+ ],
+ "history_ruling": {
+  "detections": [],
+  "unexplained": [],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "summary": "History check (computed by code from the past-alert database, v6): the tools found no suspicious behavior for history to explain. History does not change the severity."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 6,
+  "cached_calls": 9,
+  "tool_calls": 20,
+  "input_tokens": 34377,
+  "output_tokens": 3518,
+  "thinking_tokens": 0,
+  "total_tokens": 37895,
+  "estimated_cost_usd": 0.0191081,
+  "wall_time_s": 33.065,
+  "rate_limit_wait_s": 22.01,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 10797,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

@@ -1,0 +1,530 @@
+{
+ "alert_id": "HOLD5-02",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "critical",
+  "reason": "impact shown: log_clearing"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-02",
+  "severity": "critical",
+  "summary": "Alert HOLD5-02 reports that on host SRV-SQL-14, a service binary running from the user-writable path C:\\ProgramData\\SqlTools\\sqlmaint.exe as NT AUTHORITY\\SYSTEM executed wevtutil to clear critical Windows event logs including Security, System, and Windows PowerShell.",
+  "claims": [
+   {
+    "text": "Alert HOLD5-02 was reported by the alerting tool on host SRV-SQL-14 indicating event logs cleared on a database server.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The process C:\\ProgramData\\SqlTools\\sqlmaint.exe was started by services.exe as NT AUTHORITY\\SYSTEM with command line C:\\ProgramData\\SqlTools\\sqlmaint.exe /run nightly.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "cmd.exe executed a command line to clear the Security, System, and Windows PowerShell event logs.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-8"
+    ]
+   },
+   {
+    "text": "wevtutil.exe was executed to individually clear the Security, System, and Windows PowerShell event logs.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-9",
+     "LN-10",
+     "LN-11"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1685.005",
+    "name": "Clear Windows Event Logs",
+    "tactic": "defense-impairment",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-SQL-14 from the network to prevent further attacker activity.",
+   "Collect disk images and memory dumps from SRV-SQL-14 for forensic analysis.",
+   "Investigate the binary C:\\ProgramData\\SqlTools\\sqlmaint.exe and determine how it was placed in the user-writable directory.",
+   "Hunt across the enterprise for similar executions of wevtutil and binaries running out of ProgramData.",
+   "Tune SIEM detection rules to alert on any process spawning wevtutil to clear Windows event logs, particularly when initiated by user-writable service binaries."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-SQL-14: 'Event logs cleared on a database server'. Description: 'A service binary in ProgramData started wevtutil three times.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6620 C:\\ProgramData\\SqlTools\\sqlmaint.exe started by C:\\Windows\\System32\\services.exe (pid 704) as user NT AUTHORITY\\SYSTEM; command line 'C:\\\\ProgramData\\\\SqlTools\\\\sqlmaint.exe /run nightly'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6634 cmd.exe: Windows event logs cleared; command line 'cmd.exe /c wevtutil cl Security & wevtutil cl System & wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6634 cmd.exe: Windows event logs cleared; command line 'cmd.exe /c wevtutil cl Security & wevtutil cl System & wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6641 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Security'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6648 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl System'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6655 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6641 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Security'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-10",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6648 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl System'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-11",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6655 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-02",
+  "severity": "critical",
+  "summary": "Alert HOLD5-02 reports that on host SRV-SQL-14, a service binary running from the user-writable path C:\\ProgramData\\SqlTools\\sqlmaint.exe as NT AUTHORITY\\SYSTEM executed wevtutil to clear critical Windows event logs including Security, System, and Windows PowerShell.",
+  "claims": [
+   {
+    "text": "Alert HOLD5-02 was reported by the alerting tool on host SRV-SQL-14 indicating event logs cleared on a database server.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "The process C:\\ProgramData\\SqlTools\\sqlmaint.exe was started by services.exe as NT AUTHORITY\\SYSTEM with command line C:\\ProgramData\\SqlTools\\sqlmaint.exe /run nightly.",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "cmd.exe executed a command line to clear the Security, System, and Windows PowerShell event logs.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-8"
+    ]
+   },
+   {
+    "text": "wevtutil.exe was executed to individually clear the Security, System, and Windows PowerShell event logs.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "LN-9",
+     "LN-10",
+     "LN-11"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1070.001",
+    "name": "Indicator Removal on Host: Clear Windows Event Logs",
+    "tactic": "Defense Evasion",
+    "evidence_ids": [
+     "LN-2",
+     "LN-3",
+     "LN-4",
+     "LN-5",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host SRV-SQL-14 from the network to prevent further attacker activity.",
+   "Collect disk images and memory dumps from SRV-SQL-14 for forensic analysis.",
+   "Investigate the binary C:\\ProgramData\\SqlTools\\sqlmaint.exe and determine how it was placed in the user-writable directory.",
+   "Hunt across the enterprise for similar executions of wevtutil and binaries running out of ProgramData.",
+   "Tune SIEM detection rules to alert on any process spawning wevtutil to clear Windows event logs, particularly when initiated by user-writable service binaries."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host SRV-SQL-14: 'Event logs cleared on a database server'. Description: 'A service binary in ProgramData started wevtutil three times.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6620 C:\\ProgramData\\SqlTools\\sqlmaint.exe started by C:\\Windows\\System32\\services.exe (pid 704) as user NT AUTHORITY\\SYSTEM; command line 'C:\\\\ProgramData\\\\SqlTools\\\\sqlmaint.exe /run nightly'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6634 cmd.exe: Windows event logs cleared; command line 'cmd.exe /c wevtutil cl Security & wevtutil cl System & wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6634 cmd.exe: Windows event logs cleared; command line 'cmd.exe /c wevtutil cl Security & wevtutil cl System & wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6641 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Security'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6648 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl System'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6655 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-9",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6641 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl Security'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-10",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6648 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl System'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "LN-11",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6655 wevtutil.exe: Windows event logs cleared; command line 'wevtutil cl \"Windows PowerShell\"'",
+    "tags": [
+     "log_clearing"
+    ]
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1685.005 'Clear Windows Event Logs' (tactics: defense-impairment)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [
+  {
+   "kind": "invalid_technique_id",
+   "detail": "T1070.001 was revoked in ATT&CK v20.1; the replacement is T1685.005."
+  }
+ ],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 2,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events for SRV-SQL-14 in alert HOLD5-02. Focus on the process tree, command lines, and context where a service binary in ProgramData invoked wevtutil three times to clear event logs."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because no file was included in the alert."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map ATT&CK techniques and check historical alerts based on log analysis findings."
+  }
+ ],
+ "draft_severities": [
+  "critical",
+  "critical",
+  "critical"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "critical",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "invalid_technique_id",
+     "detail": "T1070.001 was revoked in ATT&CK v20.1; the replacement is T1685.005."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "critical",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "wrong_tactic",
+     "detail": "T1685.005 belongs to defense-impairment, not 'Defense Evasion'."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "severity": "critical",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "invalid_technique_id",
+     "detail": "Technique ID T1685.005 is not a valid ATT&CK technique ID in v20.1."
+    },
+    {
+     "kind": "severity_mismatch",
+     "detail": "Evidence shows clearing event logs (ransomware precursor / impact), which supports critical severity; however, the technique ID used is invalid and needs correction."
+    }
+   ]
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "log_clearing",
+    "kind": "process",
+    "label": "event log clearing (pid 6634)",
+    "subjects": [
+     [
+      "host",
+      "SRV-SQL-14"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "log_clearing",
+    "kind": "process",
+    "label": "event log clearing (pid 6641)",
+    "subjects": [
+     [
+      "host",
+      "SRV-SQL-14"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "log_clearing",
+    "kind": "process",
+    "label": "event log clearing (pid 6648)",
+    "subjects": [
+     [
+      "host",
+      "SRV-SQL-14"
+     ]
+    ],
+    "explained_by": []
+   },
+   {
+    "category": "log_clearing",
+    "kind": "process",
+    "label": "event log clearing (pid 6655)",
+    "subjects": [
+     [
+      "host",
+      "SRV-SQL-14"
+     ]
+    ],
+    "explained_by": []
+   }
+  ],
+  "unexplained": [
+   "event log clearing (pid 6634)",
+   "event log clearing (pid 6641)",
+   "event log clearing (pid 6648)",
+   "event log clearing (pid 6655)"
+  ],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "not_counted": {},
+  "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: event log clearing (pid 6634); event log clearing (pid 6641); event log clearing (pid 6648); event log clearing (pid 6655). That is new evidence, so history does not lower the severity. A matching file name alone never counts."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-10",
+  "LN-11",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "LN-9",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 26,
+  "api_calls": 6,
+  "cached_calls": 20,
+  "tool_calls": 40,
+  "input_tokens": 72037,
+  "output_tokens": 5452,
+  "thinking_tokens": 0,
+  "total_tokens": 77489,
+  "estimated_cost_usd": 0.0352411,
+  "wall_time_s": 10.402,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 13752,
+  "calls_by_agent": {
+   "supervisor": 7,
+   "log_network_analyst": 5,
+   "threat_intel_analyst": 8,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

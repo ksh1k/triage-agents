@@ -1,0 +1,71 @@
+   0.039s  [NODE] intake done
+   0.060s  > supervisor started
+   0.079s      [LLM 1] from cache, in 2,010 / out 153 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process tree, command lines, and persistence mechanism (Run key modification by sdsync.exe).\\n2. Skip ...)
+                  action:  log_network_analyst({"request": "Investigate process tree, command lines, and registry modification where sdsync.exe wrote an HKCU Run value on host WS-SAL-37."})
+   0.080s      [TOOL] record_plan: success (0.0s)
+   0.102s      > log_network_analyst started
+   0.122s          [LLM 2] from cache, in 1,547 / out 127 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Look up the process details for sdsync.exe and its associated PIDs/actions. 3. Synthesize findings and report via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.123s          [TOOL] record_plan: success (0.0s)
+   0.123s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.0s)
+   0.124s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   0.125s          [TOOL] summarize_network: no_connections (0.0s)
+   0.125s          [TOOL] check_beaconing: no_connections (0.0s)
+   0.126s          [TOOL] analyze_dns: no_dns (0.0s)
+   0.147s          [LLM 3] from cache, in 2,238 / out 34 tokens
+                      action:  lookup_process({"pid": 6120})
+                      action:  lookup_process({"pid": 6133})
+   0.148s          [TOOL] lookup_process: success -> evidence LN-3 (0.0s)
+   0.149s          [TOOL] lookup_process: success -> evidence LN-4 (0.0s)
+   0.180s          [LLM 4] from cache, in 2,724 / out 344 tokens
+                      action:  set_model_response("{\"summary\": \"On host WS-SAL-37, explorer.exe (pid 3044) launched sdsync.exe (pid 6120) from C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\. s...)
+   0.181s          [TOOL] set_model_response: returned findings (0.0s)
+   0.183s      < log_network_analyst finished
+   0.183s      [TOOL] log_network_analyst: returned findings (0.103s)
+   0.206s      [LLM 5] from cache, in 3,013 / out 58 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings (sdsync.exe executing from AppData Roaming and establishing persistence via Registry Run key using reg.exe) to MITRE ATT&CK techni...)
+   0.229s      > threat_intel_analyst started
+   0.245s          [LLM 6] from cache, in 2,200 / out 81 tokens
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique history and indicator history. 3. Call get_technique for techniques corresponding to findings. 4. Submit final structured response.
+   0.246s          [TOOL] get_specialist_findings: success (0.0s)
+   0.246s          [TOOL] get_alert_indicators: success (0.0s)
+   0.247s          [TOOL] record_plan: success (0.0s)
+   0.270s          [LLM 7] from cache, in 3,261 / out 165 tokens
+                      action:  get_technique({"technique_id": "T1547.001"})
+                      action:  check_indicator_history({"value": "84383913fd026cf83dd48b4b9f9ee7d0d6ee7ca3ac01f5db133f21e56593f690", "indicator_type": "sha256"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "sdsync.exe"})
+                      action:  check_host_history({"host": "WS-SAL-37"})
+   0.271s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+   0.271s          [TOOL] check_indicator_history: success (0.0s)
+   0.272s          [TOOL] check_indicator_history: success (0.001s)
+   0.273s          [TOOL] check_host_history: success (0.0s)
+   0.295s          [LLM 8] from cache, in 3,752 / out 242 tokens
+                      action:  set_model_response("{\"summary\": \"The activity shows sdsync.exe running from C:\\\\Users\\\\vhughes\\\\AppData\\\\Roaming\\\\SyncDrive\\\\ and using reg.exe to add a registry Ru...)
+   0.296s          [TOOL] set_model_response: returned findings (0.0s)
+   0.297s      < threat_intel_analyst finished
+   0.297s      [TOOL] threat_intel_analyst: returned findings (0.091s)
+   0.319s      [LLM 9] from cache, in 3,839 / out 441 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"evidence_ids\": [\"AL-1\", \"LN-2\", \"LN-3\", \"LN-4\"], \"technique_hints\": [\"T1547.001\"], \"description\": \"An unsigned binary sd...)
+   0.320s      [TOOL] set_model_response: None (0.0s)
+   0.321s  < supervisor finished
+   0.344s  [ROUTE] check_findings -> OK
+   0.364s  > report_writer started
+   1.609s      [WAIT] 1.24s to stay under the requests-per-minute limit
+   4.275s      [LLM 10] 2.665s, in 1,856 / out 704 tokens
+                  text:    { "alert_id": "HOLD5-13", "severity": "high", "summary": "On host WS-SAL-37, the alerting tool reported that an unsigned binary running from a user-writable roaming profile path established persistence by adding a regist...
+   4.277s  < report_writer finished
+   4.307s  [CHECK] check_report: 0 issue(s)
+   4.327s  > critic started
+   5.891s      [LLM 11] 1.563s, in 1,941 / out 18 tokens
+                  text:    { "verdict": "approve", "issues": [] }
+   5.892s  < critic finished
+   5.922s  [ROUTE] route_after_critic -> FINAL
+   5.942s  [NODE] finalize done

@@ -1,0 +1,83 @@
+   0.039s  [NODE] intake done
+   0.059s  > supervisor started
+   1.695s      [LLM 1] 1.631s, in 1,949 / out 183 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to analyze process trees, command lines, network connections, beaconing, and DNS activity for alert HOLD5-16.\\n2. Ski...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, network connections, beaconing (regular check-ins), and DNS anomalies for alert HOLD5-16 on host WS-IT-38. Th...)
+   1.695s      [TOOL] record_plan: success (0.0s)
+   1.717s      > log_network_analyst started
+   2.747s          [WAIT] 1.02s to stay under the requests-per-minute limit
+   4.037s          [LLM 2] 1.29s, in 1,571 / out 113 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Inspect suspicious PIDs or processes if needed. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   4.039s          [TOOL] record_plan: success (0.0s)
+   4.040s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   4.042s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+   4.043s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   4.045s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   4.046s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   5.849s          [WAIT] 1.79s to stay under the requests-per-minute limit
+   6.548s          [LLM 3] 0.699s, in 2,683 / out 17 tokens
+                      action:  lookup_process({"pid": 3480})
+   6.550s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+  21.134s          [WAIT] 14.56s to stay under the requests-per-minute limit
+  22.609s          [LLM 4] 1.475s, in 2,933 / out 389 tokens
+                      action:  set_model_response("{\"gaps\": [\"Need threat intel context on whether the AssetPulse binary/service is legitimate or a living-off-the-land/compromised utility, and whether these ...)
+  22.611s          [TOOL] set_model_response: returned findings (0.001s)
+  22.613s      < log_network_analyst finished
+  22.613s      [TOOL] log_network_analyst: returned findings (20.918s)
+  31.278s      [WAIT] 8.65s to stay under the requests-per-minute limit
+  32.497s      [LLM 5] 1.219s, in 3,067 / out 146 tokens
+                  action:  threat_intel_analyst("{\"request\": \"Map findings from log_network_analyst to MITRE ATT&CK techniques using local ATT&CK v20.1 dataset and check past-alert history for alert HOLD5-...)
+  32.534s      > threat_intel_analyst started
+  39.832s          [WAIT] 7.28s to stay under the requests-per-minute limit
+  41.071s          [LLM 6] 1.239s, in 2,288 / out 74 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique IDs and indicator history. 3. Formulate final assessment and call set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  41.072s          [TOOL] record_plan: success (0.0s)
+  41.073s          [TOOL] get_specialist_findings: success (0.0s)
+  41.074s          [TOOL] get_alert_indicators: success (0.001s)
+  46.359s          [WAIT] 5.26s to stay under the requests-per-minute limit
+  47.475s          [LLM 7] 1.115s, in 3,414 / out 216 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1016"})
+                      action:  get_technique({"technique_id": "T1033"})
+                      action:  get_technique({"technique_id": "T1082"})
+                      action:  get_technique({"technique_id": "T1087"})
+                      action:  check_indicator_history({"value": "203.0.113.126", "indicator_type": "ip"})
+                      action:  check_indicator_history({"indicator_type": "domain", "value": "hb.assetpulse.example"})
+                      action:  check_host_history({"host": "WS-IT-38"})
+  47.477s          [TOOL] get_technique: success -> evidence TI-1 (0.001s)
+  47.478s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+  47.479s          [TOOL] get_technique: success -> evidence TI-3 (0.001s)
+  47.479s          [TOOL] get_technique: success -> evidence TI-4 (0.0s)
+  47.480s          [TOOL] get_technique: success -> evidence TI-5 (0.0s)
+  47.481s          [TOOL] check_indicator_history: success -> evidence TI-6 (0.001s)
+  47.483s          [TOOL] check_indicator_history: success -> evidence TI-7 (0.001s)
+  47.484s          [TOOL] check_host_history: success -> evidence TI-8 (0.001s)
+  48.151s          [WAIT] 0.65s to stay under the requests-per-minute limit
+  50.220s          [LLM 8] 2.069s, in 4,970 / out 696 tokens
+                      action:  set_model_response("{\"summary\": \"The alert describes telemetry from the legitimate AssetPulse management agent (apagent.exe) running on WS-IT-38. The service regularly heartbea...)
+  50.221s          [TOOL] set_model_response: returned findings (0.0s)
+  50.223s      < threat_intel_analyst finished
+  50.224s      [TOOL] threat_intel_analyst: returned findings (17.725s)
+  52.978s      [LLM 9] 2.744s, in 4,826 / out 1,084 tokens
+                  action:  set_model_response("{\"delegations\": [{\"called\": false, \"agent\": \"static_analyst\", \"brief\": \"Skipped because no file is associated with the alert.\"}, {\"brief\": \"Anal...)
+  52.979s      [TOOL] set_model_response: None (0.0s)
+  52.982s  < supervisor finished
+  53.016s  [ROUTE] check_findings -> OK
+  53.041s  > report_writer started
+  56.688s      [LLM 10] 3.646s, in 2,911 / out 1,165 tokens
+                  text:    { "alert_id": "HOLD5-16", "severity": "low", "summary": "Alert HOLD5-16 on host WS-IT-38 involves legitimate AssetPulse management agent (apagent.exe) traffic matching past false-positive beaconing alerts and administrat...
+  56.689s  < report_writer finished
+  56.723s  [CHECK] check_report: 0 issue(s)
+  56.745s  > critic started
+  58.218s      [LLM 11] 1.472s, in 2,605 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  58.219s  < critic finished
+  58.256s  [ROUTE] route_after_critic -> FINAL
+  58.277s  [NODE] finalize done

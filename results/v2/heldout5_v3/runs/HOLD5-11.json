@@ -1,0 +1,395 @@
+{
+ "alert_id": "HOLD5-11",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: persistence; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-11",
+  "severity": "low",
+  "summary": "Alert HOLD5-11 on host KIOSK-LOB-03 involves the creation of a scheduled task running from a ProgramData path at user logon with highest privileges, matching a previously documented benign kiosk imaging script activity.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that a logon task was created for a ProgramData program to run at every logon with highest privileges [AL-1].",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process execution logs show cmd.exe executing a setup script from C:\\ProgramData\\KioskKit\\setup_shell.cmd [LN-6].",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "schtasks.exe was invoked to create a scheduled task named 'KioskKit Shell' running C:\\ProgramData\\KioskKit\\kshell.exe at logon with highest privileges [LN-2, LN-7].",
+    "evidence_ids": [
+     "LN-2",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "Microsoft Edge launched and connected to portal.visitor-desk.example over HTTPS [LN-3, LN-8].",
+    "evidence_ids": [
+     "LN-3",
+     "LN-8"
+    ]
+   },
+   {
+    "text": "Historical alert data shows a past benign true positive alert (PA-2026-1148) on the same host where a kiosk imaging script created a logon task for the kiosk shell [TI-2].",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1053.005",
+    "name": "Scheduled Task",
+    "tactic": "execution, persistence, privilege escalation",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "LN-7",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm with the endpoint management team that authorization for the KioskKit provisioning script is current.",
+   "Review the integrity and file properties of C:\\ProgramData\\KioskKit\\kshell.exe.",
+   "Verify that no unauthorized modifications were made outside of expected kiosk deployment windows.",
+   "Check system administration change logs for recent kiosk imaging tasks on KIOSK-LOB-03."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host KIOSK-LOB-03: 'Logon task created for a ProgramData program'. Description: 'schtasks created a task that runs at every logon with highest privileges.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4410 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2210) as user CORP\\kiosk-admin; command line 'cmd.exe /c C:\\\\ProgramData\\\\KioskKit\\\\setup_shell.cmd'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 4422 schtasks.exe: scheduled task created; command line 'schtasks /create /tn \"KioskKit Shell\" /tr \"C:\\\\ProgramData\\\\KioskKit\\\\kshell.exe\" /sc onlogon /rl highest /f'",
+    "tags": [
+     "persistence"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4422 C:\\Windows\\System32\\schtasks.exe started by C:\\Windows\\System32\\cmd.exe (pid 4410) as user CORP\\kiosk-admin; command line 'schtasks /create /tn \"KioskKit Shell\" /tr \"C:\\\\ProgramData\\\\KioskKit\\\\kshell.exe\" /sc onlogon /rl highest /f'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "2 connections to 1 external destination(s): 192.0.2.57:443 (portal.visitor-desk.example) x2 from pid [3870]",
+    "tags": []
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3870 C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe started by C:\\Windows\\explorer.exe (pid 2210) as user CORP\\kiosk-admin; command line '\"C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" https://portal.visitor-desk.example/checkin'; 2 connections to 192.0.2.57:443",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host KIOSK-LOB-03 had 1 past alert(s): PA-2026-1148 (benign_true_positive, low): Kiosk imaging script created a logon task for the kiosk shell",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1053.005 'Scheduled Task' (tactics: execution, persistence, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-11",
+  "severity": "low",
+  "summary": "Alert HOLD5-11 on host KIOSK-LOB-03 involves the creation of a scheduled task running from a ProgramData path at user logon with highest privileges, matching a previously documented benign kiosk imaging script activity.",
+  "claims": [
+   {
+    "text": "The alerting tool reported that a logon task was created for a ProgramData program to run at every logon with highest privileges [AL-1].",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Process execution logs show cmd.exe executing a setup script from C:\\ProgramData\\KioskKit\\setup_shell.cmd [LN-6].",
+    "evidence_ids": [
+     "LN-6"
+    ]
+   },
+   {
+    "text": "schtasks.exe was invoked to create a scheduled task named 'KioskKit Shell' running C:\\ProgramData\\KioskKit\\kshell.exe at logon with highest privileges [LN-2, LN-7].",
+    "evidence_ids": [
+     "LN-2",
+     "LN-7"
+    ]
+   },
+   {
+    "text": "Microsoft Edge launched and connected to portal.visitor-desk.example over HTTPS [LN-3, LN-8].",
+    "evidence_ids": [
+     "LN-3",
+     "LN-8"
+    ]
+   },
+   {
+    "text": "Historical alert data shows a past benign true positive alert (PA-2026-1148) on the same host where a kiosk imaging script created a logon task for the kiosk shell [TI-2].",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1053.005",
+    "name": "Scheduled Task",
+    "tactic": "execution, persistence, privilege escalation",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "LN-7",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm with the endpoint management team that authorization for the KioskKit provisioning script is current.",
+   "Review the integrity and file properties of C:\\ProgramData\\KioskKit\\kshell.exe.",
+   "Verify that no unauthorized modifications were made outside of expected kiosk deployment windows.",
+   "Check system administration change logs for recent kiosk imaging tasks on KIOSK-LOB-03."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host KIOSK-LOB-03: 'Logon task created for a ProgramData program'. Description: 'schtasks created a task that runs at every logon with highest privileges.'",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4410 C:\\Windows\\System32\\cmd.exe started by C:\\Windows\\explorer.exe (pid 2210) as user CORP\\kiosk-admin; command line 'cmd.exe /c C:\\\\ProgramData\\\\KioskKit\\\\setup_shell.cmd'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 4422 schtasks.exe: scheduled task created; command line 'schtasks /create /tn \"KioskKit Shell\" /tr \"C:\\\\ProgramData\\\\KioskKit\\\\kshell.exe\" /sc onlogon /rl highest /f'",
+    "tags": [
+     "persistence"
+    ]
+   },
+   {
+    "id": "LN-7",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 4422 C:\\Windows\\System32\\schtasks.exe started by C:\\Windows\\System32\\cmd.exe (pid 4410) as user CORP\\kiosk-admin; command line 'schtasks /create /tn \"KioskKit Shell\" /tr \"C:\\\\ProgramData\\\\KioskKit\\\\kshell.exe\" /sc onlogon /rl highest /f'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "2 connections to 1 external destination(s): 192.0.2.57:443 (portal.visitor-desk.example) x2 from pid [3870]",
+    "tags": []
+   },
+   {
+    "id": "LN-8",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 3870 C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe started by C:\\Windows\\explorer.exe (pid 2210) as user CORP\\kiosk-admin; command line '\"C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" https://portal.visitor-desk.example/checkin'; 2 connections to 192.0.2.57:443",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host KIOSK-LOB-03 had 1 past alert(s): PA-2026-1148 (benign_true_positive, low): Kiosk imaging script created a logon task for the kiosk shell",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1053.005 'Scheduled Task' (tactics: execution, persistence, privilege-escalation)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [
+  {
+   "kind": "wrong_tactic",
+   "detail": "T1053.005 'Scheduled Task' belongs to execution (Execution), persistence (Persistence), privilege-escalation (Privilege Escalation) in ATT&CK v20.1, not 'execution, persistence, privilege escalation'."
+  }
+ ],
+ "final_issues": [
+  {
+   "kind": "wrong_tactic",
+   "detail": "T1053.005 'Scheduled Task' belongs to execution (Execution), persistence (Persistence), privilege-escalation (Privilege Escalation) in ATT&CK v20.1, not 'execution, persistence, privilege escalation'."
+  }
+ ],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  },
+  {
+   "round": 2,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 1
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Skipped because no file was included in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process tree, command lines, network connections, and DNS queries for alert HOLD5-11 on host KIOSK-LOB-03, focusing on schtasks execution, ProgramData paths, highest privileges logon tasks, and network connections/DNS queries."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map ATT&CK techniques for alert HOLD5-11 based on log_network_analyst findings and check past alert history."
+  }
+ ],
+ "draft_severities": [
+  "low",
+  "low",
+  "low"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "wrong_tactic",
+     "detail": "T1053.005 tactic should be formatted as execution, persistence, privilege-escalation according to ATT&CK v20.1."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "wrong_tactic",
+     "detail": "T1053.005 tactic field uses an incorrect formatting or value combination; automated checks report it should match ATT&CK v20.1 tactics properly."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "wrong_tactic",
+     "detail": "T1053.005 tactic should be formatted as execution, persistence, privilege-escalation according to ATT&CK v20.1."
+    }
+   ]
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "LN-7",
+  "LN-8",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 14,
+  "cached_calls": 1,
+  "tool_calls": 23,
+  "input_tokens": 40663,
+  "output_tokens": 4172,
+  "thinking_tokens": 0,
+  "total_tokens": 44835,
+  "estimated_cost_usd": 0.0226289,
+  "wall_time_s": 59.859,
+  "rate_limit_wait_s": 35.56,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 13466,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}

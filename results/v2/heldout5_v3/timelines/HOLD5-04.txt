@@ -1,0 +1,74 @@
+   0.043s  [NODE] intake done
+   0.064s  > supervisor started
+  22.413s      [LLM 1] 22.344s, in 1,942 / out 177 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and beaconing behavior for HOLD5-04 on host WS-RT-21.\\n2. S...)
+                  action:  log_network_analyst({"request": "Analyze process trees, command lines, network connections, and check for beaconing activity (regular check-ins) to external bare IP addresses for h...)
+  22.415s      [TOOL] record_plan: success (0.0s)
+  22.450s      > log_network_analyst started
+  23.822s          [LLM 2] 1.368s, in 1,558 / out 113 tokens
+                      plan:    1. Get activity overview and analyze process tree, network connections, beaconing, and DNS. 2. Look up specific suspicious processes if identified. 3. Submit findings via set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+  23.824s          [TOOL] record_plan: success (0.0s)
+  23.825s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+  23.826s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.001s)
+  23.828s          [TOOL] summarize_network: success -> evidence LN-3 (0.002s)
+  23.830s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+  23.831s          [TOOL] analyze_dns: no_dns (0.001s)
+  24.503s          [LLM 3] 0.663s, in 2,320 / out 17 tokens
+                      action:  lookup_process({"pid": 6152})
+  24.504s          [TOOL] lookup_process: success -> evidence LN-5 (0.001s)
+  26.181s          [LLM 4] 1.668s, in 2,528 / out 497 tokens
+                      action:  set_model_response("{\"agent\": \"log_network_analyst\", \"gaps\": [\"Purpose and vendor of opsync.exe are not verified in local metadata; file reputation/hash check needed.\", \"...)
+  26.183s          [TOOL] set_model_response: returned findings (0.001s)
+  26.186s      < log_network_analyst finished
+  26.186s      [TOOL] log_network_analyst: returned findings (3.771s)
+  40.115s      [WAIT] 13.9s to stay under the requests-per-minute limit
+  41.093s      [LLM 5] 0.978s, in 3,079 / out 65 tokens
+                  action:  threat_intel_analyst({"request": "Map the findings from log_network_analyst (beaconing C2 traffic via HTTPS to bare IP from user-writable folder running opsync.exe) to MITRE ATT&CK ...)
+  41.124s      > threat_intel_analyst started
+  42.296s          [WAIT] 1.15s to stay under the requests-per-minute limit
+  43.880s          [LLM 6] 1.584s, in 2,207 / out 71 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check indicator history and techniques. 3. Submit final response via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+  43.881s          [TOOL] record_plan: success (0.0s)
+  43.882s          [TOOL] get_specialist_findings: success (0.0s)
+  43.883s          [TOOL] get_alert_indicators: success (0.001s)
+  44.214s          [WAIT] 0.31s to stay under the requests-per-minute limit
+  44.921s          [LLM 7] 0.707s, in 3,320 / out 117 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "203.0.113.94"})
+                      action:  check_indicator_history({"indicator_type": "filename", "value": "opsync.exe"})
+                      action:  check_host_history({"host": "WS-RT-21"})
+  44.922s          [TOOL] get_technique: success -> evidence TI-1 (0.0s)
+  44.923s          [TOOL] check_indicator_history: success -> evidence TI-2 (0.001s)
+  44.925s          [TOOL] check_indicator_history: success (0.001s)
+  44.926s          [TOOL] check_host_history: success -> evidence TI-3 (0.001s)
+  46.093s          [WAIT] 1.15s to stay under the requests-per-minute limit
+  48.702s          [LLM 8] 2.608s, in 3,935 / out 385 tokens
+                      action:  set_model_response("{\"gaps\": [\"File hash and full malware analysis for opsync.exe were not directly checked via hash lookup (only filename checked, which had no history).\"], \...)
+  48.703s          [TOOL] set_model_response: returned findings (0.0s)
+  48.704s      < threat_intel_analyst finished
+  48.704s      [TOOL] threat_intel_analyst: returned findings (7.611s)
+  48.884s      [WAIT] 0.17s to stay under the requests-per-minute limit
+  51.413s      [LLM 9] 2.529s, in 4,145 / out 890 tokens
+                  action:  set_model_response("{\"history\": [{\"evidence_ids\": [\"TI-2\"], \"description\": \"External IP 203.0.113.94 seen in past alert PA-2026-1138 (true_positive, source-code archive u...)
+  51.414s      [TOOL] set_model_response: None (0.0s)
+  51.417s  < supervisor finished
+  51.456s  [ROUTE] check_findings -> OK
+  51.478s  > report_writer started
+  51.639s      [WAIT] 0.15s to stay under the requests-per-minute limit
+  54.502s      [LLM 10] 2.863s, in 2,359 / out 699 tokens
+                  text:    { "alert_id": "HOLD5-04", "severity": "high", "summary": "Host WS-RT-21 exhibited command-and-control beaconing behavior with regular connections every 59.7 seconds to external bare IP address 203.0.113.94:443 from an ex...
+  54.503s  < report_writer finished
+  54.524s  [CHECK] check_report: 0 issue(s)
+  54.545s  > critic started
+  55.999s      [LLM 11] 1.453s, in 1,877 / out 11 tokens
+                  text:    { "verdict": "approve" }
+  56.000s  < critic finished
+  56.034s  [ROUTE] route_after_critic -> FINAL
+  56.055s  [NODE] finalize done

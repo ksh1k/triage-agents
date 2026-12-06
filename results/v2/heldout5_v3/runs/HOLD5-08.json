@@ -1,0 +1,396 @@
+{
+ "alert_id": "HOLD5-08",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon, lolbin_execution; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-08",
+  "severity": "high",
+  "summary": "Host WS-MKT-23 executed rundll32.exe from explorer.exe loading a DLL located in a user-writable roaming profile path (C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll,DllRegisterServer). Furthermore, the process established 12 outbound HTTPS connections to an external IP address (198.51.100.61) with high-confidence periodic beaconing.",
+  "claims": [
+   {
+    "text": "The alerting tool EDR on host WS-MKT-23 reported that rundll32 with a profile DLL makes regular outbound HTTPS.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Alert HOLD5-08 on host WS-MKT-23 recorded 2 process events, 12 network connections, and 2 DNS queries between 2026-12-10T09:40:00+00:00 and 2026-12-10T09:50:59.865617+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Process 6044 (rundll32.exe) was spawned by explorer.exe as user CORP\\snakamura, loading a DLL from a user-writable folder via command line 'rundll32.exe C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll,DllRegisterServer'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Process 6044 established 12 outbound HTTPS connections to external destination 198.51.100.61:443 (edge.content-mirror.example).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Network analysis identified a likely beaconing pattern to 198.51.100.61:443 occurring every 59.08 seconds on average with an interval CV of 0.025.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "No DNS anomalies were observed in the 2 queries.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1218.011",
+    "name": "Rundll32",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-MKT-23 from the network immediately to prevent further command-and-control communication.",
+   "Collect the suspicious payload from C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll for offline static and dynamic analysis.",
+   "Perform forensic acquisition of host WS-MKT-23 to inspect user profile modifications and persistence mechanisms.",
+   "Hunt across the enterprise for other hosts executing rundll32.exe loading modules from user-writable roaming profile paths.",
+   "Block outbound connections to external IP 198.51.100.61 and domain edge.content-mirror.example at the perimeter firewall/proxy."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-MKT-23: 'rundll32 with a profile DLL makes regular outbound HTTPS'. Description: 'rundll32.exe loaded a DLL from the roaming profile; NDR saw periodic sessions.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-08 on host WS-MKT-23: 2 process events, 12 network connections, 2 DNS queries between 2026-12-10T09:40:00+00:00 and 2026-12-10T09:50:59.865617+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6044 rundll32.exe: rundll32 loading a DLL from a user-writable folder; command line 'rundll32.exe C:\\\\Users\\\\snakamura\\\\AppData\\\\Roaming\\\\Adobe\\\\cache\\\\thumbs.dll,DllRegisterServer'",
+    "tags": [
+     "lolbin_execution"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6044 C:\\Windows\\System32\\rundll32.exe started by C:\\Windows\\explorer.exe (pid 2876) as user CORP\\snakamura; command line 'rundll32.exe C:\\\\Users\\\\snakamura\\\\AppData\\\\Roaming\\\\Adobe\\\\cache\\\\thumbs.dll,DllRegisterServer'; 12 connections to 198.51.100.61:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 198.51.100.61:443 (edge.content-mirror.example) x12 from pid [6044]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 198.51.100.61:443 (edge.content-mirror.example) every 59.08 s on average, interval CV 0.025, bytes-sent CV 0.216",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "No DNS anomalies in 2 queries",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1218.011 'Rundll32' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-08",
+  "severity": "high",
+  "summary": "Host WS-MKT-23 executed rundll32.exe from explorer.exe loading a DLL located in a user-writable roaming profile path (C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll,DllRegisterServer). Furthermore, the process established 12 outbound HTTPS connections to an external IP address (198.51.100.61) with high-confidence periodic beaconing.",
+  "claims": [
+   {
+    "text": "The alerting tool EDR on host WS-MKT-23 reported that rundll32 with a profile DLL makes regular outbound HTTPS.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "Alert HOLD5-08 on host WS-MKT-23 recorded 2 process events, 12 network connections, and 2 DNS queries between 2026-12-10T09:40:00+00:00 and 2026-12-10T09:50:59.865617+00:00.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   },
+   {
+    "text": "Process 6044 (rundll32.exe) was spawned by explorer.exe as user CORP\\snakamura, loading a DLL from a user-writable folder via command line 'rundll32.exe C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll,DllRegisterServer'.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Process 6044 established 12 outbound HTTPS connections to external destination 198.51.100.61:443 (edge.content-mirror.example).",
+    "evidence_ids": [
+     "LN-3",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "Network analysis identified a likely beaconing pattern to 198.51.100.61:443 occurring every 59.08 seconds on average with an interval CV of 0.025.",
+    "evidence_ids": [
+     "LN-4"
+    ]
+   },
+   {
+    "text": "No DNS anomalies were observed in the 2 queries.",
+    "evidence_ids": [
+     "LN-5"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1218.011",
+    "name": "Rundll32",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-2"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-MKT-23 from the network immediately to prevent further command-and-control communication.",
+   "Collect the suspicious payload from C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll for offline static and dynamic analysis.",
+   "Perform forensic acquisition of host WS-MKT-23 to inspect user profile modifications and persistence mechanisms.",
+   "Hunt across the enterprise for other hosts executing rundll32.exe loading modules from user-writable roaming profile paths.",
+   "Block outbound connections to external IP 198.51.100.61 and domain edge.content-mirror.example at the perimeter firewall/proxy."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host WS-MKT-23: 'rundll32 with a profile DLL makes regular outbound HTTPS'. Description: 'rundll32.exe loaded a DLL from the roaming profile; NDR saw periodic sessions.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-08 on host WS-MKT-23: 2 process events, 12 network connections, 2 DNS queries between 2026-12-10T09:40:00+00:00 and 2026-12-10T09:50:59.865617+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "pid 6044 rundll32.exe: rundll32 loading a DLL from a user-writable folder; command line 'rundll32.exe C:\\\\Users\\\\snakamura\\\\AppData\\\\Roaming\\\\Adobe\\\\cache\\\\thumbs.dll,DllRegisterServer'",
+    "tags": [
+     "lolbin_execution"
+    ]
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6044 C:\\Windows\\System32\\rundll32.exe started by C:\\Windows\\explorer.exe (pid 2876) as user CORP\\snakamura; command line 'rundll32.exe C:\\\\Users\\\\snakamura\\\\AppData\\\\Roaming\\\\Adobe\\\\cache\\\\thumbs.dll,DllRegisterServer'; 12 connections to 198.51.100.61:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "12 connections to 1 external destination(s): 198.51.100.61:443 (edge.content-mirror.example) x12 from pid [6044]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 12 connections to 198.51.100.61:443 (edge.content-mirror.example) every 59.08 s on average, interval CV 0.025, bytes-sent CV 0.216",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "LN-5",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_dns",
+    "summary": "No DNS anomalies in 2 queries",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1218.011 'Rundll32' (tactics: stealth)",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of the file. Skipped because file is null in the alert."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Analyze process execution of rundll32.exe from the roaming profile on host WS-MKT-23, command lines, network connections, periodic outbound HTTPS connections/beaconing, and DNS queries."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map the findings from log_network_analyst to MITRE ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 12,
+  "api_calls": 12,
+  "cached_calls": 0,
+  "tool_calls": 22,
+  "input_tokens": 32554,
+  "output_tokens": 3397,
+  "thinking_tokens": 0,
+  "total_tokens": 35951,
+  "estimated_cost_usd": 0.018258699999999996,
+  "wall_time_s": 57.787,
+  "rate_limit_wait_s": 39.35,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 2192,
+  "calls_by_agent": {
+   "supervisor": 4,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

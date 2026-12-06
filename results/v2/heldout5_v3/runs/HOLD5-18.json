@@ -1,0 +1,297 @@
+{
+ "alert_id": "HOLD5-18",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v3",
+ "severity_ceiling": {
+  "level": "low",
+  "reason": "only weak signals"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD5-18",
+  "severity": "low",
+  "summary": "Alert HOLD5-18 reported by EDR indicates that regsvr32.exe registered a DLL from C:\\Users\\Public on host PKG-WS-02, matching past benign true positive activity from the application packaging team.",
+  "claims": [
+   {
+    "text": "EDR reported that regsvr32 registered a DLL from a public folder on host PKG-WS-02.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "cmd.exe executed regsvr32.exe with the command line regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll under user CORP\\pkg-mbell with zero connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "Host PKG-WS-02 has past historical context under alert PA-2026-1146 for the app-packaging team registering test DLLs via regsvr32 from C:\\Users\\Public.",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   },
+   {
+    "text": "Process events showed 0 network connections and 0 DNS queries.",
+    "evidence_ids": [
+     "LN-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1218.010",
+    "name": "Regsvr32",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm with user CORP\\pkg-mbell if this regsvr32 execution was part of current authorized application packaging tasks.",
+   "Check asset inventory or change management tickets associated with host PKG-WS-02 for active software packaging.",
+   "Review process monitoring on PKG-WS-02 to ensure no secondary unauthorized payloads were launched.",
+   "Tune EDR detection rules if user-writable public folder packaging activity generates repeated low-risk alerts."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host PKG-WS-02: 'regsvr32 registered a DLL from a public folder'. Description: 'regsvr32.exe loaded a DLL from C:\\\\Users\\\\Public.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5577 C:\\Windows\\System32\\regsvr32.exe started by C:\\Windows\\System32\\cmd.exe (pid 5560) as user CORP\\pkg-mbell; command line 'regsvr32.exe /s C:\\\\Users\\\\Public\\\\pkgtest\\\\build\\\\ctxmenu64.dll'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host PKG-WS-02 had 1 past alert(s): PA-2026-1146 (benign_true_positive, low): App-packaging team registered test DLLs with regsvr32 from C:\\Users\\Public",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD5-18 on host PKG-WS-02: 3 process events, 0 network connections, 0 DNS queries between 2026-12-12T10:44:00+00:00 and 2026-12-12T10:44:38+00:00",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1218.010 'Regsvr32' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 2,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD5-18",
+  "severity": "low",
+  "summary": "Alert HOLD5-18 reported by EDR (AL-1) indicates that regsvr32.exe registered a DLL from C:\\Users\\Public on host PKG-WS-02 (LN-3), matching past benign true positive activity from the application packaging team (TI-2).",
+  "claims": [
+   {
+    "text": "EDR reported that regsvr32 registered a DLL from a public folder on host PKG-WS-02.",
+    "evidence_ids": [
+     "AL-1"
+    ]
+   },
+   {
+    "text": "cmd.exe executed regsvr32.exe with the command line regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll under user CORP\\pkg-mbell with zero network connections.",
+    "evidence_ids": [
+     "LN-3"
+    ]
+   },
+   {
+    "text": "Host PKG-WS-02 has past historical context under alert PA-2026-1146 for the app-packaging team registering test DLLs via regsvr32 from C:\\Users\\Public.",
+    "evidence_ids": [
+     "TI-2"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1218.010",
+    "name": "Regsvr32",
+    "tactic": "stealth",
+    "evidence_ids": [
+     "LN-3",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Confirm with user CORP\\pkg-mbell if this regsvr32 execution was part of current authorized application packaging tasks.",
+   "Check asset inventory or change management tickets associated with host PKG-WS-02 for active software packaging.",
+   "Review process monitoring on PKG-WS-02 to ensure no secondary unauthorized payloads were launched.",
+   "Tune EDR detection rules if user-writable public folder packaging activity generates repeated low-risk alerts."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by EDR on host PKG-WS-02: 'regsvr32 registered a DLL from a public folder'. Description: 'regsvr32.exe loaded a DLL from C:\\\\Users\\\\Public.'",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 5577 C:\\Windows\\System32\\regsvr32.exe started by C:\\Windows\\System32\\cmd.exe (pid 5560) as user CORP\\pkg-mbell; command line 'regsvr32.exe /s C:\\\\Users\\\\Public\\\\pkgtest\\\\build\\\\ctxmenu64.dll'; 0 connections",
+    "tags": []
+   },
+   {
+    "id": "TI-2",
+    "source_agent": "threat_intel_analyst",
+    "tool": "check_host_history",
+    "summary": "Host PKG-WS-02 had 1 past alert(s): PA-2026-1146 (benign_true_positive, low): App-packaging team registered test DLLs with regsvr32 from C:\\Users\\Public",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1218.010 'Regsvr32' (tactics: stealth)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 1,
+   "critic_verdict": "revise",
+   "critic_issues": 1,
+   "check_issues": 0
+  },
+  {
+   "round": 2,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process trees, command lines, connections, and DNS activity for alert HOLD5-18."
+  },
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of a file (skipped as no file is present)."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map ATT&CK techniques and check historical alerts against findings."
+  }
+ ],
+ "draft_severities": [
+  "low",
+  "low",
+  "low"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "unsupported_technique",
+     "detail": "Technique T1218.010 cites evidence ID TI-1, but TI-1 is only ATT&CK metadata, not evidence showing the behavior on the host. Remove TI-1 from the technique's evidence_ids."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "severity": "low",
+   "verdict": "revise",
+   "issues": [
+    {
+     "kind": "unsupported_claim",
+     "detail": "Claim 2 states that cmd.exe executed regsvr32.exe, but evidence LN-3 only shows the process execution details and does not mention cmd.exe executing it (though LN-4 shows cmd.exe started by explorer, and LN-3 shows regsvr32 started by cmd.exe, the claim adds specifics not directly summarized in LN-3 alone). Wait, LN-3 actually states pid 5577 regsvr32.exe started by cmd.exe, so the claim is supported by LN-3. Let's check Claim 1: evidence AL-1 says 'regsvr32 registered a DLL from a public folder' on host PKG-WS-02. Claim 1 adds 'EDR reported that', which is fine, but check the severity policy: low severity activity matches a past benign true positive (benign_true_positive). The severity is set to 'low', which matches policy for activity that matches a past AUTHORIZED exercise or admin task. Let's review if there are any actual issues. Automated checks are none. Let's look closely at claim 2: 'cmd.exe executed regsvr32.exe with the command line regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll under user CORP\\pkg-mbell with zero network connections.' LN-3 shows: pid 5577 C:\\Windows\\System32\\regsvr32.exe started by C:\\Windows\\System32\\cmd.exe (pid 5560) as user CORP\\pkg-mbell; command line 'regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll'; 0 connections. LN-1 says 0 network connections. Thus 'with zero network connections' is not fully in LN-3 (LN-3 says '0 connections'), but close. However, notice technique tactic: 'stealth'. ATT&CK tactic name is 'Defense Evasion', not 'stealth'. TI-1 says tactics: stealth? Wait, TI-1 text says 'ATT&CK v20.1 confirms T1218.010 'Regsvr32' (tactics: stealth)'. So technique tactic matches evidence."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "severity": "low",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": null,
+ "ledger_ids": [
+  "AL-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "TI-1",
+  "TI-2"
+ ],
+ "totals": {
+  "model_calls": 15,
+  "api_calls": 15,
+  "cached_calls": 0,
+  "tool_calls": 20,
+  "input_tokens": 35318,
+  "output_tokens": 3963,
+  "thinking_tokens": 0,
+  "total_tokens": 39281,
+  "estimated_cost_usd": 0.0205029,
+  "wall_time_s": 64.252,
+  "rate_limit_wait_s": 41.03,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 5,
+  "reflection_tokens": 11975,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 3,
+   "critic": 3
+  }
+ }
+}
