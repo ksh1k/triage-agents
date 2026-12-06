@@ -93,7 +93,12 @@ def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str,
     runs = {v: per_alert(RES / "v2" / f"heldout{n}_{v}") for v in ("v3", cand)}
     if not all(runs.values()):
         return []
-    subsets = json.loads((ROOT / "eval" / f"heldout{n}" / "subsets.json").read_text())
+    folder = ROOT / "eval" / f"heldout{n}"
+    present = {f.stem for f in (folder / "alerts").glob("*.json")}
+    # An alert dropped after the no-model sweep (eval/heldoutN/dropped) is reported, not scored.
+    dropped = sorted(f.stem for f in (folder / "dropped").glob("*.json")) if (folder / "dropped").exists() else []
+    subsets = {name: [i for i in ids if i in present]
+               for name, ids in json.loads((folder / "subsets.json").read_text()).items()}
     sev = lambda run: (run.get("report") or {}).get("severity") or "failed"
     right = lambda v, aid: aid in runs[v] and sev(runs[v][aid]) == labels[aid]["severity"]
     drafts = lambda v, aid: " > ".join(s or "?" for s in (runs[v].get(aid) or {}).get("draft_severities") or [])
@@ -151,13 +156,16 @@ def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str,
         ids = subsets.get("conflict", [])
         k3, kc = (sum(right(v, i) for i in ids) for v in ("v3", c))
         checks.append((f"conflict subset exact {c} >= v3 ({kc} vs {k3} of {len(ids)})", kc >= k3))
-    labels_in = [a for a in labels if a.startswith(f"HOLD{n}-")]
+    labels_in = [a for a in labels if a.startswith(f"HOLD{n}-") and a in present]
     complete = len(both) == len(labels_in) == s3["n"] == sc["n"]
     # Entry 18 pre-run amendment: the audit found design holes, so a v5 pass no longer changes the default.
     passed = ("v5 passes the original rule, but v3 stays the default (pre-run amendment, entry 18)"
               if c == "v5" else f"{c} becomes the default")
     verdict = (passed if all(ok for _, ok in checks) else "v3 stays the default") \
         if complete else f"incomplete: {len(both)} of {len(labels_in)} alerts have both runs"
+    if dropped:
+        lines += [f"- Dropped after the no-model sweep, before any run: {', '.join(dropped)} "
+                  f"(see eval/heldout{n}/sweep.md); scored on {len(present)} alerts"]
     lines += ["", "**Decision rule (written before the runs):**",
               *(f"- [{'pass' if ok else 'FAIL'}] {text}" for text, ok in checks),
               f"- Outcome: **{verdict}**.", ""]

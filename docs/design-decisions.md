@@ -564,6 +564,14 @@ fixed, then covered by a test.
     injection imports, HOLD5-24 MiniDump of an unnamed system process) match the labels.
   - Then: a no-model sweep (`eval/heldout5/sweep.md`), published after this commit, with no
     alert edits afterwards.
+  - **Sweep result:** HOLD5-23 (regular, label medium: four discovery commands) has a code
+    ceiling of low. The discovery rule doesn't know `net view` and counts `net user` and
+    `net group` as one kind, so the recon-burst threshold isn't reached. Both versions enforce
+    that ceiling, so neither could reach the label. As pre-registered, it was dropped, not
+    edited (moved to `eval/heldout5/dropped/`); the set is scored on 23 alerts. The tool gap is
+    future work. HOLD5-12 got no v6 ruling, as the known risk above predicted. Every other
+    alert's ceiling is at or above its label, and the v6 rulings on the other five conflict
+    alerts match their labels.
 - **Decision rule for set 5** (chosen by Kaushik before any v6 run on set 5): v6 becomes the
   default only if all five hold against v3:
   1. missed escalations: v6 ≤ v3;
