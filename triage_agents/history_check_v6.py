@@ -12,9 +12,13 @@ could be gamed, because v5 treated the alert's indicators as one loose pile:
 v6 keeps v5's output and enforcement (evidence HX-1, the checker, finalize) and changes the rules:
 1. Each suspicious behavior is a detection with a subject. Code recomputes the network and process
    detections from the alert itself, so a specialist that skipped a tool can't hide a behavior:
-   - a beacon, a large upload or a DNS anomaly is about its own destination (IP, domain);
-   - a process detection is about the destinations that process (or its children) contacted,
-     the file's hash, and the host;
+   - a beacon, a large upload or a DNS anomaly is about its own destination. The IP always counts;
+     a domain counts only if every connection to that IP carries it AND the alert's own DNS
+     answers show it resolving to that IP (a connection's domain label alone can be faked);
+   - a burst of failed lookups is about ALL the failed names: one past alert must cover every one;
+   - a process detection is about the host, the file's hash only if that process is the file
+     (its image or command line names the file), and, for network-type rules only (download
+     cradles, remote scripts), the destinations that same process contacted itself;
    - a file behavior from the static tools is about the file's hash.
 2. Past history explains a detection only through that detection's subject, and only if the past
    alert's techniques map to the same behavior. Parent domains count only for DNS tunneling and
@@ -54,6 +58,10 @@ from .tools.intel_tools import alert_indicators
 
 HOST_WINDOW_DAYS = 90  # host-only authorization older than this no longer lowers severity
 PARENT_MATCH_CATEGORIES = {"dns_tunneling", "dga"}  # random subdomains under one parent
+# Process rules whose behavior is about a remote destination; for these, the destinations the same
+# process contacted can explain the detection. An LSASS dump or log clearing is not about a server.
+NETWORK_PROCESS_RULES = {"download_cradle", "certutil_download", "bitsadmin_transfer", "mshta_remote",
+                         "regsvr32_remote_scriptlet", "rundll32_script"}
 # Parents that many unrelated parties share: a past alert stored at one of these must not explain
 # every name under it. A short, explainable list, not the full public-suffix list.
 SHARED_SUFFIXES = frozenset({
@@ -101,26 +109,37 @@ def _domain_values(name: str, category: str) -> list[str]:
     return [name] + [p for p in _parents(name) if p not in SHARED_SUFFIXES]
 
 
-def _descendants(alert: AlertBundle, pid: int) -> set[int]:
-    children: dict[int, set[int]] = {}
-    for e in alert.process_events:
-        children.setdefault(e.ppid, set()).add(e.pid)
-    found, todo = {pid}, [pid]
-    while todo:
-        for child in children.get(todo.pop(), set()) - found:
-            found.add(child)
-            todo.append(child)
-    return found
+def _resolved(alert: AlertBundle) -> set[tuple[str, str]]:
+    """(domain, ip) pairs the alert's own DNS answers show."""
+    return {(q.query.strip(".").lower(), ip) for q in alert.dns_queries for ip in q.response_ips or []}
 
 
-def _destinations(alert: AlertBundle, pids: set[int]) -> list[tuple[str, str]]:
+def _dest(alert: AlertBundle, ip: str, port: int | None = None) -> list[tuple[str, str]]:
+    """Subjects for one destination: the IP, plus its domain only if every connection to it carries
+    that same label and the alert's DNS answers resolve that domain to this IP."""
+    conns = [c for c in alert.network_connections if c.dst_ip == ip and (port is None or c.dst_port == port)]
+    labels = {(c.domain or "").strip(".").lower() for c in conns}
+    out = [("ip", ip)]
+    if len(labels) == 1 and (name := labels.pop()) and (name, ip) in _resolved(alert):
+        out.append(("domain", name))
+    return out
+
+
+def _own_destinations(alert: AlertBundle, pid: int) -> list[tuple[str, str]]:
     out = set()
     for c in alert.network_connections:
-        if c.pid in pids and not is_internal_ip(c.dst_ip):
-            out.add(("ip", c.dst_ip))
-            if c.domain:
-                out.add(("domain", c.domain.strip(".").lower()))
+        if c.pid == pid and not is_internal_ip(c.dst_ip):
+            out.update(_dest(alert, c.dst_ip))
     return sorted(out)
+
+
+def _is_the_file(alert: AlertBundle, event) -> bool:
+    """The process runs or loads the alert's file (its image or command line names the file)."""
+    if alert.file is None or not alert.file.file_name.strip():
+        return False
+    name = alert.file.file_name.strip().lower().replace("/", "\\").rsplit("\\", 1)[-1]
+    image = (event.image or "").lower().replace("/", "\\").rsplit("\\", 1)[-1]
+    return image == name or name in (event.command_line or "").lower()
 
 
 def _hashes(alert: AlertBundle, hash_mismatch: bool = False) -> list[tuple[str, str]]:
@@ -151,12 +170,12 @@ def detections(alert: AlertBundle, categories: set[str], static_categories: set[
 
     conns = [c.model_dump(mode="json") for c in alert.network_connections]
     for b in detect_beaconing(conns):
-        dest = [("ip", b["dst_ip"])] + ([("domain", b["domain"].strip(".").lower())] if b.get("domain") else [])
+        dest = _dest(alert, b["dst_ip"], b["dst_port"])
         add(BEACON_CATEGORY.get(b["verdict"]), "network",
             f"beaconing to {_safe(b['dst_ip'])}" + (f" ({_safe(b['domain'])})" if b.get("domain") else ""), dest)
     if conns:
         for f in summarize_connections(conns)["flags"]:
-            dest = [("ip", f["dst_ip"])] + ([("domain", f["domain"].strip(".").lower())] if f.get("domain") else [])
+            dest = _dest(alert, f["dst_ip"], f.get("dst_port"))
             add(NETWORK_FLAG_CATEGORY.get(f["flag"]), "network",
                 f"{f['flag'].replace('_', ' ')} to {_safe(f['dst_ip'])}", dest)
     queries = [q.model_dump(mode="json") for q in alert.dns_queries]
@@ -170,10 +189,14 @@ def detections(alert: AlertBundle, categories: set[str], static_categories: set[
             failed = [q["query"].strip(".").lower() for q in queries if not q.get("response_ips")]
             add(DNS_FLAG_CATEGORY["nxdomain_burst"], "network", f"{len(failed)} failed lookups",
                 [("domain", n) for n in failed])
+            found[-1]["all_subjects"] = True  # one past alert must cover every failed name, exactly
     if alert.process_events:
         events = [e.model_dump(mode="json") for e in alert.process_events]
+        by_pid = {e.pid: e for e in alert.process_events}
         for f in analyze_process_events(events)["findings"]:
-            subjects = _destinations(alert, _descendants(alert, f["pid"])) + _hashes(alert, hash_mismatch)
+            subjects = _own_destinations(alert, f["pid"]) if f["rule_id"] in NETWORK_PROCESS_RULES else []
+            if f["pid"] in by_pid and _is_the_file(alert, by_pid[f["pid"]]):
+                subjects += _hashes(alert, hash_mismatch)
             if alert.host:
                 subjects.append(("host", alert.host.strip().upper()))
             add(RULE_CATEGORY.get(f["rule_id"]), "process", f"{f['rule_id'].replace('_', ' ')} (pid {f['pid']})",
@@ -251,6 +274,20 @@ def history_ruling_v6(alert: AlertBundle, categories: set[str], ledger_tools: se
     skipped: dict[str, str] = {}  # same-behavior past alerts the rules did not count, and why (shown in HX-1)
     for d in found:
         ok: dict[str, dict] = {}
+        if d.get("all_subjects"):
+            # A failed-lookup burst: exact names only, and one past alert must cover every one.
+            per_name = []
+            for kind, value in d["subjects"]:
+                per_name.append({r["alert_id"]: r for r in _rows(db, kind, value)
+                                 if r["verdict"] != "true_positive" and _shows(db, r["alert_id"], d["category"])
+                                 and (c := _closed(r)) is not None and (now is None or c <= now.date())})
+            for aid in set(per_name[0]).intersection(*per_name[1:]) if per_name else set():
+                ok[aid] = {**per_name[0][aid], "via": [f"every failed name ({len(per_name)})"]}
+            d["explained_by"] = sorted(ok)
+            explainers.append(ok)
+            if not ok:
+                unexplained.append(d)
+            continue
         for kind, value in d["subjects"]:
             if kind == "host" and now is None:
                 continue  # no event time, so the host window can't be checked

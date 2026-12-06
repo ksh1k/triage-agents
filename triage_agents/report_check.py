@@ -132,16 +132,20 @@ def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
         benign_history = bool(history.get("severity"))
         if (issue := history_issue(d.severity, history)) is not None:
             issues.append(issue)
-    if (backstop and history is not None and not history.get("severity") and ceiling
-            and SEVERITY_ORDER.index(ceiling[0]) >= SEVERITY_ORDER.index("high") and sev <= SEVERITY_ORDER.index("low")):
-        # v6 soft backstop: with no history ruling, a low level on evidence the code rates high or
-        # critical needs a reason. Keyed on the code ceiling, not on the model calling a finding
-        # "strong". It asks for a revision; nothing is forced.
+    backstopped = bool(backstop and history is not None and not history.get("severity") and ceiling
+                       and SEVERITY_ORDER.index(ceiling[0]) >= SEVERITY_ORDER.index("high")
+                       and sev <= SEVERITY_ORDER.index("low"))
+    if backstopped:
+        # v6 soft backstop (first draft only, set by the pipeline): with no history ruling, a low level
+        # on evidence the code rates high or critical needs a reason. Keyed on the code ceiling, not on
+        # the model calling a finding "strong". It asks once; nothing is forced, so a benign low that
+        # the writer keeps after one revision stands.
         issues.append(_issue("severity_mismatch",
                              f"Severity is {d.severity}, but the tools' evidence supports up to {ceiling[0]} "
                              f"({ceiling[1]}) and the history check (HX-1) does not lower it. Raise the "
                              "severity, or explain from the behavior evidence why it is benign."))
-    if strongest == "strong" and sev <= SEVERITY_ORDER.index("low") and ceiling_allows_more and not benign_history:
+    if (strongest == "strong" and sev <= SEVERITY_ORDER.index("low") and ceiling_allows_more and not benign_history
+            and not backstopped):
         issues.append(_issue("severity_mismatch", f"Severity is {d.severity} although a specialist reported a "
                                                   "strong signal; explain why or raise it."))
     return issues

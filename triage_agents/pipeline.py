@@ -214,7 +214,8 @@ def check_report(ctx: Context, node_input: Any):
     ceiling = _ceiling(ctx.state)
     issues = find_issues(draft, ledger_ids, alert_id=_alert(ctx.state).alert_id,
                          merged=ctx.state.get("findings"), ceiling=ceiling, categories=_categories(ctx.state),
-                         history=_history(ctx.state), backstop=binds_history())
+                         history=_history(ctx.state),
+                         backstop=binds_history() and ctx.state.get("revision_round", 0) == 0)
     # Severity of every draft, in order: shows flip-flops (e.g. high -> low -> high) in the eval.
     severities = [*(ctx.state.get("draft_severities") or []), (draft or {}).get("severity")]
     updates: dict[str, Any] = {"check_issues": issues, "draft_severities": severities}
@@ -292,8 +293,7 @@ def finalize(ctx: Context, node_input: Any):
     alert_id = _alert(state).alert_id
     ceiling = _ceiling(state)
     final_issues = find_issues(state.get("draft"), ledger_ids, alert_id=alert_id, merged=state.get("findings"),
-                               ceiling=ceiling, categories=_categories(state), history=_history(state),
-                               backstop=binds_history())
+                               ceiling=ceiling, categories=_categories(state), history=_history(state))
     ruling = _history(state)
     if ruling and ruling.get("severity") and report["severity"] != ruling["severity"]:
         # v5/v6, after the revision rounds: the code history check sets the level, visibly.
