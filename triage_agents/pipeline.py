@@ -74,11 +74,32 @@ def _ledger_text(state) -> str:
                      if e.get("tool") not in hidden) or "(empty)"
 
 
-def _findings_text(findings) -> str:
-    """The Supervisor's merged findings for the writer (v6: the history list is replaced by a pointer to HX-1)."""
-    if binds_history() and isinstance(findings, dict) and findings.get("history"):
-        findings = {**findings, "history": ["Past-alert history is decided by the code history check: see HX-1."]}
-    return json.dumps(findings, indent=1)
+WITHHELD = "(withheld under policy v6: past-alert history is decided by the code history check, HX-1)"
+
+
+def _findings_text(state) -> str:
+    """The Supervisor's merged findings for the writer. Under v6, everything that can carry the raw
+    history is withheld: the history list, the Supervisor's own severity and rationale, and citations
+    of the hidden history evidence (a finding that cited only that evidence is dropped)."""
+    findings = state.get("findings")
+    if not (binds_history() and isinstance(findings, dict)):
+        return json.dumps(findings, indent=1)
+    hidden = {e["id"] for e in EvidenceLedger(state).all() if e.get("tool") in HISTORY_TOOLS}
+
+    def strip(items):
+        kept = []
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            ids = [i for i in item.get("evidence_ids") or [] if i not in hidden]
+            if ids or not item.get("evidence_ids"):
+                kept.append({**item, "evidence_ids": ids})
+        return kept
+
+    shown = {**findings, "history": [WITHHELD], "key_findings": strip(findings.get("key_findings")),
+             "techniques": strip(findings.get("techniques")), "preliminary_severity": WITHHELD,
+             "severity_rationale": WITHHELD}
+    return json.dumps(shown, indent=1)
 
 
 def _alert(state) -> AlertBundle:
@@ -165,8 +186,12 @@ def check_findings(ctx: Context, node_input: Any):
         # v5/v6: code decides whether past alerts explain this behavior, once, after the specialists ran.
         # Recorded as HX-1 so the report can cite it; the checker and finalize enforce it.
         if binds_history():
-            tools = {e.get("tool") for e in EvidenceLedger(ctx.state).all()}
-            ruling = history_ruling_v6(_alert(ctx.state), _categories(ctx.state) or set(), tools)
+            evidence = EvidenceLedger(ctx.state).all()
+            static = {t for e in evidence if e.get("source_agent") == "static_analyst" for t in e.get("tags") or []}
+            mismatch = any(str(e.get("summary", "")).startswith("Hash mismatch") for e in evidence)
+            ruling = history_ruling_v6(_alert(ctx.state), _categories(ctx.state) or set(),
+                                       {e.get("tool") for e in evidence}, static_categories=static,
+                                       hash_mismatch=mismatch)
         else:
             ruling = history_ruling(_alert(ctx.state), _categories(ctx.state) or set())
         updates["history_ruling"] = ruling
@@ -175,7 +200,7 @@ def check_findings(ctx: Context, node_input: Any):
         ledger_text += f"\n- HX-1: {ruling['summary']}"
     request = (
         f"Write the triage report for alert {_alert(ctx.state).alert_id}.\n\n"
-        f"Merged findings from the Supervisor:\n{_findings_text(findings)}\n\n"
+        f"Merged findings from the Supervisor:\n{_findings_text(ctx.state)}\n\n"
         f"{_ceiling_text(ctx.state)}"
         f"Evidence ledger (cite only these IDs):\n{ledger_text}\n\n{UNTRUSTED_NOTE}"
     )
@@ -234,7 +259,7 @@ def route_after_critic(ctx: Context, node_input: Any):
             f"Your previous draft:\n{json.dumps(ctx.state.get('draft'), indent=1)}\n\n"
             f"Problems found by the automated checks:\n{_issues_text(check_issues)}\n\n"
             f"Problems found by the Critic:\n{_issues_text(critic_issues)}\n\n"
-            f"Merged findings from the Supervisor:\n{json.dumps(ctx.state.get('findings'), indent=1)}\n\n"
+            f"Merged findings from the Supervisor:\n{_findings_text(ctx.state)}\n\n"
             f"{_ceiling_text(ctx.state)}"
             f"Evidence ledger (cite only these IDs):\n{_ledger_text(ctx.state)}\n\n{UNTRUSTED_NOTE}"
         )

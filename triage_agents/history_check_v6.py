@@ -40,7 +40,8 @@ Everything here is deterministic and reads the database read-only.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+import re
+from datetime import date, datetime, timezone
 
 from .analysis.history import PastAlertsDB
 from .analysis.logs import analyze_process_events
@@ -60,16 +61,28 @@ SHARED_SUFFIXES = frozenset({
     "blob.core.windows.net", "core.windows.net", "windows.net", "appspot.com", "herokuapp.com",
     "pages.dev", "workers.dev", "netlify.app", "vercel.app", "firebaseapp.com", "web.app",
     "ngrok.io", "ngrok-free.app", "duckdns.org", "no-ip.org", "dyndns.org",
-    "co.uk", "org.uk", "ac.uk", "com.au", "co.jp", "co.in", "com.br", "co.kr", "com.cn",
+    "azureedge.net", "cloudapp.azure.com", "trafficmanager.net", "googleapis.com", "googleusercontent.com",
+    "s3.amazonaws.com", "r2.dev", "ddns.net", "trycloudflare.com", "onrender.com", "fly.dev", "glitch.me",
+    "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.jp", "co.in", "com.br", "co.kr", "com.cn",
+    "co.nz", "co.za", "com.mx", "com.tr", "com.sg",
 })
 STATIC_REQUIRED = ("get_file_overview", "analyze_imports", "analyze_sections", "analyze_strings")
 HEAD = "History check (computed by code from the past-alert database, v6): "
+MAX_SUMMARY_CHARS = 900  # HX-1 bypasses the ledger's clip, so it is clipped here
+
+
+def _safe(text: object, limit: int = 60) -> str:
+    """Alert-supplied names (domains, IPs) inside HX-1: plain characters only, clipped. HX-1 is the
+    evidence the prompts call authoritative, so attacker text must not read as instructions there."""
+    return re.sub(r"[^A-Za-z0-9._:-]", "?", str(text))[:limit]
 
 
 def alert_time(alert: AlertBundle) -> datetime | None:
-    """The alert's latest event time: "now" for the date rules. None for file-only alerts."""
+    """The alert's latest event time: "now" for the date rules. None for file-only alerts.
+    Timestamps without a zone are taken as UTC (mixing both is valid input)."""
     times = [e.timestamp for e in alert.process_events] + [c.timestamp for c in alert.network_connections] \
         + [q.timestamp for q in alert.dns_queries]
+    times = [t if t.tzinfo else t.replace(tzinfo=timezone.utc) for t in times]
     return max(times) if times else None
 
 
@@ -110,18 +123,25 @@ def _destinations(alert: AlertBundle, pids: set[int]) -> list[tuple[str, str]]:
     return sorted(out)
 
 
-def _hashes(alert: AlertBundle) -> list[tuple[str, str]]:
-    if alert.file is None:
+def _hashes(alert: AlertBundle, hash_mismatch: bool = False) -> list[tuple[str, str]]:
+    """The file's hash as a subject: sha256 when present (an md5 match alone doesn't count then), and
+    none if the attached sample's hash differs from the alert's (the history would be someone else's)."""
+    if alert.file is None or hash_mismatch:
         return []
-    return [(k, getattr(alert.file, k)) for k in ("sha256", "md5") if getattr(alert.file, k, None)]
+    if getattr(alert.file, "sha256", None):
+        return [("sha256", alert.file.sha256)]
+    return [("md5", alert.file.md5)] if getattr(alert.file, "md5", None) else []
 
 
-def detections(alert: AlertBundle, categories: set[str]) -> list[dict]:
+def detections(alert: AlertBundle, categories: set[str], static_categories: set[str] | None = None,
+               hash_mismatch: bool = False) -> list[dict]:
     """Every suspicious behavior with its subject: {"category", "kind", "label", "subjects"}.
 
-    Network and process detections are recomputed from the alert. Suspicious categories in the
-    evidence that no recomputed detection produced came from the static tools: their subject is
-    the file's hash.
+    Network and process detections are recomputed from the alert. File behaviors are the tags on
+    the static tools' evidence (static_categories): their subject is the file's hash, even when a
+    process shows the same category. Any other suspicious tag no detection explains has no subject.
+    If static_categories is None (callers without the ledger), every leftover tag counts as a file
+    behavior.
     """
     found: list[dict] = []
 
@@ -133,17 +153,17 @@ def detections(alert: AlertBundle, categories: set[str]) -> list[dict]:
     for b in detect_beaconing(conns):
         dest = [("ip", b["dst_ip"])] + ([("domain", b["domain"].strip(".").lower())] if b.get("domain") else [])
         add(BEACON_CATEGORY.get(b["verdict"]), "network",
-            f"beaconing to {b['dst_ip']}" + (f" ({b['domain']})" if b.get("domain") else ""), dest)
+            f"beaconing to {_safe(b['dst_ip'])}" + (f" ({_safe(b['domain'])})" if b.get("domain") else ""), dest)
     if conns:
         for f in summarize_connections(conns)["flags"]:
             dest = [("ip", f["dst_ip"])] + ([("domain", f["domain"].strip(".").lower())] if f.get("domain") else [])
-            add(NETWORK_FLAG_CATEGORY.get(f["flag"]), "network", f"{f['flag'].replace('_', ' ')} to {f['dst_ip']}",
-                dest)
+            add(NETWORK_FLAG_CATEGORY.get(f["flag"]), "network",
+                f"{f['flag'].replace('_', ' ')} to {_safe(f['dst_ip'])}", dest)
     queries = [q.model_dump(mode="json") for q in alert.dns_queries]
     for q in queries:  # one query at a time, so long tunneling names keep their full parent domain
         for f in dns_anomalies([q]):
             name = q["query"].strip(".").lower()
-            add(DNS_FLAG_CATEGORY.get(f["flag"]), "network", f"{f['flag'].replace('_', ' ')} {name[:60]}",
+            add(DNS_FLAG_CATEGORY.get(f["flag"]), "network", f"{f['flag'].replace('_', ' ')} {_safe(name)}",
                 [("domain", name)])
     for f in dns_anomalies(queries):
         if f["flag"] == "nxdomain_burst":
@@ -153,14 +173,18 @@ def detections(alert: AlertBundle, categories: set[str]) -> list[dict]:
     if alert.process_events:
         events = [e.model_dump(mode="json") for e in alert.process_events]
         for f in analyze_process_events(events)["findings"]:
-            subjects = _destinations(alert, _descendants(alert, f["pid"])) + _hashes(alert)
+            subjects = _destinations(alert, _descendants(alert, f["pid"])) + _hashes(alert, hash_mismatch)
             if alert.host:
                 subjects.append(("host", alert.host.strip().upper()))
             add(RULE_CATEGORY.get(f["rule_id"]), "process", f"{f['rule_id'].replace('_', ' ')} (pid {f['pid']})",
                 subjects)
     seen = {d["category"] for d in found}
-    for category in sorted((set(categories) - CONTEXT_CATEGORIES) & SUSPICIOUS - seen):
-        add(category, "file", f"{category.replace('_', ' ')} in the file", _hashes(alert))
+    suspicious = (set(categories) - CONTEXT_CATEGORIES) & SUSPICIOUS
+    static = suspicious - seen if static_categories is None else set(static_categories) & SUSPICIOUS
+    for category in sorted(static):
+        add(category, "file", f"{category.replace('_', ' ')} in the file", _hashes(alert, hash_mismatch))
+    for category in sorted(suspicious - seen - static):
+        add(category, "evidence", f"{category.replace('_', ' ')} (seen in the evidence)", [])
     return found
 
 
@@ -179,7 +203,8 @@ def _past(row: dict) -> str:
 
 
 def history_ruling_v6(alert: AlertBundle, categories: set[str], ledger_tools: set[str] | None = None,
-                      db: PastAlertsDB | None = None) -> dict:
+                      db: PastAlertsDB | None = None, *, static_categories: set[str] | None = None,
+                      hash_mismatch: bool = False) -> dict:
     """Decide whether one past alert sets this alert's severity (rules in the module docstring).
 
     Returns {"severity": level or None, "summary": text for HX-1, "detections": [...],
@@ -187,11 +212,11 @@ def history_ruling_v6(alert: AlertBundle, categories: set[str], ledger_tools: se
     """
     db = db or default_db()
     now = alert_time(alert)
-    found = detections(alert, categories)
+    found = detections(alert, categories, static_categories, hash_mismatch)
     base = {"detections": found, "unexplained": [], "explainer": None, "veto": None, "severity": None}
 
     def result(text, **extra):
-        return {**base, **extra, "summary": HEAD + text}
+        return {**base, **extra, "summary": (HEAD + text)[:MAX_SUMMARY_CHARS]}
 
     if not found:
         return result("the tools found no suspicious behavior for history to explain. History does not change "
@@ -206,9 +231,20 @@ def history_ruling_v6(alert: AlertBundle, categories: set[str], ledger_tools: se
             for v in values:
                 for row in _rows(db, kind, v):
                     if row["verdict"] == "true_positive":
-                        veto = f"{_past(row)} shares {kind} {v}"
+                        veto = f"{_past(row)} shares {kind} {_safe(v)}"
                         return result(f"past alert {veto} with this alert. A past confirmed incident raises "
                                       "confidence, not severity; history does not lower the severity.", veto=veto)
+
+    # Rule 4, host part: a confirmed incident on this host that showed any of these behaviors blocks
+    # lowering, whatever the detection kind and whatever its date.
+    shown_here = {d["category"] for d in found}
+    for row in _rows(db, "host", alert.host.strip().upper()) if alert.host and alert.host.strip() else []:
+        if row["verdict"] == "true_positive":
+            same = sorted(c for c in shown_here if _shows(db, row["alert_id"], c))
+            if same:
+                veto = f"{_past(row)} on the same host showed {', '.join(c.replace('_', ' ') for c in same)}"
+                return result(f"past alert {veto}. A past confirmed incident raises confidence, not severity; "
+                              "history does not lower the severity.", veto=veto)
 
     explainers: list[dict[str, dict]] = []
     unexplained = []
@@ -222,22 +258,21 @@ def history_ruling_v6(alert: AlertBundle, categories: set[str], ledger_tools: se
             for v in values:
                 for row in _rows(db, kind, v):
                     closed = _closed(row)
-                    if not _shows(db, row["alert_id"], d["category"]):
+                    if row["verdict"] == "true_positive" or not _shows(db, row["alert_id"], d["category"]):
+                        continue  # confirmed incidents were handled above, before any date rule
+                    if closed is None:
+                        skipped.setdefault(row["alert_id"], "no readable close date")
                         continue
-                    if now is not None and (closed is None or closed > now.date()):
+                    if now is not None and closed > now.date():
                         skipped.setdefault(row["alert_id"], "closed after this alert")
                         continue  # not history yet
-                    if row["verdict"] == "true_positive":  # only reachable via host: same behavior here
-                        veto = f"{_past(row)} on the same host showed {d['category'].replace('_', ' ')}"
-                        return result(f"past alert {veto}. A past confirmed incident raises confidence, not "
-                                      "severity; history does not lower the severity.", veto=veto)
                     if kind == "host" and row["verdict"] != "benign_true_positive":
                         skipped.setdefault(row["alert_id"], "a false alarm matched by host only")
                         continue  # host-only: authorized activity only
                     if kind == "host" and (now.date() - closed).days > HOST_WINDOW_DAYS:
                         skipped.setdefault(row["alert_id"], f"host authorization older than {HOST_WINDOW_DAYS} days")
                         continue  # host-only: recent authorization only
-                    via = f"host {v} (closed {closed})" if kind == "host" else f"{kind} {v}"
+                    via = f"host {_safe(v)} (closed {closed})" if kind == "host" else f"{kind} {_safe(v)}"
                     ok.setdefault(row["alert_id"], {**row, "via": []})["via"].append(via)
         d["explained_by"] = sorted(ok)
         explainers.append(ok)
