@@ -76,8 +76,28 @@ use exactly that level and cite HX-1. If it says history does not lower severity
 from the behavior evidence only, even if other evidence mentions past authorized activity or false
 positives (for example a match on a file name alone)."""
 
+# v6 keeps the enforcement path of v5 but ties history to the behavior it explains
+# (history_check_v6.py). Its policy text drops the two history clauses from the low and
+# informational lines: on held-out set 4 the v5 Critic quoted "matches a past AUTHORIZED exercise"
+# to argue for low on a file-name-only match, against HX-1. Code now owns that rule alone.
+SEVERITY_POLICY_V6 = SEVERITY_POLICY_V2.replace(
+    """- low: weak signals only, such as an unsigned file, dynamic API resolution, or indicator-like strings;
+  or activity that matches a past AUTHORIZED exercise or admin task (benign_true_positive) for the
+  same behavior: still recommend confirming that the authorization is current.
+- informational: benign activity: a past false_positive for the same behavior, or a signed system
+  file, with no strong new evidence.""",
+    """- low: weak signals only, such as an unsigned file, dynamic API resolution, or indicator-like strings.
+- informational: benign activity, such as a signed system file, with no strong new evidence.""")
+assert SEVERITY_POLICY_V6 != SEVERITY_POLICY_V2
+HISTORY_IN_CODE_V6 = """
+Past alerts are checked by code, not by you. The HX-1 evidence is that check, computed from the
+past-alert database. It alone decides whether history changes severity. If it names a level, use
+exactly that level, cite HX-1, and for authorized activity recommend confirming that the
+authorization is still current. If it says history does not change or lower the severity, judge the
+level from the behavior evidence only. A past confirmed incident raises confidence, not severity."""
 
-POLICY_VERSIONS = {"v1", "v2", "v3", "v4", "v5"}
+
+POLICY_VERSIONS = {"v1", "v2", "v3", "v4", "v5", "v6"}
 DEFAULT_POLICY = "v3"  # chosen 2026-12-03 from the fresh-set comparison (results/v2/README.md)
 
 
@@ -94,14 +114,20 @@ def policy_version() -> str:
       against v3 on held-out set 3: rejected (results/v2/README.md).
     - v5: v3 plus a history check in code (history_check.py): code decides whether a past
       authorized or false-positive alert covers this alert's behavior, and the checker and
-      finalize enforce the level. No round memory. Measured against v3 on held-out set 4.
+      finalize enforce the level. No round memory. Measured against v3 on held-out set 4: passed,
+      but not adopted (a pre-run audit showed the rules can be gamed).
+    - v6: v5's enforcement with history tied to the behavior it explains (history_check_v6.py):
+      per-detection subjects, confirmed-incident veto, recent authorized host history only, one
+      past alert must explain everything; history clauses removed from the policy text and
+      history evidence hidden from the writer and Critic; a soft checker backstop when HX-1 makes
+      no ruling. Measured against v3 on held-out set 5.
     """
     value = os.environ.get("TRIAGE_SEVERITY_POLICY", DEFAULT_POLICY).strip().lower()
     return value if value in POLICY_VERSIONS else DEFAULT_POLICY
 
 
 def enforces_ceiling(version: str | None = None) -> bool:
-    return (version or policy_version()) in {"v2", "v3", "v4", "v5"}
+    return (version or policy_version()) in {"v2", "v3", "v4", "v5", "v6"}
 
 
 def shows_ceiling(version: str | None = None) -> bool:
@@ -114,8 +140,14 @@ def has_round_memory(version: str | None = None) -> bool:
 
 
 def decides_history_in_code(version: str | None = None) -> bool:
-    """v5: code (history_check.py), not the model, decides whether past alerts change severity."""
-    return (version or policy_version()) == "v5"
+    """v5 and v6: code, not the model, decides whether past alerts change severity."""
+    return (version or policy_version()) in {"v5", "v6"}
+
+
+def binds_history(version: str | None = None) -> bool:
+    """v6: history explains a behavior only through that behavior's own subject (history_check_v6.py);
+    the writer and Critic see HX-1 but not the raw history evidence; soft checker backstop."""
+    return (version or policy_version()) == "v6"
 
 
 # ---------------------------------------------------------------- detections -> categories

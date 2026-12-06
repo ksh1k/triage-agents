@@ -1,0 +1,366 @@
+{
+ "alert_id": "HOLD4-01",
+ "model": "gemini-3.5-flash-lite",
+ "error": null,
+ "severity_policy": "v6",
+ "severity_ceiling": {
+  "level": "high",
+  "reason": "strongest behavior: c2_beacon; no impact or hands-on activity shown"
+ },
+ "policy_clamped": false,
+ "report": {
+  "alert_id": "HOLD4-01",
+  "severity": "high",
+  "summary": "Alert HOLD4-01 on host WS-RT-12 shows command-and-control beaconing via HTTPS. A per-user program (opsync.exe, PID 6100) running from a user-writable folder (C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\) made 11 regular external network connections to sync.rt-c2lab.example (198.51.100.212:443) with an interval coefficient of variation of 0.028. The past-alert history check (HX-1) indicates no past alert for this destination and file combination, so history does not lower the severity.",
+  "claims": [
+   {
+    "text": "Alert HOLD4-01 on host WS-RT-12 was reported by NDR with regular HTTPS connections from a program in the user profile.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The process opsync.exe (PID 6100) was started by explorer.exe under user CORP\\redteam-op5 from C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "opsync.exe established 11 regular external network connections to sync.rt-c2lab.example (198.51.100.212:443) with an interval CV of 0.028.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The history check HX-1 reports no past alert about the same destination and file hash or recent authorized host showing beaconing to 198.51.100.212, meaning history does not lower the severity.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-RT-12 from the network to contain potential command-and-control activity.",
+   "Collect the binary opsync.exe from C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\ for forensic analysis.",
+   "Hunt for process executions of opsync.exe across other endpoints in the environment.",
+   "Review network boundary logs for any additional outbound connections to 198.51.100.212.",
+   "Tune detection rules around user-profile binary execution combined with periodic external connections."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-RT-12: 'Per-user program connects out at a fixed interval'. Description: 'Regular HTTPS connections from a program in the user profile.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD4-01 on host WS-RT-12: 2 process events, 11 network connections, 1 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:10:06.297491+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\opsync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\redteam-op5; command line 'C:\\\\Users\\\\redteam-op5\\\\AppData\\\\Local\\\\Programs\\\\opsync\\\\opsync.exe'; 11 connections to 198.51.100.212:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "11 connections to 1 external destination(s): 198.51.100.212:443 (sync.rt-c2lab.example) x11 from pid [6100]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 11 connections to 198.51.100.212:443 (sync.rt-c2lab.example) every 59.63 s on average, interval CV 0.028, bytes-sent CV 0.196",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: beaconing to 198.51.100.212 (sync.rt-c2lab.example). That is new evidence, so history does not lower the severity. A matching file name alone never counts.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "report_without_critic": {
+  "alert_id": "HOLD4-01",
+  "severity": "high",
+  "summary": "Alert HOLD4-01 on host WS-RT-12 shows command-and-control beaconing via HTTPS. A per-user program (opsync.exe, PID 6100) running from a user-writable folder (C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\) made 11 regular external network connections to sync.rt-c2lab.example (198.51.100.212:443) with an interval coefficient of variation of 0.028. The past-alert history check (HX-1) indicates no past alert for this destination and file combination, so history does not lower the severity.",
+  "claims": [
+   {
+    "text": "Alert HOLD4-01 on host WS-RT-12 was reported by NDR with regular HTTPS connections from a program in the user profile.",
+    "evidence_ids": [
+     "AL-1",
+     "LN-1"
+    ]
+   },
+   {
+    "text": "The process opsync.exe (PID 6100) was started by explorer.exe under user CORP\\redteam-op5 from C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\.",
+    "evidence_ids": [
+     "LN-2",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "opsync.exe established 11 regular external network connections to sync.rt-c2lab.example (198.51.100.212:443) with an interval CV of 0.028.",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6"
+    ]
+   },
+   {
+    "text": "The history check HX-1 reports no past alert about the same destination and file hash or recent authorized host showing beaconing to 198.51.100.212, meaning history does not lower the severity.",
+    "evidence_ids": [
+     "HX-1"
+    ]
+   }
+  ],
+  "techniques": [
+   {
+    "technique_id": "T1071.001",
+    "name": "Web Protocols",
+    "tactic": "command-and-control",
+    "evidence_ids": [
+     "LN-3",
+     "LN-4",
+     "LN-6",
+     "TI-1"
+    ],
+    "confidence": "high"
+   }
+  ],
+  "confidence": "high",
+  "recommended_next_steps": [
+   "Isolate host WS-RT-12 from the network to contain potential command-and-control activity.",
+   "Collect the binary opsync.exe from C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\ for forensic analysis.",
+   "Hunt for process executions of opsync.exe across other endpoints in the environment.",
+   "Review network boundary logs for any additional outbound connections to 198.51.100.212.",
+   "Tune detection rules around user-profile binary execution combined with periodic external connections."
+  ],
+  "evidence": [
+   {
+    "id": "AL-1",
+    "source_agent": "alert_intake",
+    "tool": "intake",
+    "summary": "Reported by NDR on host WS-RT-12: 'Per-user program connects out at a fixed interval'. Description: 'Regular HTTPS connections from a program in the user profile.'",
+    "tags": []
+   },
+   {
+    "id": "LN-1",
+    "source_agent": "log_network_analyst",
+    "tool": "get_activity_overview",
+    "summary": "Alert HOLD4-01 on host WS-RT-12: 2 process events, 11 network connections, 1 DNS queries between 2026-11-10T14:00:00+00:00 and 2026-11-10T14:10:06.297491+00:00",
+    "tags": []
+   },
+   {
+    "id": "LN-2",
+    "source_agent": "log_network_analyst",
+    "tool": "analyze_process_tree",
+    "summary": "Process tree of 2 processes shows no suspicious parent-child pairs or command lines",
+    "tags": []
+   },
+   {
+    "id": "LN-6",
+    "source_agent": "log_network_analyst",
+    "tool": "lookup_process",
+    "summary": "pid 6100 C:\\Users\\redteam-op5\\AppData\\Local\\Programs\\opsync\\opsync.exe started by C:\\Windows\\explorer.exe (pid 2000) as user CORP\\redteam-op5; command line 'C:\\\\Users\\\\redteam-op5\\\\AppData\\\\Local\\\\Programs\\\\opsync\\\\opsync.exe'; 11 connections to 198.51.100.212:443",
+    "tags": []
+   },
+   {
+    "id": "LN-3",
+    "source_agent": "log_network_analyst",
+    "tool": "summarize_network",
+    "summary": "11 connections to 1 external destination(s): 198.51.100.212:443 (sync.rt-c2lab.example) x11 from pid [6100]",
+    "tags": []
+   },
+   {
+    "id": "LN-4",
+    "source_agent": "log_network_analyst",
+    "tool": "check_beaconing",
+    "summary": "likely_beacon: 11 connections to 198.51.100.212:443 (sync.rt-c2lab.example) every 59.63 s on average, interval CV 0.028, bytes-sent CV 0.196",
+    "tags": [
+     "c2_beacon"
+    ]
+   },
+   {
+    "id": "HX-1",
+    "source_agent": "history_check",
+    "tool": "history_check",
+    "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: beaconing to 198.51.100.212 (sync.rt-c2lab.example). That is new evidence, so history does not lower the severity. A matching file name alone never counts.",
+    "tags": []
+   },
+   {
+    "id": "TI-1",
+    "source_agent": "threat_intel_analyst",
+    "tool": "get_technique",
+    "summary": "ATT&CK v20.1 confirms T1071.001 'Web Protocols' (tactics: command-and-control)",
+    "tags": []
+   }
+  ],
+  "revision_rounds": 0,
+  "policy_notes": []
+ },
+ "check_issues_v0": [],
+ "final_issues": [],
+ "review_log": [
+  {
+   "round": 0,
+   "critic_verdict": "approve",
+   "critic_issues": 0,
+   "check_issues": 0
+  }
+ ],
+ "delegations": [
+  {
+   "agent": "static_analyst",
+   "called": false,
+   "brief": "Static analysis of file (skipped; no file provided)."
+  },
+  {
+   "agent": "log_network_analyst",
+   "called": true,
+   "brief": "Investigate process events, command lines, network connections, and beaconing for host WS-RT-12 mentioned in alert HOLD4-01."
+  },
+  {
+   "agent": "threat_intel_analyst",
+   "called": true,
+   "brief": "Map findings to MITRE ATT&CK techniques and check past-alert history."
+  }
+ ],
+ "draft_severities": [
+  "high"
+ ],
+ "critic_history": [
+  {
+   "round": 0,
+   "severity": "high",
+   "verdict": "approve",
+   "issues": []
+  }
+ ],
+ "history_ruling": {
+  "detections": [
+   {
+    "category": "c2_beacon",
+    "kind": "network",
+    "label": "beaconing to 198.51.100.212 (sync.rt-c2lab.example)",
+    "subjects": [
+     [
+      "domain",
+      "sync.rt-c2lab.example"
+     ],
+     [
+      "ip",
+      "198.51.100.212"
+     ]
+    ],
+    "explained_by": []
+   }
+  ],
+  "unexplained": [
+   "beaconing to 198.51.100.212 (sync.rt-c2lab.example)"
+  ],
+  "explainer": null,
+  "veto": null,
+  "severity": null,
+  "summary": "History check (computed by code from the past-alert database, v6): no past alert about the same destination, file hash or (recent, authorized) host showed this behavior: beaconing to 198.51.100.212 (sync.rt-c2lab.example). That is new evidence, so history does not lower the severity. A matching file name alone never counts."
+ },
+ "ledger_ids": [
+  "AL-1",
+  "HX-1",
+  "LN-1",
+  "LN-2",
+  "LN-3",
+  "LN-4",
+  "LN-5",
+  "LN-6",
+  "TI-1",
+  "TI-2",
+  "TI-3",
+  "TI-4",
+  "TI-5"
+ ],
+ "totals": {
+  "model_calls": 11,
+  "api_calls": 2,
+  "cached_calls": 9,
+  "tool_calls": 22,
+  "input_tokens": 30040,
+  "output_tokens": 3222,
+  "thinking_tokens": 0,
+  "total_tokens": 33262,
+  "estimated_cost_usd": 0.017067,
+  "wall_time_s": 6.854,
+  "rate_limit_wait_s": 0,
+  "errors": 0,
+  "agents": [
+   "intake",
+   "supervisor",
+   "log_network_analyst",
+   "threat_intel_analyst",
+   "check_findings",
+   "report_writer",
+   "check_report",
+   "critic",
+   "route_after_critic",
+   "finalize"
+  ]
+ },
+ "cost": {
+  "reflection_calls": 1,
+  "reflection_tokens": 2068,
+  "calls_by_agent": {
+   "supervisor": 3,
+   "log_network_analyst": 3,
+   "threat_intel_analyst": 3,
+   "report_writer": 1,
+   "critic": 1
+  }
+ }
+}

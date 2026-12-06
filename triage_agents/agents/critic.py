@@ -17,7 +17,8 @@ from google.adk.models.base_llm import BaseLlm
 
 from ..models import make_model
 from ..schemas import Critique
-from ..severity_policy import HISTORY_IN_CODE, SEVERITY_POLICY_V2, SEVERITY_PRECEDENCE, policy_version
+from ..severity_policy import (HISTORY_IN_CODE, HISTORY_IN_CODE_V6, SEVERITY_POLICY_V2, SEVERITY_POLICY_V6,
+                               SEVERITY_PRECEDENCE, policy_version)
 from .rubric import SEVERITY_RUBRIC
 
 AGENT_NAME = "critic"
@@ -76,6 +77,11 @@ INSTRUCTION_V4 = INSTRUCTION_V3.replace(
 # this behavior and records it as HX-1; the Critic checks the draft against it. No round memory.
 INSTRUCTION_V5 = INSTRUCTION_V3 + HISTORY_IN_CODE
 
+# v6: the v3 instruction with the history clauses removed from the policy text, plus the v6 HX-1
+# paragraph. The raw history evidence is also hidden from this agent (pipeline.py).
+assert INSTRUCTION_V3.endswith(SEVERITY_POLICY_V2)
+INSTRUCTION_V6 = INSTRUCTION_V3[:-len(SEVERITY_POLICY_V2)] + SEVERITY_POLICY_V6 + HISTORY_IN_CODE_V6
+
 
 def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = None) -> Agent:
     policy = policy or policy_version()
@@ -84,7 +90,7 @@ def build_critic(model: str | BaseLlm | None = None, *, policy: str | None = Non
         model=make_model(model),
         description="Reviews a draft report against the evidence and rubric; approves or requests revision.",
         instruction={"v2": INSTRUCTION_V2, "v3": INSTRUCTION_V3, "v4": INSTRUCTION_V4,
-                     "v5": INSTRUCTION_V5}.get(policy, INSTRUCTION_V1),
+                     "v5": INSTRUCTION_V5, "v6": INSTRUCTION_V6}.get(policy, INSTRUCTION_V1),
         output_schema=Critique,
         output_key=OUTPUT_KEY,
     )

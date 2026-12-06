@@ -58,7 +58,8 @@ BENIGN_HISTORY = {"past_authorized_activity", "past_false_positive"}
 def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
                 alert_id: str | None = None, merged: dict | None = None,
                 ceiling: tuple[str, str] | None = None, categories: set[str] | None = None,
-                history: dict | None = None) -> list[dict]:
+                history: dict | None = None,
+                backstop: bool = False) -> list[dict]:
     """Return a list of {"kind", "detail"} problems with the draft (empty list = passes).
 
     `ceiling` = (highest allowed severity, reason) from the severity policy, if enforced.
@@ -131,6 +132,15 @@ def find_issues(draft: dict | ReportDraft | None, ledger_ids: set[str], *,
         benign_history = bool(history.get("severity"))
         if (issue := history_issue(d.severity, history)) is not None:
             issues.append(issue)
+    if (backstop and history is not None and not history.get("severity") and ceiling
+            and SEVERITY_ORDER.index(ceiling[0]) >= SEVERITY_ORDER.index("high") and sev <= SEVERITY_ORDER.index("low")):
+        # v6 soft backstop: with no history ruling, a low level on evidence the code rates high or
+        # critical needs a reason. Keyed on the code ceiling, not on the model calling a finding
+        # "strong". It asks for a revision; nothing is forced.
+        issues.append(_issue("severity_mismatch",
+                             f"Severity is {d.severity}, but the tools' evidence supports up to {ceiling[0]} "
+                             f"({ceiling[1]}) and the history check (HX-1) does not lower it. Raise the "
+                             "severity, or explain from the behavior evidence why it is benign."))
     if strongest == "strong" and sev <= SEVERITY_ORDER.index("low") and ceiling_allows_more and not benign_history:
         issues.append(_issue("severity_mismatch", f"Severity is {d.severity} although a specialist reported a "
                                                   "strong signal; explain why or raise it."))

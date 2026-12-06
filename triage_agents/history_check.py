@@ -100,7 +100,7 @@ def history_ruling(alert: AlertBundle, categories: set[str], db: PastAlertsDB | 
             vias = candidates.setdefault(row["alert_id"], {**row, "via": []})["via"]
             if via not in vias:
                 vias.append(via)
-    for row in db.host_history(alert.host)["alerts"]:
+    for row in (db.host_history(alert.host)["alerts"] if alert.host else []):
         candidates.setdefault(row["alert_id"], {**row, "via": []})["via"].append(f"host {alert.host}")
 
     matches = []

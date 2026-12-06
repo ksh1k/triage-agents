@@ -31,9 +31,11 @@ from .agents.supervisor import build_supervisor
 from .analysis.evidence import EvidenceLedger
 from .config import MAX_REVISION_ROUNDS
 from .history_check import history_ruling
+from .history_check_v6 import history_ruling_v6
 from .report_check import cited_ids, find_issues
 from .severity_policy import (
     categories_from_evidence,
+    binds_history,
     decides_history_in_code,
     enforces_ceiling,
     exceeds,
@@ -60,8 +62,23 @@ def _content_text(node_input: Any) -> str:
     return node_input if isinstance(node_input, str) else ""
 
 
+# v6: the writer and Critic don't see the raw past-alert lookups, only the code's ruling (HX-1). On
+# held-out set 4 the v5 Critic argued from a file-name match in this evidence against HX-1.
+HISTORY_TOOLS = {"check_indicator_history", "check_host_history", "check_technique_history"}
+
+
 def _ledger_text(state) -> str:
-    return "\n".join(f"- {e['id']}: {e['summary']}" for e in EvidenceLedger(state).all()) or "(empty)"
+    """The evidence ledger as lines for the writer and Critic (v6: without raw history lookups)."""
+    hidden = HISTORY_TOOLS if binds_history() else set()
+    return "\n".join(f"- {e['id']}: {e['summary']}" for e in EvidenceLedger(state).all()
+                     if e.get("tool") not in hidden) or "(empty)"
+
+
+def _findings_text(findings) -> str:
+    """The Supervisor's merged findings for the writer (v6: the history list is replaced by a pointer to HX-1)."""
+    if binds_history() and isinstance(findings, dict) and findings.get("history"):
+        findings = {**findings, "history": ["Past-alert history is decided by the code history check: see HX-1."]}
+    return json.dumps(findings, indent=1)
 
 
 def _alert(state) -> AlertBundle:
@@ -145,16 +162,20 @@ def check_findings(ctx: Context, node_input: Any):
     updates: dict[str, Any] = {"supervisor_attempts": attempts}
     ledger_text = _ledger_text(ctx.state)
     if decides_history_in_code():
-        # v5: code decides whether past alerts explain this behavior, once, after the specialists ran.
+        # v5/v6: code decides whether past alerts explain this behavior, once, after the specialists ran.
         # Recorded as HX-1 so the report can cite it; the checker and finalize enforce it.
-        ruling = history_ruling(_alert(ctx.state), _categories(ctx.state) or set())
+        if binds_history():
+            tools = {e.get("tool") for e in EvidenceLedger(ctx.state).all()}
+            ruling = history_ruling_v6(_alert(ctx.state), _categories(ctx.state) or set(), tools)
+        else:
+            ruling = history_ruling(_alert(ctx.state), _categories(ctx.state) or set())
         updates["history_ruling"] = ruling
         updates["evidence_HX"] = [{"id": "HX-1", "source_agent": "history_check", "tool": "history_check",
                                    "summary": ruling["summary"]}]
         ledger_text += f"\n- HX-1: {ruling['summary']}"
     request = (
         f"Write the triage report for alert {_alert(ctx.state).alert_id}.\n\n"
-        f"Merged findings from the Supervisor:\n{json.dumps(findings, indent=1)}\n\n"
+        f"Merged findings from the Supervisor:\n{_findings_text(findings)}\n\n"
         f"{_ceiling_text(ctx.state)}"
         f"Evidence ledger (cite only these IDs):\n{ledger_text}\n\n{UNTRUSTED_NOTE}"
     )
@@ -168,7 +189,7 @@ def check_report(ctx: Context, node_input: Any):
     ceiling = _ceiling(ctx.state)
     issues = find_issues(draft, ledger_ids, alert_id=_alert(ctx.state).alert_id,
                          merged=ctx.state.get("findings"), ceiling=ceiling, categories=_categories(ctx.state),
-                         history=_history(ctx.state))
+                         history=_history(ctx.state), backstop=binds_history())
     # Severity of every draft, in order: shows flip-flops (e.g. high -> low -> high) in the eval.
     severities = [*(ctx.state.get("draft_severities") or []), (draft or {}).get("severity")]
     updates: dict[str, Any] = {"check_issues": issues, "draft_severities": severities}
@@ -246,10 +267,11 @@ def finalize(ctx: Context, node_input: Any):
     alert_id = _alert(state).alert_id
     ceiling = _ceiling(state)
     final_issues = find_issues(state.get("draft"), ledger_ids, alert_id=alert_id, merged=state.get("findings"),
-                               ceiling=ceiling, categories=_categories(state), history=_history(state))
+                               ceiling=ceiling, categories=_categories(state), history=_history(state),
+                               backstop=binds_history())
     ruling = _history(state)
     if ruling and ruling.get("severity") and report["severity"] != ruling["severity"]:
-        # v5, after the revision rounds: the code history check sets the level, visibly.
+        # v5/v6, after the revision rounds: the code history check sets the level, visibly.
         report["policy_notes"] = [f"Severity changed from {report['severity']} to {ruling['severity']} by the "
                                   "history check (HX-1): past alerts explain every suspicious behavior here."]
         report["severity"] = ruling["severity"]

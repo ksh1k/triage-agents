@@ -1,0 +1,72 @@
+   0.157s  [NODE] intake done
+   0.213s  > supervisor started
+   0.402s      [LLM 1] from cache, in 1,944 / out 158 tokens
+                  action:  record_plan("{\"plan\": \"1. Call log_network_analyst to investigate process trees, command lines, connections, and beaconing behavior for WS-RT-12. Skip static_analyst sin...)
+                  action:  log_network_analyst({"request": "Investigate process events, command lines, network connections, and beaconing for host WS-RT-12 mentioned in alert HOLD4-01 (Per-user program conne...)
+   0.404s      [TOOL] record_plan: success (0.0s)
+   0.454s      > log_network_analyst started
+   0.486s          [LLM 2] from cache, in 1,557 / out 120 tokens
+                      plan:    1. Get activity overview and analyze process tree, network, beaconing, and DNS. 2. Inspect suspicious processes or network connections using lookup_process if needed. 3. Formulate structured findings and call set_model_response.
+                      action:  get_activity_overview({})
+                      action:  analyze_process_tree({})
+                      action:  summarize_network({})
+                      action:  check_beaconing({})
+                      action:  analyze_dns({})
+   0.488s          [TOOL] record_plan: success (0.0s)
+   0.489s          [TOOL] get_activity_overview: success -> evidence LN-1 (0.001s)
+   0.491s          [TOOL] analyze_process_tree: success -> evidence LN-2 (0.002s)
+   0.493s          [TOOL] summarize_network: success -> evidence LN-3 (0.001s)
+   0.495s          [TOOL] check_beaconing: success -> evidence LN-4 (0.001s)
+   0.496s          [TOOL] analyze_dns: success -> evidence LN-5 (0.001s)
+   0.515s          [LLM 3] from cache, in 2,400 / out 17 tokens
+                      action:  lookup_process({"pid": 6100})
+   0.518s          [TOOL] lookup_process: success -> evidence LN-6 (0.001s)
+   0.536s          [LLM 4] from cache, in 2,613 / out 403 tokens
+                      action:  set_model_response("{\"gaps\": [\"Process binary analysis (hash / signature) and memory contents are not available in network/process event logs.\"], \"findings\": [{\"description...)
+   0.538s          [TOOL] set_model_response: returned findings (0.001s)
+   0.540s      < log_network_analyst finished
+   0.540s      [TOOL] log_network_analyst: returned findings (0.133s)
+   0.563s      [LLM 5] from cache, in 3,015 / out 76 tokens
+                  action:  threat_intel_analyst({"request": "Map findings from log_network_analyst (per-user program opsync.exe in AppData connecting out at fixed interval / beaconing to sync.rt-c2lab.example...)
+   0.611s      > threat_intel_analyst started
+   0.651s          [LLM 6] from cache, in 2,218 / out 86 tokens
+                      plan:    1. Get specialist findings and alert indicators. 2. Check technique validity for any hints and check indicator/host history for HOLD4-01 and indicators. 3. Submit final assessment via set_model_response.
+                      action:  get_specialist_findings({})
+                      action:  get_alert_indicators({})
+   0.653s          [TOOL] record_plan: success (0.0s)
+   0.654s          [TOOL] get_specialist_findings: success (0.0s)
+   0.655s          [TOOL] get_alert_indicators: success (0.001s)
+   0.676s          [LLM 7] from cache, in 3,323 / out 177 tokens
+                      action:  get_technique({"technique_id": "T1071.001"})
+                      action:  get_technique({"technique_id": "T1564"})
+                      action:  check_indicator_history({"value": "sync.rt-c2lab.example", "indicator_type": "domain"})
+                      action:  check_indicator_history({"indicator_type": "ip", "value": "198.51.100.212"})
+                      action:  check_indicator_history({"value": "opsync.exe", "indicator_type": "filename"})
+                      action:  check_host_history({"host": "WS-RT-12"})
+   0.751s          [TOOL] get_technique: success -> evidence TI-1 (0.073s)
+   0.752s          [TOOL] get_technique: success -> evidence TI-2 (0.0s)
+   0.756s          [TOOL] check_indicator_history: success -> evidence TI-3 (0.003s)
+   0.757s          [TOOL] check_indicator_history: success -> evidence TI-4 (0.001s)
+   0.758s          [TOOL] check_indicator_history: success (0.001s)
+   0.760s          [TOOL] check_host_history: success -> evidence TI-5 (0.001s)
+   0.784s          [LLM 8] from cache, in 4,326 / out 589 tokens
+                      action:  set_model_response("{\"techniques\": [{\"name\": \"Web Protocols\", \"technique_id\": \"T1071.001\", \"tactic\": \"command-and-control\", \"confidence\": \"high\", \"evidence_ids\...)
+   0.788s          [TOOL] set_model_response: returned findings (0.001s)
+   0.790s      < threat_intel_analyst finished
+   0.791s      [TOOL] threat_intel_analyst: returned findings (0.226s)
+   0.813s      [LLM 9] from cache, in 4,458 / out 821 tokens
+                  action:  set_model_response("{\"key_findings\": [{\"description\": \"A per-user program (opsync.exe, PID 6100) running from C:\\\\Users\\\\redteam-op5\\\\AppData\\\\Local\\\\Programs\\\\op...)
+   0.815s      [TOOL] set_model_response: None (0.0s)
+   0.817s  < supervisor finished
+   0.871s  [ROUTE] check_findings -> OK
+   0.920s  > report_writer started
+   4.619s      [LLM 10] 3.695s, in 2,129 / out 764 tokens
+                  text:    { "alert_id": "HOLD4-01", "severity": "high", "summary": "Alert HOLD4-01 on host WS-RT-12 shows command-and-control beaconing via HTTPS. A per-user program (opsync.exe, PID 6100) running from a user-writable folder (C:\\...
+   4.621s  < report_writer finished
+   4.678s  [CHECK] check_report: 0 issue(s)
+   4.728s  > critic started
+   6.749s      [LLM 11] 2.018s, in 2,057 / out 11 tokens
+                  text:    { "verdict": "approve" }
+   6.751s  < critic finished
+   6.803s  [ROUTE] route_after_critic -> FINAL
+   6.854s  [NODE] finalize done

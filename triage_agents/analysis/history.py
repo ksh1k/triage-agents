@@ -9,6 +9,7 @@ builder below.
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import sqlite3
 from pathlib import Path
@@ -49,9 +50,18 @@ CREATE INDEX idx_host_lookup ON alerts(host);
 
 
 def normalize_indicator(kind: str, value: str) -> str:
-    """Hashes, domains and file names compare case-insensitively; IPs as given."""
+    """Hashes, domains and file names compare case-insensitively. IPs compare by address, so
+    2001:DB8::5 and 2001:db8:0:0:0:0:0:5 match (IPv4 strings are unchanged)."""
     value = value.strip()
-    return value if kind == "ip" else value.lower().rstrip(".")
+    if kind != "ip":
+        return value.lower().rstrip(".")
+    try:
+        ip = ipaddress.ip_address(value)
+    except ValueError:
+        return value
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return ip.compressed
 
 
 def build_db(seed_path: Path = SEED_PATH, db_path: Path = DB_PATH) -> Path:
@@ -94,8 +104,9 @@ class PastAlertsDB:
     def _rows(self, sql: str, params: tuple) -> list[dict]:
         return [dict(r) for r in self._conn.execute(sql, params).fetchall()]
 
-    def lookup_indicator(self, kind: str, value: str) -> dict:
-        """Past alerts that contained this exact indicator (hash, IP, domain, or file name)."""
+    def lookup_indicator(self, kind: str, value: str, limit: int | None = MAX_ROWS) -> dict:
+        """Past alerts that contained this exact indicator (hash, IP, domain, or file name).
+        limit=None returns every match (the code history check must not miss an old incident)."""
         if kind not in INDICATOR_TYPES:
             return {"status": "error", "error_message": f"type must be one of {list(INDICATOR_TYPES)}"}
         rows = self._rows(
@@ -103,7 +114,7 @@ class PastAlertsDB:
                FROM indicators i JOIN alerts a USING (alert_id)
                WHERE i.type = ? AND i.value = ?
                ORDER BY a.closed_at DESC LIMIT ?""",
-            (kind, normalize_indicator(kind, value), MAX_ROWS))
+            (kind, normalize_indicator(kind, value), -1 if limit is None else limit))
         return {"status": "success", "type": kind, "value": value, "match_count": len(rows), "matches": rows}
 
     def technique_history(self, technique_id: str) -> dict:
@@ -123,9 +134,12 @@ class PastAlertsDB:
         return [r["technique_id"] for r in self._rows(
             "SELECT technique_id FROM alert_techniques WHERE alert_id = ? ORDER BY technique_id", (alert_id,))]
 
-    def host_history(self, host: str) -> dict:
-        """Recent past alerts on the same host."""
+    def host_history(self, host: str | None, limit: int | None = MAX_ROWS) -> dict:
+        """Recent past alerts on the same host (none if the alert has no host). limit=None: all."""
+        if not host or not host.strip():
+            return {"status": "success", "host": host, "alert_count": 0, "alerts": []}
         rows = self._rows(
             """SELECT alert_id, closed_at, title, verdict, severity FROM alerts
-               WHERE host = ? ORDER BY closed_at DESC LIMIT ?""", (host.strip().upper(), MAX_ROWS))
+               WHERE host = ? ORDER BY closed_at DESC LIMIT ?""",
+            (host.strip().upper(), -1 if limit is None else limit))
         return {"status": "success", "host": host, "alert_count": len(rows), "alerts": rows}

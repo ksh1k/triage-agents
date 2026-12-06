@@ -140,3 +140,36 @@ alert. But an audit before the run found that the rules can be gamed:
 
 A pre-run amendment (design log entry 18) keeps v3 as the default until a successor fixes
 these and passes a new held-out set.
+
+## Candidate v6: history tied to the behavior it explains
+
+v6 (`TRIAGE_SEVERITY_POLICY=v6`) keeps v5's enforcement (evidence HX-1, the checker, `finalize`)
+and replaces its matching rules (`triage_agents/history_check_v6.py`):
+
+1. **Every suspicious behavior has a subject.** Code recomputes the network and process
+   detections from the alert:
+   - a beacon, upload or DNS anomaly is about its destination;
+   - a process detection is about the destinations its process tree contacted, the file hash and
+     the host;
+   - a file behavior is about the file hash.
+2. **History counts only through that subject**, for the same behavior. Parent domains count only
+   for DNS tunneling and DGA, never a shared suffix such as `github.io`.
+3. **Host history is limited:** it explains only process behavior, only authorized activity, and
+   only within 90 days. A past alert closed after this alert never counts.
+4. **A confirmed incident blocks lowering** if it shares any hash, IP or domain, whatever its
+   techniques, or if it was on the same host with the same behavior.
+5. **One past alert must explain everything.** Then low for authorized activity (confirm it's still
+   current), informational for a false positive.
+6. **No ruling on a file alert** unless every required static tool ran.
+
+The writer and Critic get a policy text without the history clauses in the low and informational
+lines. They see HX-1 but not the raw past-alert lookups. With no ruling, the checker asks for a
+reason when a draft is low on evidence the code rates high or critical; nothing is forced.
+
+**Residual risk (accepted):**
+- An attacker who really uses a destination that was closed as a false positive.
+- Process-only behavior on a host with authorized activity for it in the last 90 days. This ends
+  at "low, confirm", never informational.
+
+**Status: candidate.** Chosen from an options round (design log entry 19). To be audited, then
+measured against v3 on held-out set 5.

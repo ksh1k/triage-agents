@@ -428,11 +428,82 @@ fixed, then covered by a test.
   - Both missed HOLD4-10 (rclone exfiltration of a legal share, critical, rated high) with
     identical evidence: the ceiling caps severity but doesn't raise it.
   - Cost: v3 244 API calls, v5 61 (its specialist calls replayed from the cache).
-  - **What I'd do next:** a successor that keeps the enforcement path (HX-1, checker,
+  - **What I'd do next (done as v6, entry 19):** a successor that keeps the enforcement path (HX-1, checker,
     `finalize`), fixes the audit's holes, and removes the history rule from the prompt
     text. Lay out the options first, then test it on a new set 5 built after it is frozen.
 
-## 19. Security posture for a tool that ingests attacker-controlled data
+## 19. Policy v6: history tied to the behavior it explains (chosen from an options round)
+
+- **Why:** v5 passed held-out set 4, but the pre-run audit (entry 18) showed its rules could be
+  gamed: v5 treated the alert's indicators as one loose pile. One DNS lookup of a domain once
+  closed as a false positive explained a beacon to a different server, one false positive on a
+  host explained that behavior there for good, and a confirmed incident blocked only when its
+  techniques overlapped.
+- **How it was chosen:** a separate agent (Fable 5.2) laid out two to four options for each audit
+  finding and three packages (minimal, balanced, strict), each with what an attacker could
+  still do. I checked its claims against the code and re-ran its prototype, then Kaushik chose
+  **balanced** (2026-12-05).
+  - Minimal was rejected because it left host-only history permanent, and left open the two
+    problems set 4 actually showed: skipped tools and old prompt text.
+  - Strict was rejected for now because it needs a new authorization-record format. Set 5 would
+    then test new data as much as new rules, and 7 of the 17 known-good history rulings would be
+    lost until those records exist.
+- **The v6 rules** (`triage_agents/history_check_v6.py`; v5's enforcement path is unchanged:
+  HX-1, the checker, `finalize`):
+  1. Each suspicious behavior is a detection with a subject. Network and process detections are
+     recomputed from the alert itself, so a specialist that skipped a tool can't hide one:
+     - a beacon, upload or DNS anomaly is about its own destination;
+     - a process detection is about the destinations its process tree contacted, the file hash
+       and the host;
+     - a static-file behavior is about the file hash.
+  2. History explains a detection only through that detection's subject, and only for the same
+     behavior. Parent domains count only for DNS tunneling and DGA, never shared suffixes
+     (`github.io`, `co.uk`, ...).
+  3. Host history explains only process detections, only authorized activity (never a host
+     false positive), and only if it closed within 90 days. A past alert closed after this
+     alert never counts.
+  4. A confirmed incident sharing any hash, IP or domain blocks lowering, whatever its
+     techniques; so does one on the same host with the same behavior. Lookups for the check
+     are uncapped.
+  5. One past alert must explain every suspicious detection.
+  6. No ruling on a file alert unless every required static tool ran.
+  - Also: IPs compare by value (IPv6 spellings match), and an alert with no host no longer
+    crashes the check (fixed in v5 too, with no ruling change).
+  - Prompt and evidence: the low and informational lines of the policy text no longer mention
+    history, and the writer and Critic no longer see the raw past-alert lookups, only HX-1.
+  - Soft backstop: with no ruling, the checker asks for a reason when a draft is low on evidence
+    the code rates high or critical. It is keyed on the code ceiling, not on the model calling a
+    finding "strong". Nothing is forced.
+- **Known residual risk (accepted):** an attacker who really uses a destination once closed as a
+  false positive, or who runs process-only behavior on a host with authorized activity for that
+  behavior in the last 90 days. The second gets "low, confirm the authorization is still
+  current", never informational. The strict option (expiring authorization records) is the
+  long-term fix.
+- **Offline checks:**
+  - 49 new tests, one per audit finding plus the rules above.
+  - On all 110 earlier alerts, re-dated after the seed: v6 keeps 16 of v5's 17 history rulings
+    with the same levels, and none is below its label.
+  - The one lost is HOLD4-04: a vendor's regional subdomain (`eu1.telemetry...`) of a domain
+    closed as a false positive. Beacons need their exact domain under v6. That's the cost of
+    rule 2.
+  - The audit's tricks on the real seed all give no ruling, and a real beacon to the cleared
+    destination is still informational.
+- **Live smoke test** (2 set 4 alerts, demonstration only, `results/v2/posthoc_v6`):
+  - HOLD4-12, the file-name trap where v5's Critic first asked for low, stayed high in every
+    round.
+  - HOLD4-01 got no ruling and ended high (label low). Set 4's alerts are dated before their
+    past alerts closed, so rule 3's date check drops that history. The earlier sets are no
+    longer usable as live tests of v6's host and date rules. Set 5 needs consistent dates.
+- **Next, in this order:**
+  1. Freeze v6 at this commit and run a fresh blind audit of it.
+  2. A separate agent that has not seen v6's code builds held-out set 5 from a written brief
+     (the policy and the audit's threats in plain words), with consistent dates. It should
+     have about 24 alerts, including adversarial ones that must stay high or critical.
+  3. A second blind labeler checks the labels.
+  4. Commit the labels and the decision rule before any run, then run v3 and v6 (about 370 to
+     400 API calls, one day's quota).
+
+## 20. Security posture for a tool that ingests attacker-controlled data
 
 - **Untrusted data is labeled.** File strings, command lines and decoded payloads are marked
   UNTRUSTED DATA in tool results and in every prompt that carries them. Text addressed to "the
