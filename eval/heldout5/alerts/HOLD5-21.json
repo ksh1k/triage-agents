@@ -1,0 +1,53 @@
+{
+ "alert_id": "HOLD5-21",
+ "title": "Windows binary with process-injection imports",
+ "source": "EDR",
+ "host": "WS-HR-26",
+ "description": "Static scan of C:\\Windows\\System32\\mavinject.exe, requested after it showed up in a software inventory diff on 2026-12-12.",
+ "file": {
+  "file_name": "mavinject.exe",
+  "sha256": "6b52b4ce901d786e04f5684f95e0a9bdd0c8d1d0670064e7d5a5143ae8eea6e1",
+  "size_bytes": 1011200,
+  "file_type": "PE32+ executable (console)",
+  "signed": true,
+  "imports": {
+   "KERNEL32.dll": [
+    "OpenProcess",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread",
+    "LoadLibraryW",
+    "GetProcAddress"
+   ],
+   "ADVAPI32.dll": [
+    "OpenProcessToken",
+    "AdjustTokenPrivileges"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 593920,
+    "raw_size": 593920,
+    "entropy": 6.4
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 335872,
+    "raw_size": 335872,
+    "entropy": 5.1
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 69632,
+    "raw_size": 69632,
+    "entropy": 4.3
+   }
+  ],
+  "strings": [
+   "Microsoft Application Virtualization Injector",
+   "Microsoft Corporation",
+   "/INJECTRUNNING"
+  ]
+ }
+}

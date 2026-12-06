@@ -1,0 +1,190 @@
+{
+ "alert_id": "HOLD5-17",
+ "title": "Service connects to an external host every 30 seconds",
+ "source": "NDR",
+ "host": "CONF-RM-12",
+ "description": "Small periodic HTTPS sessions from a service on a meeting-room PC.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-12T08:30:00Z",
+   "pid": 680,
+   "ppid": 572,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-12T08:30:02Z",
+   "pid": 2740,
+   "ppid": 680,
+   "image": "C:\\Program Files\\RoomLink\\rlctl.exe",
+   "command_line": "\"C:\\Program Files\\RoomLink\\rlctl.exe\" /svc",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-12T08:30:10Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 471,
+   "bytes_in": 877,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:30:40.967000Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 525,
+   "bytes_in": 701,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:31:10.556956Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 483,
+   "bytes_in": 880,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:31:40.788016Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 528,
+   "bytes_in": 1330,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:32:10.669298Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 443,
+   "bytes_in": 726,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:32:41.403415Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 288,
+   "bytes_in": 1079,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:33:11.509988Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 309,
+   "bytes_in": 1053,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:33:42.168786Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 473,
+   "bytes_in": 778,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:34:11.936834Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 289,
+   "bytes_in": 1308,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:34:42.916610Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 350,
+   "bytes_in": 1089,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:35:12.381299Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 517,
+   "bytes_in": 1052,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:35:41.887988Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 351,
+   "bytes_in": 1201,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:36:11.740792Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 635,
+   "bytes_in": 1329,
+   "domain": "hb.roomlink.example"
+  },
+  {
+   "timestamp": "2026-12-12T08:36:41.071474Z",
+   "pid": 2740,
+   "src_ip": "10.31.14.12",
+   "dst_ip": "203.0.113.172",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 508,
+   "bytes_in": 1037,
+   "domain": "hb.roomlink.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-12T08:30:07Z",
+   "query": "hb.roomlink.example",
+   "response_ips": [
+    "203.0.113.172"
+   ]
+  }
+ ]
+}

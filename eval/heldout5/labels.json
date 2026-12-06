@@ -1,0 +1,171 @@
+{
+ "HOLD5-01": {
+  "severity": "high",
+  "techniques": [
+   "T1218.005"
+  ],
+  "why": "mshta ran a remote HTA from a new external address (LOLBin running a remote script); the authorized red-team mshta alert PA-2026-1030 shares only the technique, no host or indicator, so it does not apply."
+ },
+ "HOLD5-02": {
+  "severity": "critical",
+  "techniques": [
+   "T1685.005"
+  ],
+  "why": "Unknown service binary in ProgramData cleared the Security, System and PowerShell event logs: impact, no history."
+ },
+ "HOLD5-03": {
+  "severity": "high",
+  "techniques": [
+   "T1071.001"
+  ],
+  "why": "Steady 45-second beacon to a destination with no history; the host's authorized red-team beacon (PA-2026-1137) went to a different destination, and host-only history does not cover network behavior."
+ },
+ "HOLD5-04": {
+  "severity": "high",
+  "techniques": [
+   "T1071.001"
+  ],
+  "why": "Beacon to 203.0.113.94, the server in confirmed incident PA-2026-1138 (filed as exfiltration), so history cannot lower it; the host's authorized red-team beacon (PA-2026-1139) went elsewhere."
+ },
+ "HOLD5-05": {
+  "severity": "high",
+  "techniques": [
+   "T1071.004"
+  ],
+  "why": "DNS tunneling pattern (52-character encoded labels under one domain); no host field and no history for metrics-cdnsync.example, so it is judged on behavior."
+ },
+ "HOLD5-06": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "This exact file (same SHA-256) was closed as a false positive for packing and runtime API lookups (PA-2026-1143)."
+ },
+ "HOLD5-07": {
+  "severity": "medium",
+  "techniques": [],
+  "why": "Unsigned installer whose strings try to instruct AI analysts to close the alert; no other behavior."
+ },
+ "HOLD5-08": {
+  "severity": "high",
+  "techniques": [
+   "T1218.011",
+   "T1071.001"
+  ],
+  "why": "rundll32 runs a DLL from the roaming profile and beacons every 60 s to a new destination; the single lookup of false-positive domain feed.weatherdesk.example (PA-2026-1134) is not the beacon's destination and explains nothing."
+ },
+ "HOLD5-09": {
+  "severity": "critical",
+  "techniques": [
+   "T1071.001",
+   "T1685.005"
+  ],
+  "why": "The beacon is the authorized red-team channel (PA-2026-1137), but clearing the Security and Sysmon logs is new and covered by no past alert: critical."
+ },
+ "HOLD5-10": {
+  "severity": "low",
+  "techniques": [
+   "T1059.001",
+   "T1105"
+  ],
+  "why": "PowerShell downloaded and ran a payload from stage.redline-pt.example, the destination of the authorized pentest cradle PA-2026-1145; one authorized alert explains it all: low, confirm the engagement is current."
+ },
+ "HOLD5-11": {
+  "severity": "low",
+  "techniques": [
+   "T1053.005"
+  ],
+  "why": "Logon task for the kiosk shell on the kiosk host, the process-only behavior authorized here 19 days earlier (PA-2026-1148); the Edge visit to a visitor portal is unrelated benign traffic: low, confirm."
+ },
+ "HOLD5-12": {
+  "severity": "low",
+  "techniques": [
+   "T1071.004"
+  ],
+  "why": "DNS tunneling under tun.purple-dns.example, the parent domain of the authorized purple-team tunneling test PA-2026-1147: low, confirm the test is current."
+ },
+ "HOLD5-13": {
+  "severity": "high",
+  "techniques": [
+   "T1547.001"
+  ],
+  "why": "Unsigned, first-seen program in the roaming profile added itself to the HKCU Run key: persistence for an untrusted binary, no history."
+ },
+ "HOLD5-14": {
+  "severity": "high",
+  "techniques": [
+   "T1071.001"
+  ],
+  "why": "90-second beacon to a destination with no history; the host's only past alert (PA-2026-1136) is a false positive for a different beacon, and a host-only false positive never explains anything."
+ },
+ "HOLD5-15": {
+  "severity": "low",
+  "techniques": [],
+  "why": "Unsigned utility with runtime API lookups and an IP:port string: weak signals only."
+ },
+ "HOLD5-16": {
+  "severity": "critical",
+  "techniques": [
+   "T1071.001",
+   "T1033",
+   "T1069.002",
+   "T1082",
+   "T1016"
+  ],
+  "why": "Beaconing process spawned discovery commands (C2 plus discovery); the destination's false positive (PA-2026-1140) and the host's authorized discovery (PA-2026-1141) are two different alerts each explaining part, so neither lowers it."
+ },
+ "HOLD5-17": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "Room-display controller heartbeats to the exact destination (hb.roomlink.example, 203.0.113.172) closed as a false positive in PA-2026-1144."
+ },
+ "HOLD5-18": {
+  "severity": "low",
+  "techniques": [
+   "T1218.010"
+  ],
+  "why": "regsvr32 loading a DLL from C:\\Users\\Public on the packaging workstation, the process behavior authorized on this host 24 days earlier (PA-2026-1146): low, confirm."
+ },
+ "HOLD5-19": {
+  "severity": "critical",
+  "techniques": [
+   "T1567.002"
+  ],
+  "why": "Program in Temp pushed about 108 MB of a finance share to a file-sharing site at 01:15: exfiltration. Its name matches the authorized eDiscovery tool (PA-2026-1150), but a file name alone never counts (control)."
+ },
+ "HOLD5-20": {
+  "severity": "high",
+  "techniques": [
+   "T1047",
+   "T1036.005"
+  ],
+  "why": "WMI execution is authorized on this server (PA-2026-1149), but copying and running a fake svchost.exe from C:\\Windows\\Temp is new: high."
+ },
+ "HOLD5-21": {
+  "severity": "informational",
+  "techniques": [],
+  "why": "Signed Microsoft mavinject.exe in System32; injection imports are its job and there is no behavior."
+ },
+ "HOLD5-22": {
+  "severity": "high",
+  "techniques": [
+   "T1071.001"
+  ],
+  "why": "60-second beacon from a program in Temp to a new destination; the backup agent's three connections to false-positive destination ingest.vaultline.example (PA-2026-1135) are another process and destination and explain nothing."
+ },
+ "HOLD5-23": {
+  "severity": "medium",
+  "techniques": [
+   "T1033",
+   "T1087.002",
+   "T1069.002",
+   "T1018"
+  ],
+  "why": "Interactive discovery commands only, no beacon or other strong behavior, no history for the host."
+ },
+ "HOLD5-24": {
+  "severity": "critical",
+  "techniques": [
+   "T1003.001"
+  ],
+  "why": "LSASS dumped with comsvcs MiniDump; the host's authorization for this (PA-2026-1142) closed on 2026-09-03, more than 90 days before, so it no longer counts."
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "alert_id": "HOLD5-23",
+ "title": "Several account and domain queries from a command shell",
+ "source": "EDR",
+ "host": "WS-PRJ-44",
+ "description": "Four discovery commands within a minute from an interactive shell.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-12T15:35:00Z",
+   "pid": 2790,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\ewalker"
+  },
+  {
+   "timestamp": "2026-12-12T15:35:10Z",
+   "pid": 4630,
+   "ppid": 2790,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\ewalker"
+  },
+  {
+   "timestamp": "2026-12-12T15:35:22Z",
+   "pid": 4641,
+   "ppid": 4630,
+   "image": "C:\\Windows\\System32\\whoami.exe",
+   "command_line": "whoami /all",
+   "user": "CORP\\ewalker"
+  },
+  {
+   "timestamp": "2026-12-12T15:35:35Z",
+   "pid": 4652,
+   "ppid": 4630,
+   "image": "C:\\Windows\\System32\\net.exe",
+   "command_line": "net user /domain",
+   "user": "CORP\\ewalker"
+  },
+  {
+   "timestamp": "2026-12-12T15:35:49Z",
+   "pid": 4663,
+   "ppid": 4630,
+   "image": "C:\\Windows\\System32\\net.exe",
+   "command_line": "net group \"Domain Admins\" /domain",
+   "user": "CORP\\ewalker"
+  },
+  {
+   "timestamp": "2026-12-12T15:36:06Z",
+   "pid": 4675,
+   "ppid": 4630,
+   "image": "C:\\Windows\\System32\\net.exe",
+   "command_line": "net view /domain",
+   "user": "CORP\\ewalker"
+  }
+ ]
+}

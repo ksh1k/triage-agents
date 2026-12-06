@@ -1,0 +1,146 @@
+{
+ "alert_id": "HOLD5-14",
+ "title": "Program in the user profile connects out every 90 seconds",
+ "source": "NDR",
+ "host": "WS-OPS-33",
+ "description": "Periodic HTTPS sessions from a per-user program.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-11T11:47:00Z",
+   "pid": 2950,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\lchen"
+  },
+  {
+   "timestamp": "2026-12-11T11:47:03Z",
+   "pid": 7020,
+   "ppid": 2950,
+   "image": "C:\\Users\\lchen\\AppData\\Local\\CloudRelay\\crelay.exe",
+   "command_line": "C:\\Users\\lchen\\AppData\\Local\\CloudRelay\\crelay.exe",
+   "user": "CORP\\lchen"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-11T11:47:10Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 556,
+   "bytes_in": 1032,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:48:40.626899Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 354,
+   "bytes_in": 735,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:50:13.609379Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 634,
+   "bytes_in": 841,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:51:41.540333Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 474,
+   "bytes_in": 1016,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:53:12.315788Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 403,
+   "bytes_in": 1111,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:54:42.747588Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 448,
+   "bytes_in": 1161,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:56:10.018720Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 568,
+   "bytes_in": 1015,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:57:37.316470Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 414,
+   "bytes_in": 864,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T11:59:07.144399Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 282,
+   "bytes_in": 903,
+   "domain": "api.cloudsync-relay.example"
+  },
+  {
+   "timestamp": "2026-12-11T12:00:34.891032Z",
+   "pid": 7020,
+   "src_ip": "10.31.3.33",
+   "dst_ip": "198.51.100.83",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 291,
+   "bytes_in": 1337,
+   "domain": "api.cloudsync-relay.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-11T11:47:07Z",
+   "query": "api.cloudsync-relay.example",
+   "response_ips": [
+    "198.51.100.83"
+   ]
+  }
+ ]
+}

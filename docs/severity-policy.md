@@ -148,9 +148,12 @@ and replaces its matching rules (`triage_agents/history_check_v6.py`):
 
 1. **Every suspicious behavior has a subject.** Code recomputes the network and process
    detections from the alert:
-   - a beacon, upload or DNS anomaly is about its destination: always the IP, and the domain only
-     if the alert's own DNS answers resolve it to that IP;
-   - a burst of failed lookups needs one past alert covering every failed name;
+   - a beacon or upload is about its destination: always the IP, and the domain only if the
+     alert's own DNS answers resolve it to that IP;
+   - a DNS anomaly is about the name that was looked up (plus its parent domain for tunneling and
+     DGA), whether or not it got an answer;
+   - a burst of failed lookups needs one past alert listing every failed name exactly (no parent
+     domains);
    - a process detection is about the host; the file hash only if the process is the file; and,
      for network-type rules only (download cradles, remote scripts), what that same process
      contacted;

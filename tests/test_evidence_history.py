@@ -82,11 +82,13 @@ def test_connection_is_read_only(db):
 
 def test_technique_history_counts_verdicts(db):
     h = db.technique_history("t1003.001")
-    # LAB-01 procdump and (added for held-out set 3) the PEN-LAB-03 pentest were both authorized.
-    assert h["verdict_counts"] == {"true_positive": 1, "benign_true_positive": 2}
+    # LAB-01 procdump, the PEN-LAB-03 pentest (held-out set 3) and one authorized test from held-out
+    # set 5 were all authorized.
+    assert h["verdict_counts"] == {"true_positive": 1, "benign_true_positive": 3}
     fp = db.technique_history("T1071.001")["verdict_counts"]
-    # Held-out set 4 added a false alarm, an infostealer and three authorized exercises for T1071.001.
-    assert fp == {"false_positive": 3, "true_positive": 2, "benign_true_positive": 3}
+    # Held-out set 4 added a false alarm, an infostealer and three authorized exercises for T1071.001;
+    # held-out set 5 added five false alarms and two authorized exercises.
+    assert fp == {"false_positive": 8, "true_positive": 2, "benign_true_positive": 5}
 
 
 def test_host_history(db):

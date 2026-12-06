@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD5-18",
+ "title": "regsvr32 registered a DLL from a public folder",
+ "source": "EDR",
+ "host": "PKG-WS-02",
+ "description": "regsvr32.exe loaded a DLL from C:\\Users\\Public.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-12T10:44:00Z",
+   "pid": 2480,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pkg-mbell"
+  },
+  {
+   "timestamp": "2026-12-12T10:44:15Z",
+   "pid": 5560,
+   "ppid": 2480,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\pkg-mbell"
+  },
+  {
+   "timestamp": "2026-12-12T10:44:38Z",
+   "pid": 5577,
+   "ppid": 5560,
+   "image": "C:\\Windows\\System32\\regsvr32.exe",
+   "command_line": "regsvr32.exe /s C:\\Users\\Public\\pkgtest\\build\\ctxmenu64.dll",
+   "user": "CORP\\pkg-mbell"
+  }
+ ]
+}

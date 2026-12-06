@@ -59,7 +59,7 @@ def test_history_matches_record_evidence_but_misses_do_not():
 def test_technique_and_host_history():
     c = ctx()
     tech = ti.check_technique_history("T1071.001", c)
-    assert tech["verdict_counts"]["false_positive"] == 3  # 2 before held-out set 4 added PA-2026-1129
+    assert tech["verdict_counts"]["false_positive"] == 8  # set 4 added PA-2026-1129, set 5 five more
     assert ti.check_host_history("WS-FIN-11", c)["alert_count"] == 0  # no past alerts on this host
 
 

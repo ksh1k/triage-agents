@@ -1,0 +1,57 @@
+{
+ "alert_id": "HOLD5-02",
+ "title": "Event logs cleared on a database server",
+ "source": "EDR",
+ "host": "SRV-SQL-14",
+ "description": "A service binary in ProgramData started wevtutil three times.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-10T02:37:00Z",
+   "pid": 704,
+   "ppid": 588,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-10T02:37:12Z",
+   "pid": 6620,
+   "ppid": 704,
+   "image": "C:\\ProgramData\\SqlTools\\sqlmaint.exe",
+   "command_line": "C:\\ProgramData\\SqlTools\\sqlmaint.exe /run nightly",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-10T02:37:30Z",
+   "pid": 6634,
+   "ppid": 6620,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c wevtutil cl Security & wevtutil cl System & wevtutil cl \"Windows PowerShell\"",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-10T02:37:31Z",
+   "pid": 6641,
+   "ppid": 6634,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl Security",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-10T02:37:32Z",
+   "pid": 6648,
+   "ppid": 6634,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl System",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-10T02:37:33Z",
+   "pid": 6655,
+   "ppid": 6634,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl \"Windows PowerShell\"",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ]
+}

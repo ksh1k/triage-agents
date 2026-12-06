@@ -1,0 +1,74 @@
+{
+ "alert_id": "HOLD5-11",
+ "title": "Logon task created for a ProgramData program",
+ "source": "EDR",
+ "host": "KIOSK-LOB-03",
+ "description": "schtasks created a task that runs at every logon with highest privileges.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-11T07:55:00Z",
+   "pid": 2210,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\kiosk-admin"
+  },
+  {
+   "timestamp": "2026-12-11T07:55:09Z",
+   "pid": 3870,
+   "ppid": 2210,
+   "image": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+   "command_line": "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" https://portal.visitor-desk.example/checkin",
+   "user": "CORP\\kiosk-admin"
+  },
+  {
+   "timestamp": "2026-12-11T07:56:04Z",
+   "pid": 4410,
+   "ppid": 2210,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c C:\\ProgramData\\KioskKit\\setup_shell.cmd",
+   "user": "CORP\\kiosk-admin"
+  },
+  {
+   "timestamp": "2026-12-11T07:56:10Z",
+   "pid": 4422,
+   "ppid": 4410,
+   "image": "C:\\Windows\\System32\\schtasks.exe",
+   "command_line": "schtasks /create /tn \"KioskKit Shell\" /tr \"C:\\ProgramData\\KioskKit\\kshell.exe\" /sc onlogon /rl highest /f",
+   "user": "CORP\\kiosk-admin"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-11T07:55:11Z",
+   "pid": 3870,
+   "src_ip": "10.31.12.3",
+   "dst_ip": "192.0.2.57",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 2140,
+   "bytes_in": 61300,
+   "domain": "portal.visitor-desk.example"
+  },
+  {
+   "timestamp": "2026-12-11T07:55:13Z",
+   "pid": 3870,
+   "src_ip": "10.31.12.3",
+   "dst_ip": "192.0.2.57",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 1870,
+   "bytes_in": 148900,
+   "domain": "portal.visitor-desk.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-11T07:55:10Z",
+   "query": "portal.visitor-desk.example",
+   "response_ips": [
+    "192.0.2.57"
+   ]
+  }
+ ]
+}

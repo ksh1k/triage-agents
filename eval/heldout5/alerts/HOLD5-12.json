@@ -1,0 +1,317 @@
+{
+ "alert_id": "HOLD5-12",
+ "title": "Burst of long encoded DNS names under one domain",
+ "source": "DNS sensor",
+ "host": "WS-PT-09",
+ "description": "Eighteen lookups with 52-character labels in under a minute.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-11T15:20:00Z",
+   "pid": 2600,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pt-rsingh"
+  },
+  {
+   "timestamp": "2026-12-11T15:20:12Z",
+   "pid": 5150,
+   "ppid": 2600,
+   "image": "C:\\PurpleTeam\\tools\\dnsx\\dnsx.exe",
+   "command_line": "C:\\PurpleTeam\\tools\\dnsx\\dnsx.exe --zone tun.purple-dns.example --file C:\\PurpleTeam\\samples\\canary.bin",
+   "user": "CORP\\pt-rsingh"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-11T15:20:15.024356Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 137,
+   "bytes_in": 99,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:17.734390Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 137,
+   "bytes_in": 138,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:20.346397Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 139,
+   "bytes_in": 137,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:22.543402Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 110,
+   "bytes_in": 105,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:25.660565Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 130,
+   "bytes_in": 153,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:28.223536Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 133,
+   "bytes_in": 115,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:30.010997Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 148,
+   "bytes_in": 110,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:33.048602Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 129,
+   "bytes_in": 110,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:35.122187Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 134,
+   "bytes_in": 139,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:38.285544Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 147,
+   "bytes_in": 124,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:40.528943Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 119,
+   "bytes_in": 120,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:42.828306Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 142,
+   "bytes_in": 112,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:45.538274Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 125,
+   "bytes_in": 155,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:48.118413Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 112,
+   "bytes_in": 159,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:50.130403Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 133,
+   "bytes_in": 105,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:52.987817Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 126,
+   "bytes_in": 112,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:55.520789Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 144,
+   "bytes_in": 158,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-11T15:20:57.844135Z",
+   "pid": 5150,
+   "src_ip": "10.50.3.9",
+   "dst_ip": "10.50.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 136,
+   "bytes_in": 131,
+   "domain": null
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-11T15:20:15.024356Z",
+   "query": "zm4ppidfhqz575pdkxqbns2ifslwerxdr7t7citv3g2pewbyma2a.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:17.734390Z",
+   "query": "h2ub2eu4phppnztlwrcchzdzetbenln52awbsyt7z7y6owbeh7cq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:20.346397Z",
+   "query": "lyi6c5mswkbsrv5pxwympz3h7qji2ffr3lomtxargu6xmvjfnnsq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:22.543402Z",
+   "query": "tx5cta2mgynkb2l6h54vqpasqhi72ndyaubmz4ytjd463nvgh44q.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:25.660565Z",
+   "query": "tt2lls4oyk7n7x6d24pekbk3seutbltrlpv4pjsygk4poc7yxhbq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:28.223536Z",
+   "query": "b53rye3uohknal75fniw5artvlipuyxmsnwtlrzxyzqzy2a232sq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:30.010997Z",
+   "query": "n264d6as25neanmdow63ipf642nxsthwimrqwgsnhev5o7yez4xa.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:33.048602Z",
+   "query": "j7laaz726fz7x6b6zylwibnitvouc5jocmyykj4j7pi3zteedisq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:35.122187Z",
+   "query": "65gajejpyg5527vvac63a6qt5l4t66flt3dtak4edf7qyc4miv7q.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:38.285544Z",
+   "query": "riyo4ifwsqduofrdtlj2inkri72syyhvrk35cw6sapcueoojz5wq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:40.528943Z",
+   "query": "tmgetxgzkmusimog7xfk3dbf7wrx3siuyrpms4djtzsntf7pqfoq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:42.828306Z",
+   "query": "inot57d44mqyrvvtf6ts2ezj5etbrbkycgr7ucxnb3h23ss2hasa.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:45.538274Z",
+   "query": "huhjkx3wjqm5hf7gfvs55g4v3j3jqcvwsrrourb5zt5onda53bpa.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:48.118413Z",
+   "query": "dbtr42n3f3tz5js4vbjeigcvri7kg2n4sfgfwn5cmkxbicl2kcqq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:50.130403Z",
+   "query": "52sxkzliincnn45yz4nd322i4i4yh5txsviu7w4qf3vngoxtztwa.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:52.987817Z",
+   "query": "nfmhrj7xkpgvy4bkc3d2fcqedhimpyb5jx6ervdh3mkttzhia3zq.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:55.520789Z",
+   "query": "c6ruztaimjqry25bq5f7lgvlyjbfa7zdkflxet5qyoqm6qemzf5a.tun.purple-dns.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-11T15:20:57.844135Z",
+   "query": "othi5dpp32nx2guw6xhtolcv75rkym634y3eivz24q4yrq4iyvuq.tun.purple-dns.example",
+   "response_ips": []
+  }
+ ]
+}

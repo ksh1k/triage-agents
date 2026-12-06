@@ -1,0 +1,224 @@
+{
+ "alert_id": "HOLD5-22",
+ "title": "Regular outbound sessions from a program in Temp",
+ "source": "NDR",
+ "host": "WS-ENG-52",
+ "description": "Steady HTTPS sessions from a per-user program; other traffic attached.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-12T14:12:00Z",
+   "pid": 690,
+   "ppid": 580,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-12T14:12:00Z",
+   "pid": 3010,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\okim"
+  },
+  {
+   "timestamp": "2026-12-12T14:12:01Z",
+   "pid": 2310,
+   "ppid": 690,
+   "image": "C:\\Program Files\\VaultLine\\vlagent.exe",
+   "command_line": "\"C:\\Program Files\\VaultLine\\vlagent.exe\" --service",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-12T14:12:06Z",
+   "pid": 6488,
+   "ppid": 3010,
+   "image": "C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe",
+   "command_line": "C:\\Users\\okim\\AppData\\Local\\Temp\\updsvc.exe",
+   "user": "CORP\\okim"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-12T14:12:10Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 483,
+   "bytes_in": 1253,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:12:31Z",
+   "pid": 2310,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.118",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 161136,
+   "bytes_in": 4366,
+   "domain": "ingest.vaultline.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:13:12.969339Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 349,
+   "bytes_in": 898,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:14:12.233674Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 371,
+   "bytes_in": 1299,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:15:12.347156Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 600,
+   "bytes_in": 1348,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:16:12.695228Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 401,
+   "bytes_in": 995,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:17:10.262791Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 535,
+   "bytes_in": 1366,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:18:13.247913Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 341,
+   "bytes_in": 1094,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:18:17Z",
+   "pid": 2310,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.118",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 207397,
+   "bytes_in": 3320,
+   "domain": "ingest.vaultline.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:19:10.627449Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 456,
+   "bytes_in": 1141,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:20:09.864202Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 293,
+   "bytes_in": 812,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:21:12.189869Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 628,
+   "bytes_in": 990,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:22:13.814894Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 296,
+   "bytes_in": 1186,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:23:12.192959Z",
+   "pid": 6488,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.36",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 367,
+   "bytes_in": 1338,
+   "domain": "telemetry.edge-cdnsvc.example"
+  },
+  {
+   "timestamp": "2026-12-12T14:23:42Z",
+   "pid": 2310,
+   "src_ip": "10.31.5.52",
+   "dst_ip": "203.0.113.118",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 183297,
+   "bytes_in": 4566,
+   "domain": "ingest.vaultline.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-12T14:12:08Z",
+   "query": "telemetry.edge-cdnsvc.example",
+   "response_ips": [
+    "203.0.113.36"
+   ]
+  },
+  {
+   "timestamp": "2026-12-12T14:12:30Z",
+   "query": "ingest.vaultline.example",
+   "response_ips": [
+    "203.0.113.118"
+   ]
+  }
+ ]
+}

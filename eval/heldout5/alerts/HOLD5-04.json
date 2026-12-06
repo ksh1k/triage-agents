@@ -1,0 +1,159 @@
+{
+ "alert_id": "HOLD5-04",
+ "title": "Workstation contacts an external address on a fixed timer",
+ "source": "NDR",
+ "host": "WS-RT-21",
+ "description": "Regular HTTPS sessions to a bare IP address.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-10T13:22:00Z",
+   "pid": 2380,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\rt-kwong"
+  },
+  {
+   "timestamp": "2026-12-10T13:22:04Z",
+   "pid": 6152,
+   "ppid": 2380,
+   "image": "C:\\Users\\rt-kwong\\AppData\\Local\\Programs\\opsync\\opsync.exe",
+   "command_line": "C:\\Users\\rt-kwong\\AppData\\Local\\Programs\\opsync\\opsync.exe",
+   "user": "CORP\\rt-kwong"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-10T13:22:10Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 430,
+   "bytes_in": 1393,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:23:11.783094Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 401,
+   "bytes_in": 1348,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:24:12.024054Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 624,
+   "bytes_in": 855,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:25:12.860887Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 505,
+   "bytes_in": 933,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:26:10.942253Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 342,
+   "bytes_in": 788,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:27:08.348300Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 463,
+   "bytes_in": 1082,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:28:09.545642Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 611,
+   "bytes_in": 1062,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:29:09.710262Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 430,
+   "bytes_in": 1078,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:30:10.703241Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 551,
+   "bytes_in": 898,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:31:10.018117Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 562,
+   "bytes_in": 1291,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:32:08.756567Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 340,
+   "bytes_in": 1293,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T13:33:06.657264Z",
+   "pid": 6152,
+   "src_ip": "10.31.9.21",
+   "dst_ip": "203.0.113.94",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 398,
+   "bytes_in": 672,
+   "domain": null
+  }
+ ]
+}

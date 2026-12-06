@@ -1,0 +1,33 @@
+{
+ "alert_id": "HOLD5-24",
+ "title": "comsvcs MiniDump run against a system process",
+ "source": "EDR",
+ "host": "PEN-LAB-07",
+ "description": "rundll32 called comsvcs.dll MiniDump with a process ID and an output file.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-12T16:40:00Z",
+   "pid": 2150,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\pt-lab"
+  },
+  {
+   "timestamp": "2026-12-12T16:40:18Z",
+   "pid": 3920,
+   "ppid": 2150,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\pt-lab"
+  },
+  {
+   "timestamp": "2026-12-12T16:40:31Z",
+   "pid": 3944,
+   "ppid": 3920,
+   "image": "C:\\Windows\\System32\\rundll32.exe",
+   "command_line": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 712 C:\\Users\\Public\\lab\\ls.dmp full",
+   "user": "CORP\\pt-lab"
+  }
+ ]
+}

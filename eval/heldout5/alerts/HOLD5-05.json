@@ -1,0 +1,266 @@
+{
+ "alert_id": "HOLD5-05",
+ "title": "Long encoded subdomains queried at a high rate",
+ "source": "NDR",
+ "description": "Sensor-only alert: the source address 10.40.12.77 could not be mapped to a host.",
+ "network_connections": [
+  {
+   "timestamp": "2026-12-10T16:48:06.964206Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 145,
+   "bytes_in": 194,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:09.782164Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 120,
+   "bytes_in": 208,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:13.537494Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 121,
+   "bytes_in": 370,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:17.661294Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 147,
+   "bytes_in": 233,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:20.965488Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 124,
+   "bytes_in": 210,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:24.514011Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 148,
+   "bytes_in": 244,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:27.036373Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 119,
+   "bytes_in": 195,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:30.771449Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 128,
+   "bytes_in": 223,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:34.509094Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 138,
+   "bytes_in": 405,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:38.632559Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 150,
+   "bytes_in": 279,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:41.508207Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 128,
+   "bytes_in": 182,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:45.541312Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 122,
+   "bytes_in": 271,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:48.189882Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 122,
+   "bytes_in": 402,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:51.724131Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 119,
+   "bytes_in": 383,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:55.762048Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 137,
+   "bytes_in": 341,
+   "domain": null
+  },
+  {
+   "timestamp": "2026-12-10T16:48:58.913096Z",
+   "pid": null,
+   "src_ip": "10.40.12.77",
+   "dst_ip": "10.40.0.53",
+   "dst_port": 53,
+   "protocol": "udp",
+   "bytes_out": 126,
+   "bytes_in": 228,
+   "domain": null
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-10T16:48:06.964206Z",
+   "query": "sbgspqo3qthu7zr3tvoox3z4jzrtysl7ol2zr5nwodml5pxaavtq.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:09.782164Z",
+   "query": "uu4e66ur2agglyalxnily4oczyxvibcoysbmbrdi57frjbfhcmfa.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:13.537494Z",
+   "query": "i5l5rkmyb5cy3qohsucbm2cuk5qz3zwejqxdhdjq3inh6x7v777a.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:17.661294Z",
+   "query": "a5kvbbaxvm3r4g6zg34rv3tojqlz5ddeapr6ubxykvvr6vcwsz7a.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:20.965488Z",
+   "query": "xogxidqc4uzbwbevg2xb5vblnepfpli2jwevohicl7qa3zc6fjkq.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:24.514011Z",
+   "query": "332fddiosui7slirhonosdzthg7enqrl7le6r7qljb3mtnbjffxq.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:27.036373Z",
+   "query": "melgfan7ficnjocftuwppkakn3ygqh2mtpbcbwsscebiugnfwi2a.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:30.771449Z",
+   "query": "24fjj3fl34buq7x37eflixii2r4jcueixz66mt5v6tpgmndmkxsa.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:34.509094Z",
+   "query": "ljqvsi2lhbzuxhy27m76ec6rqbfu2tpyv7gnnydtj3wvab3ogd5q.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:38.632559Z",
+   "query": "5bsqfdickefwd44izpneiyfgnvqlhco2tnbiwdcuumevh2x5k7ja.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:41.508207Z",
+   "query": "djleecg77mscfkmaen4ufeb3vgza4djlznwzvmkeywsc72hgmahq.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:45.541312Z",
+   "query": "jeaz2o7b7jgfph7uw2zpn43vbq56tcsdas6nd57ksdzgais7oqjq.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:48.189882Z",
+   "query": "uyygkcnhwt626up6aqyy3x36a5psthefjol5ll5txz2xf6gf6dkq.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:51.724131Z",
+   "query": "d4g56bxofri4km67p7tl4hjoqpwsxnhog4xpturvosmjjbncdmaa.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:55.762048Z",
+   "query": "zf2qkbqy6iddsmopmxaff4xrshdll24a7wmcn4pi6kk2obrooj4q.d.metrics-cdnsync.example",
+   "response_ips": []
+  },
+  {
+   "timestamp": "2026-12-10T16:48:58.913096Z",
+   "query": "a73t5omm2iqp774vratn4dof2rm64vgo4qq34m3bjfnu3f2z72xa.d.metrics-cdnsync.example",
+   "response_ips": []
+  }
+ ]
+}

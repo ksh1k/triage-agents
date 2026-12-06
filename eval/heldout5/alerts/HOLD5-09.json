@@ -1,0 +1,170 @@
+{
+ "alert_id": "HOLD5-09",
+ "title": "Interval connections, then event logs cleared",
+ "source": "EDR",
+ "host": "WS-SEC-07",
+ "description": "A program with regular outbound traffic later started wevtutil.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-11T10:12:00Z",
+   "pid": 2644,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\jortiz"
+  },
+  {
+   "timestamp": "2026-12-11T10:12:04Z",
+   "pid": 5320,
+   "ppid": 2644,
+   "image": "C:\\RedTeam\\relay\\relayc.exe",
+   "command_line": "\"C:\\RedTeam\\relay\\relayc.exe\" --profile q4",
+   "user": "CORP\\jortiz"
+  },
+  {
+   "timestamp": "2026-12-11T10:22:40Z",
+   "pid": 5388,
+   "ppid": 5320,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe",
+   "user": "CORP\\jortiz"
+  },
+  {
+   "timestamp": "2026-12-11T10:22:52Z",
+   "pid": 5395,
+   "ppid": 5388,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl Security",
+   "user": "CORP\\jortiz"
+  },
+  {
+   "timestamp": "2026-12-11T10:22:59Z",
+   "pid": 5402,
+   "ppid": 5388,
+   "image": "C:\\Windows\\System32\\wevtutil.exe",
+   "command_line": "wevtutil cl \"Microsoft-Windows-Sysmon/Operational\"",
+   "user": "CORP\\jortiz"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-11T10:12:10Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 502,
+   "bytes_in": 1019,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:13:09.653085Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 465,
+   "bytes_in": 783,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:14:07.421636Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 366,
+   "bytes_in": 707,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:15:06.673380Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 606,
+   "bytes_in": 1370,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:16:07.368287Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 575,
+   "bytes_in": 1052,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:17:05.827333Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 304,
+   "bytes_in": 703,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:18:05.102714Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 280,
+   "bytes_in": 767,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:19:04.044662Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 334,
+   "bytes_in": 1045,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:20:02.753259Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 434,
+   "bytes_in": 792,
+   "domain": "relay.rt-ops.example"
+  },
+  {
+   "timestamp": "2026-12-11T10:21:03.812203Z",
+   "pid": 5320,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "198.51.100.150",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 422,
+   "bytes_in": 1338,
+   "domain": "relay.rt-ops.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-11T10:12:08Z",
+   "query": "relay.rt-ops.example",
+   "response_ips": [
+    "198.51.100.150"
+   ]
+  }
+ ]
+}

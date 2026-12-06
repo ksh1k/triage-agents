@@ -1,0 +1,175 @@
+{
+ "alert_id": "HOLD5-08",
+ "title": "rundll32 with a profile DLL makes regular outbound HTTPS",
+ "source": "EDR",
+ "host": "WS-MKT-23",
+ "description": "rundll32.exe loaded a DLL from the roaming profile; NDR saw periodic sessions.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-10T09:40:00Z",
+   "pid": 2876,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\snakamura"
+  },
+  {
+   "timestamp": "2026-12-10T09:40:06Z",
+   "pid": 6044,
+   "ppid": 2876,
+   "image": "C:\\Windows\\System32\\rundll32.exe",
+   "command_line": "rundll32.exe C:\\Users\\snakamura\\AppData\\Roaming\\Adobe\\cache\\thumbs.dll,DllRegisterServer",
+   "user": "CORP\\snakamura"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-10T09:40:10Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 318,
+   "bytes_in": 924,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:41:11.247170Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 585,
+   "bytes_in": 846,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:42:09.620076Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 380,
+   "bytes_in": 1192,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:43:09.347477Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 472,
+   "bytes_in": 688,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:44:07.327991Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 424,
+   "bytes_in": 1130,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:45:08.062376Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 516,
+   "bytes_in": 1208,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:46:08.574269Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 329,
+   "bytes_in": 907,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:47:06.415105Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 503,
+   "bytes_in": 861,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:48:03.569870Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 431,
+   "bytes_in": 736,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:49:03.277628Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 481,
+   "bytes_in": 1134,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:50:02.727975Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 364,
+   "bytes_in": 1206,
+   "domain": "edge.content-mirror.example"
+  },
+  {
+   "timestamp": "2026-12-10T09:50:59.865617Z",
+   "pid": 6044,
+   "src_ip": "10.31.4.23",
+   "dst_ip": "198.51.100.61",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 283,
+   "bytes_in": 918,
+   "domain": "edge.content-mirror.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-10T09:40:08Z",
+   "query": "edge.content-mirror.example",
+   "response_ips": [
+    "198.51.100.61"
+   ]
+  },
+  {
+   "timestamp": "2026-12-10T09:43:23Z",
+   "query": "feed.weatherdesk.example",
+   "response_ips": [
+    "192.0.2.141"
+   ]
+  }
+ ]
+}

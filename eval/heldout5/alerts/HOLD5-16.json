@@ -1,0 +1,186 @@
+{
+ "alert_id": "HOLD5-16",
+ "title": "Agent service with periodic traffic ran account and domain queries",
+ "source": "EDR",
+ "host": "WS-IT-38",
+ "description": "A service that connects out every two minutes started a shell that ran several commands.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-11T13:05:00Z",
+   "pid": 712,
+   "ppid": 596,
+   "image": "C:\\Windows\\System32\\services.exe",
+   "command_line": "services.exe",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-11T13:05:02Z",
+   "pid": 3480,
+   "ppid": 712,
+   "image": "C:\\Program Files\\AssetPulse\\apagent.exe",
+   "command_line": "\"C:\\Program Files\\AssetPulse\\apagent.exe\" --service",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-11T13:20:05Z",
+   "pid": 8120,
+   "ppid": 3480,
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "command_line": "cmd.exe /c whoami /groups & net group \"Domain Admins\" /domain & systeminfo & ipconfig /all",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-11T13:20:06Z",
+   "pid": 8131,
+   "ppid": 8120,
+   "image": "C:\\Windows\\System32\\whoami.exe",
+   "command_line": "whoami /groups",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-11T13:20:08Z",
+   "pid": 8138,
+   "ppid": 8120,
+   "image": "C:\\Windows\\System32\\net.exe",
+   "command_line": "net group \"Domain Admins\" /domain",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-11T13:20:11Z",
+   "pid": 8146,
+   "ppid": 8120,
+   "image": "C:\\Windows\\System32\\systeminfo.exe",
+   "command_line": "systeminfo",
+   "user": "NT AUTHORITY\\SYSTEM"
+  },
+  {
+   "timestamp": "2026-12-11T13:20:13Z",
+   "pid": 8153,
+   "ppid": 8120,
+   "image": "C:\\Windows\\System32\\ipconfig.exe",
+   "command_line": "ipconfig /all",
+   "user": "NT AUTHORITY\\SYSTEM"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-11T13:05:10Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 358,
+   "bytes_in": 1280,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:07:08.376350Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 302,
+   "bytes_in": 1263,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:09:07.337238Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 461,
+   "bytes_in": 882,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:11:09.219645Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 427,
+   "bytes_in": 1205,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:13:09.830478Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 472,
+   "bytes_in": 703,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:15:10.533482Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 470,
+   "bytes_in": 744,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:17:12.450720Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 536,
+   "bytes_in": 875,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:19:12.345069Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 499,
+   "bytes_in": 1060,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:21:14.217175Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 496,
+   "bytes_in": 1127,
+   "domain": "hb.assetpulse.example"
+  },
+  {
+   "timestamp": "2026-12-11T13:23:14.224686Z",
+   "pid": 3480,
+   "src_ip": "10.31.1.38",
+   "dst_ip": "203.0.113.126",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 353,
+   "bytes_in": 752,
+   "domain": "hb.assetpulse.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-11T13:05:08Z",
+   "query": "hb.assetpulse.example",
+   "response_ips": [
+    "203.0.113.126"
+   ]
+  }
+ ]
+}

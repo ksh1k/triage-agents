@@ -1,5 +1,7 @@
-"""Compare severity policies v1 to v5: writes results/v2/README.md from the saved eval summaries.
+"""Compare severity policies v1 to v6: writes results/v2/README.md from the saved eval summaries.
 
+Held-out set 5 (built in parallel with v6's second audit by an agent that never saw v6's code): eval/heldout5,
+v3 vs v6 (pre-registered five-condition rule, design-decisions 19).
 Held-out set 4 (built after v5 was frozen): eval/heldout4, v3 vs v5 (pre-registered, design-decisions 18).
 Held-out set 3 (built after v4 was frozen): eval/heldout3, v3 vs v4 (pre-registered, design-decisions 17).
 Fresh set (clean test of v3): eval/fresh, run under v2 and v3.
@@ -18,6 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 RUNS = {
+    "Held-out 5, policy v3 (default)": RES / "v2" / "heldout5_v3",
+    "Held-out 5, policy v6 (candidate)": RES / "v2" / "heldout5_v6",
     "Held-out 4, policy v3 (default)": RES / "v2" / "heldout4_v3",
     "Held-out 4, policy v5 (candidate)": RES / "v2" / "heldout4_v5",
     "Held-out 3, policy v3 (default)": RES / "v2" / "heldout3_v3",
@@ -75,10 +79,14 @@ def direction_counts(path: Path, labels: dict) -> tuple[int, int]:
     return over, under
 
 
-def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str, ...]) -> list[str]:
+def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str, ...],
+                          never_below: tuple[str, ...] = (), conflict_exact: bool = False) -> list[str]:
     """A pre-registered held-out analysis, v3 vs a candidate (docs/design-decisions.md, entries 17
-    and 18): subsets, paired comparison, flip-flops, and the decision rule for adopting it.
-    `protected` = subsets where the candidate must not lower an alert v3 got right."""
+    to 19): subsets, paired comparison, flip-flops, and the decision rule for adopting it.
+    `protected` = subsets where the candidate must not lower an alert v3 got right.
+    `never_below` = subsets where the candidate must not rate any alert below its label (set 5:
+    adversarial). `conflict_exact` = the candidate's exact matches on the conflict subset must be at
+    least v3's (set 5)."""
     from triage_agents.evaluation import flip_flopped, sign_test_p
     from triage_agents.schemas import SEVERITY_ORDER
 
@@ -111,13 +119,18 @@ def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str,
               f"({', '.join(only['v3']) or 'none'}); sign test p = {sign_test_p(len(only[c]), len(only['v3'])):.2f}",
               f"- Severity flip-flops: v3 {len(flips['v3'])} ({', '.join(flips['v3']) or 'none'}), "
               f"{c} {len(flips[c])} ({', '.join(flips[c]) or 'none'})"]
-    if c == "v5":
+    if c in ("v5", "v6"):
         # finalize had to set the level from HX-1: the rule held, but the writer and Critic didn't follow it.
         forced = [i for i in both if any("history check (HX-1)" in note
                                          for note in (runs[c][i].get("report") or {}).get("policy_notes") or [])]
         ruled = [i for i in both if (runs[c][i].get("history_ruling") or {}).get("severity")]
         lines += [f"- History check set a level on {len(ruled)} alerts ({', '.join(ruled) or 'none'}); "
                   f"`finalize` had to apply it on {len(forced)} ({', '.join(forced) or 'none'})"]
+    if c == "v6":
+        # Reported, not part of the rule (entry 19): how often the static-tool gate blocked a ruling.
+        gated = [i for i in both if "file analysis is incomplete" in
+                 ((runs[c][i].get("history_ruling") or {}).get("summary") or "")]
+        lines += [f"- Static-tool gate blocked a ruling on {len(gated)} alerts ({', '.join(gated) or 'none'})"]
 
     s3, sc = (load(RES / "v2" / f"heldout{n}_{v}")["with_critic"] for v in ("v3", c))
     below = lambda aid: SEVERITY_ORDER.index(sev(runs[c][aid])) < SEVERITY_ORDER.index(labels[aid]["severity"]) \
@@ -131,6 +144,13 @@ def preregistered_section(labels: dict, n: int, cand: str, protected: tuple[str,
                sc["severity_exact"] >= s3["severity_exact"]),
               (f"no {which} alert that v3 got right is rated below its label by {c} ({', '.join(lowered) or 'none'})",
                not lowered)]
+    for name in never_below:
+        under = [i for i in subsets.get(name, []) if i in runs[c] and below(i)]
+        checks.append((f"no {name} alert is rated below its label by {c} ({', '.join(under) or 'none'})", not under))
+    if conflict_exact:
+        ids = subsets.get("conflict", [])
+        k3, kc = (sum(right(v, i) for i in ids) for v in ("v3", c))
+        checks.append((f"conflict subset exact {c} >= v3 ({kc} vs {k3} of {len(ids)})", kc >= k3))
     labels_in = [a for a in labels if a.startswith(f"HOLD{n}-")]
     complete = len(both) == len(labels_in) == s3["n"] == sc["n"]
     # Entry 18 pre-run amendment: the audit found design holes, so a v5 pass no longer changes the default.
@@ -150,7 +170,8 @@ def main() -> None:
               **json.loads((ROOT / "eval" / "fresh" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout2" / "labels.json").read_text()),
               **json.loads((ROOT / "eval" / "heldout3" / "labels.json").read_text()),
-              **json.loads((ROOT / "eval" / "heldout4" / "labels.json").read_text())}
+              **json.loads((ROOT / "eval" / "heldout4" / "labels.json").read_text()),
+              **json.loads((ROOT / "eval" / "heldout5" / "labels.json").read_text())}
     lines = ["# Severity policy: v1 to v5", "",
              "Six sets, in order of how independent they are: **held-out set 4** (20 alerts, created after the "
              "candidate v5 was frozen, labeled, checked by a second blind labeler and given a decision rule before v3 "
@@ -177,7 +198,10 @@ def main() -> None:
         lines.append(row(name, s))
         over, under = direction_counts(path, labels)
         directions.append(f"- {name}: {over} too severe, {under} too lenient")
-    lines += ["", "**Direction of severity errors:**", *directions, "", *preregistered_section(labels, 4, "v5", ("control", "partial")),
+    lines += ["", "**Direction of severity errors:**", *directions, "",
+              *preregistered_section(labels, 5, "v6", ("control", "partial"), never_below=("adversarial",),
+                                     conflict_exact=True),
+              *preregistered_section(labels, 4, "v5", ("control", "partial")),
               *preregistered_section(labels, 3, "v4", ("control",)),
               "**How to read this.** Each set was labeled under the written policy before the versions it compares "
               "ran on it. Because the labels follow the policy, the code-computed ceiling equals the label on most "

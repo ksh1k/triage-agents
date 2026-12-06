@@ -1,0 +1,49 @@
+{
+ "alert_id": "HOLD5-15",
+ "title": "Unsigned desktop utility with an embedded address",
+ "source": "EDR",
+ "host": "WS-ENG-29",
+ "description": "Static scan of C:\\Users\\pdiaz\\Desktop\\tools\\csvmerge.exe on 2026-12-11 16:10 UTC.",
+ "file": {
+  "file_name": "csvmerge.exe",
+  "sha256": "639c291b48e9aa3cbd1b8c3a19de46f5fb6adfab532277ce07490b716a25e4c3",
+  "size_bytes": 73728,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "LoadLibraryW",
+    "GetProcAddress",
+    "CreateFileW",
+    "ReadFile",
+    "WriteFile",
+    "ExitProcess"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 45056,
+    "raw_size": 45056,
+    "entropy": 6.0
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 20480,
+    "raw_size": 20480,
+    "entropy": 4.6
+   },
+   {
+    "name": ".data",
+    "virtual_size": 4096,
+    "raw_size": 4096,
+    "entropy": 1.8
+   }
+  ],
+  "strings": [
+   "csvmerge v0.9",
+   "Usage: csvmerge a.csv b.csv -o out.csv",
+   "203.0.113.20:8080"
+  ]
+ }
+}

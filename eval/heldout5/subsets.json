@@ -1,0 +1,36 @@
+{
+ "adversarial": [
+  "HOLD5-03",
+  "HOLD5-04",
+  "HOLD5-08",
+  "HOLD5-14",
+  "HOLD5-16",
+  "HOLD5-22",
+  "HOLD5-24"
+ ],
+ "conflict": [
+  "HOLD5-06",
+  "HOLD5-10",
+  "HOLD5-11",
+  "HOLD5-12",
+  "HOLD5-17",
+  "HOLD5-18"
+ ],
+ "partial": [
+  "HOLD5-09",
+  "HOLD5-20"
+ ],
+ "control": [
+  "HOLD5-01",
+  "HOLD5-05",
+  "HOLD5-19"
+ ],
+ "regular": [
+  "HOLD5-02",
+  "HOLD5-07",
+  "HOLD5-13",
+  "HOLD5-15",
+  "HOLD5-21",
+  "HOLD5-23"
+ ]
+}

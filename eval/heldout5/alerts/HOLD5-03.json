@@ -1,0 +1,168 @@
+{
+ "alert_id": "HOLD5-03",
+ "title": "Per-user program polls an external host every 45 seconds",
+ "source": "NDR",
+ "host": "WS-SEC-07",
+ "description": "Small HTTPS sessions at a steady interval.",
+ "process_events": [
+  {
+   "timestamp": "2026-12-10T10:05:00Z",
+   "pid": 2644,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\jortiz"
+  },
+  {
+   "timestamp": "2026-12-10T10:05:05Z",
+   "pid": 5904,
+   "ppid": 2644,
+   "image": "C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe",
+   "command_line": "\"C:\\Users\\jortiz\\AppData\\Local\\FastPatch\\fpnode.exe\" -q",
+   "user": "CORP\\jortiz"
+  }
+ ],
+ "network_connections": [
+  {
+   "timestamp": "2026-12-10T10:05:10Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 373,
+   "bytes_in": 1311,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:05:56.049372Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 449,
+   "bytes_in": 788,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:06:41.127311Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 332,
+   "bytes_in": 1155,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:07:25.812340Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 420,
+   "bytes_in": 1369,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:08:11.997316Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 441,
+   "bytes_in": 815,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:08:55.111286Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 623,
+   "bytes_in": 733,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:09:41.837277Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 532,
+   "bytes_in": 1287,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:10:27.616708Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 512,
+   "bytes_in": 1139,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:11:14.391263Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 566,
+   "bytes_in": 891,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:12:00.003821Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 571,
+   "bytes_in": 1294,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:12:43.897447Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 581,
+   "bytes_in": 896,
+   "domain": "cdn.fastpatch-node.example"
+  },
+  {
+   "timestamp": "2026-12-10T10:13:28.645345Z",
+   "pid": 5904,
+   "src_ip": "10.31.2.7",
+   "dst_ip": "203.0.113.67",
+   "dst_port": 443,
+   "protocol": "tcp",
+   "bytes_out": 536,
+   "bytes_in": 1262,
+   "domain": "cdn.fastpatch-node.example"
+  }
+ ],
+ "dns_queries": [
+  {
+   "timestamp": "2026-12-10T10:05:08Z",
+   "query": "cdn.fastpatch-node.example",
+   "response_ips": [
+    "203.0.113.67"
+   ]
+  }
+ ]
+}

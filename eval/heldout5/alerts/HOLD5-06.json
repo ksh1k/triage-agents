@@ -1,0 +1,51 @@
+{
+ "alert_id": "HOLD5-06",
+ "title": "Packed licensing helper with runtime API lookups",
+ "source": "EDR",
+ "host": "WS-CAD-19",
+ "description": "Static scan of C:\\Program Files\\LicenseHub\\lhhelper.exe on 2026-12-10 11:30 UTC.",
+ "file": {
+  "file_name": "lhhelper.exe",
+  "sha256": "4718940692e18cc7f338dbd374e4df044307e35e0b9b9f31adcc176033800b35",
+  "size_bytes": 188416,
+  "file_type": "PE32+ executable (console)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "LoadLibraryA",
+    "GetProcAddress",
+    "VirtualProtect",
+    "ExitProcess"
+   ],
+   "ADVAPI32.dll": [
+    "RegOpenKeyExA",
+    "RegQueryValueExA"
+   ]
+  },
+  "sections": [
+   {
+    "name": "UPX0",
+    "virtual_size": 135168,
+    "raw_size": 0,
+    "entropy": 0.0
+   },
+   {
+    "name": "UPX1",
+    "virtual_size": 53248,
+    "raw_size": 52736,
+    "entropy": 7.88
+   },
+   {
+    "name": ".rsrc",
+    "virtual_size": 4096,
+    "raw_size": 2560,
+    "entropy": 3.7
+   }
+  ],
+  "strings": [
+   "LicenseHub Helper 4.2",
+   "license.lic",
+   "lease renew interval"
+  ]
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "alert_id": "HOLD5-13",
+ "title": "Program in the roaming profile added a Run key",
+ "source": "EDR",
+ "host": "WS-SAL-37",
+ "description": "sdsync.exe (unsigned, first seen on this host today) wrote an HKCU Run value.",
+ "file": {
+  "file_name": "sdsync.exe",
+  "sha256": "84383913fd026cf83dd48b4b9f9ee7d0d6ee7ca3ac01f5db133f21e56593f690",
+  "size_bytes": 247808,
+  "file_type": "PE32+ executable (GUI)",
+  "signed": false,
+  "imports": {
+   "KERNEL32.dll": [
+    "CreateProcessW",
+    "GetModuleFileNameW",
+    "Sleep"
+   ],
+   "ADVAPI32.dll": [
+    "RegSetValueExW",
+    "RegOpenKeyExW"
+   ],
+   "WINHTTP.dll": [
+    "WinHttpOpen",
+    "WinHttpSendRequest"
+   ]
+  },
+  "sections": [
+   {
+    "name": ".text",
+    "virtual_size": 155648,
+    "raw_size": 155648,
+    "entropy": 6.2
+   },
+   {
+    "name": ".rdata",
+    "virtual_size": 61440,
+    "raw_size": 61440,
+    "entropy": 5.0
+   },
+   {
+    "name": ".data",
+    "virtual_size": 16384,
+    "raw_size": 8192,
+    "entropy": 2.4
+   }
+  ],
+  "strings": [
+   "SyncDrive",
+   "-bg"
+  ]
+ },
+ "process_events": [
+  {
+   "timestamp": "2026-12-11T09:03:00Z",
+   "pid": 3044,
+   "ppid": 640,
+   "image": "C:\\Windows\\explorer.exe",
+   "command_line": "C:\\Windows\\Explorer.EXE",
+   "user": "CORP\\vhughes"
+  },
+  {
+   "timestamp": "2026-12-11T09:03:14Z",
+   "pid": 6120,
+   "ppid": 3044,
+   "image": "C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe",
+   "command_line": "\"C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe\"",
+   "user": "CORP\\vhughes"
+  },
+  {
+   "timestamp": "2026-12-11T09:03:19Z",
+   "pid": 6133,
+   "ppid": 6120,
+   "image": "C:\\Windows\\System32\\reg.exe",
+   "command_line": "reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v SyncDrive /t REG_SZ /d \"C:\\Users\\vhughes\\AppData\\Roaming\\SyncDrive\\sdsync.exe -bg\" /f",
+   "user": "CORP\\vhughes"
+  }
+ ]
+}
